@@ -1,11 +1,14 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun RecipeListScreen(modifier: Modifier)
+fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit)
 {
-    Text("Recipe List Screen")
+    Button(onClick = onRecipeClick) {
+            Text("View Recipe")
+    }
 }
