@@ -1,6 +1,5 @@
-package ca.gbc.comp3074.house_elizabeth.kitchensync.ui.theme
+package ca.gbc.comp3074.group88.kitchensync.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

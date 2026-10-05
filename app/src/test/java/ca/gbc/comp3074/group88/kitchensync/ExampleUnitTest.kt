@@ -1,4 +1,4 @@
-package ca.gbc.comp3074.house_elizabeth.kitchensync
+package ca.gbc.comp3074.group88.kitchensync
 
 import org.junit.Test
 

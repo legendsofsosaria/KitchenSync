@@ -1,4 +1,4 @@
-package ca.gbc.comp3074.house_elizabeth.kitchensync.ui.theme
+package ca.gbc.comp3074.group88.kitchensync.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

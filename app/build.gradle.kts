@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "ca.gbc.comp3074.house_elizabeth.kitchensync"
+    namespace = "ca.gbc.comp3074.group88.kitchensync"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "ca.gbc.comp3074.house_elizabeth.kitchensync"
+        applicationId = "ca.gbc.comp3074.group88.kitchensync"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

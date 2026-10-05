@@ -1,4 +1,4 @@
-package ca.gbc.comp3074.house_elizabeth.kitchensync
+package ca.gbc.comp3074.group88.kitchensync
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
