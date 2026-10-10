@@ -32,7 +32,7 @@ fun DashboardScreen(
 {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color(0xFFF7EFF5)
+        color = MaterialTheme.colorScheme.background
     ) {
         // Column for dashboard content
         Column(

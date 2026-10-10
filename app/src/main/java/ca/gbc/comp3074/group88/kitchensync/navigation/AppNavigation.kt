@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ca.gbc.comp3074.group88.kitchensync.screens.*
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 
@@ -83,7 +84,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         bottomBar = {
             if (currentRoute != Destination.DASHBOARD.route) {
                 NavigationBar(
-                    windowInsets = NavigationBarDefaults.windowInsets
+                    windowInsets = NavigationBarDefaults.windowInsets,
+                    containerColor = MaterialTheme.colorScheme.surface // Using Theme.kt default "surface" colour
                 ) {
                     Destination.entries
                         .filter { it != Destination.SETTINGS }
@@ -113,7 +115,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         ) {
             // For the dashboard, the nav bar goes on the left side
             if (currentRoute == Destination.DASHBOARD.route) {
-                NavigationRail {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
                     Destination.entries.forEach { destination ->
                         NavigationRailItem(
                             selected = currentRoute == destination.route,
@@ -128,7 +132,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                                     contentDescription = destination.contentDescription
                                 )
                             },
-                            label = { Text(destination.label) }
+                            label = { Text(destination.label) },
                         )
                     }
                 }
