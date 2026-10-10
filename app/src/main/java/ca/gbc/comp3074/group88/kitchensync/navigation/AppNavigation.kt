@@ -16,9 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
@@ -26,6 +24,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ca.gbc.comp3074.group88.kitchensync.screens.*
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 
 enum class Destination(
     val route: String,
@@ -63,6 +64,7 @@ fun AppNavHost(
                 }
             }
         }
+        // This is the recipe view screen that is navigated to from the recipe list screen
         composable("recipeview") {
             RecipeViewScreen(modifier)
         }
@@ -70,34 +72,72 @@ fun AppNavHost(
 }
 
 @Composable
-fun NavigationBar(modifier: Modifier = Modifier) {
+fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    val startDestination = Destination.DASHBOARD
-    var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
         modifier = modifier,
+        // Nav bar for bottom of screen for other screens
         bottomBar = {
-            NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
-                Destination.entries.forEachIndexed { index, destination ->
-                    NavigationBarItem(
-                        selected = selectedDestination == index,
-                        onClick = {
-                            navController.navigate(route = destination.route)
-                            selectedDestination = index
-                        },
-                        icon = {
-                            Icon(
-                                destination.icon,
-                                contentDescription = destination.contentDescription
+            if (currentRoute != Destination.DASHBOARD.route) {
+                NavigationBar(
+                    windowInsets = NavigationBarDefaults.windowInsets
+                ) {
+                    Destination.entries
+                        .filter { it != Destination.SETTINGS }
+                        .forEach { destination ->
+                            NavigationBarItem(
+                                selected = currentRoute == destination.route,
+                                onClick = {
+                                    navController.navigate(destination.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        destination.icon,
+                                        contentDescription = destination.contentDescription
+                                    )
+                                },
+                                label = { Text(destination.label) }
                             )
-                        },
-                        label = { Text(destination.label) }
-                    )
+                        }
                 }
             }
         }
     ) { contentPadding ->
-        AppNavHost(navController, startDestination, modifier = Modifier.padding(contentPadding))
+        Row(
+            modifier = Modifier.padding(contentPadding)
+        ) {
+            // For the dashboard, the nav bar goes on the left side
+            if (currentRoute == Destination.DASHBOARD.route) {
+                NavigationRail {
+                    Destination.entries.forEach { destination ->
+                        NavigationRailItem(
+                            selected = currentRoute == destination.route,
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    destination.icon,
+                                    contentDescription = destination.contentDescription
+                                )
+                            },
+                            label = { Text(destination.label) }
+                        )
+                    }
+                }
+            }
+            AppNavHost(
+                navController = navController,
+                startDestination = Destination.DASHBOARD,
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
