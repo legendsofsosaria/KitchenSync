@@ -4,117 +4,384 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun DashboardScreen(modifier: Modifier)
 {
-    // Column for dashboard content
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color(0xFFF7EFF5)
     ) {
-        Text(
-            "KitchenSync Dashboard",
-            style=MaterialTheme.typography.headlineMedium,
-            color=Color.Green
-        )
-        Text("Welcome back, User")
-
-        // Row 1 - 'Calories' card, 'Protein' card
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // Column for dashboard content
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Card(
-                modifier = Modifier.weight(1f).height(120.dp),                onClick = {
-                    println("card 1 clicked")
-                }
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "Calories",
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Row {
+                Text(
+                    "Kitchen",
+                    style=MaterialTheme.typography.headlineMedium,
+                    fontWeight= FontWeight.Bold,
+                )
+                Text(
+                    "Sync",
+                    style=MaterialTheme.typography.headlineMedium,
+                    fontWeight= FontWeight.Bold,
+                    color=Color(0xFFFF9ECD)
+                )
             }
-            Card(
-                modifier = Modifier.weight(1f).height(120.dp),
-                onClick = {
-                    println("card 2 clicked")
-                }
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "Protein",
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-        }
 
-        // Row 2 - 'Carbs' card, 'Fats' card
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Card(
-                modifier = Modifier.weight(1f).height(120.dp),                onClick = {
-                    println("card 3 clicked")
-                }
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "Carbs",
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
+            Text("Welcome back, User!",
+                modifier = Modifier.padding(top=16.dp),
+                fontWeight= FontWeight.Bold,
+                style=MaterialTheme.typography.titleLarge
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+            ){
+                Text("Today's Overview",
+                    style=MaterialTheme.typography.bodyMedium,
+                    color=Color.Gray
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    "See more >",
+                    style=MaterialTheme.typography.bodyMedium,
+                    color=Color(0xFFFF9ECD),
+                )
+
 
             }
-            Card(
-                modifier = Modifier.weight(1f).height(120.dp),
-                onClick = {
-                    println("Recipe card clicked")
-                }
+
+
+            // Row 1 - 'Calories' card, 'Protein' card
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Card(
+                    modifier = Modifier.weight(1f).height(150.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    ),
+                    onClick = {
+                        println("card 1 clicked")
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            Modifier.padding(12.dp)
+                        ){
+                            Text(
+                                "Calories",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight= FontWeight.Bold,
+                                )
+
+                            Text(
+                                "1750",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                "/ 2000 kcal",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+
+                            LinearProgressIndicator(
+                                progress = { 0.88f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp),
+                                color = Color(0xFFFF9ECD),
+                                trackColor = Color(0xFFFFD6EA),
+                                drawStopIndicator = {}
+                            )
+
+                        }
+                    }
+                }
+                Card(
+                    modifier = Modifier.weight(1f).height(150.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    ),
+                    onClick = {
+                        println("card 2 clicked")
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            Modifier.padding(12.dp)
+                        ){
+                            Text(
+                                "Protein",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight= FontWeight.Bold,
+                            )
+
+                            Text(
+                                "120 g",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                "/ 150 g",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+
+                            LinearProgressIndicator(
+                                progress = { 0.8f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp),
+                                color = Color(0xFFA0DEA3),
+                                trackColor = Color(0xFFD6F1D7),
+                                drawStopIndicator = {}
+                            )
+
+                        }
+                    }
+                }
+            }
+
+            // Row 2 - 'Carbs' card, 'Fats' card
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Card(
+                    modifier = Modifier.weight(1f).height(150.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    ),
+                    onClick = {
+                        println("card 3 clicked")
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            Modifier.padding(12.dp)
+                        ){
+                            Text(
+                                "Carbs",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight= FontWeight.Bold,
+                            )
+
+                            Text(
+                                "180 g",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                "/ 250 g",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+
+                            LinearProgressIndicator(
+                                progress = { 0.72f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp),
+                                color = Color(0xFFFFD488),
+                                trackColor = Color(0xFFFFECCC),
+                                drawStopIndicator = {}
+                            )
+
+                        }
+                    }
+
+                }
+                Card(
+                    modifier = Modifier.weight(1f).height(150.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    ),
+                    onClick = {
+                        println("Recipe card clicked")
+                    }
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            Modifier.padding(12.dp)
+                        ) {
+                            Text(
+                                "Fats",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+
+                            Text(
+                                "55 g",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                "/ 70 g",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+
+                            LinearProgressIndicator(
+                                progress = { 0.79f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp),
+                                color = Color(0xFFBD8BD8),
+                                trackColor = Color(0xFFE3CDEE),
+                                drawStopIndicator = {}
+                            )
+
+                        }
+                    }
+                }
+            }
+
+            // ---------- "Today's Meals" section ----------
+
+            // Section header + "view all" link
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+            ){
+                Text(
+                    "Today's Meals",
+                    style=MaterialTheme.typography.headlineMedium,
+                    fontWeight= FontWeight.Bold,
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Text(
+                    "View All",
+                    color=Color(0xFFFF9ECD),
+                )
+            }
+
+
+            // Breakfast card
+            Card (
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ){
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.padding(16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Fats",
+                        "Breakfast",
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
             }
+
+            // Lunch card
+            Card (
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ){
+                Box(
+                    modifier = Modifier.padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Lunch",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
+            // Dinner card
+            Card (
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ){
+                Box(
+                    modifier = Modifier.padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Dinner",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
+            // Snacks card
+            Card (
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ){
+                Box(
+                    modifier = Modifier.padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Snacks",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+
+
         }
     }
+
+
 
 
 
