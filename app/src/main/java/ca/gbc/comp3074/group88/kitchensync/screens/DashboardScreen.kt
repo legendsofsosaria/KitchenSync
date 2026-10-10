@@ -1,5 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun DashboardScreen(modifier: Modifier)
+fun DashboardScreen(
+    modifier: Modifier,
+    onNutritionClick: () -> Unit,
+    onMealPlanClick: () -> Unit)
+
 {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -68,6 +73,9 @@ fun DashboardScreen(modifier: Modifier)
 
                 Text(
                     "See more >",
+                    modifier = Modifier.clickable {
+                        onNutritionClick()
+                    },
                     style=MaterialTheme.typography.bodyMedium,
                     color=Color(0xFFFF9ECD),
                 )
@@ -85,10 +93,7 @@ fun DashboardScreen(modifier: Modifier)
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = Color.White
-                    ),
-                    onClick = {
-                        println("card 1 clicked")
-                    }
+                    )
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -132,10 +137,7 @@ fun DashboardScreen(modifier: Modifier)
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = Color.White
-                    ),
-                    onClick = {
-                        println("card 2 clicked")
-                    }
+                    )
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -186,10 +188,7 @@ fun DashboardScreen(modifier: Modifier)
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = Color.White
-                    ),
-                    onClick = {
-                        println("card 3 clicked")
-                    }
+                    )
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -234,10 +233,7 @@ fun DashboardScreen(modifier: Modifier)
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = Color.White
-                    ),
-                    onClick = {
-                        println("Recipe card clicked")
-                    }
+                    )
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -296,6 +292,9 @@ fun DashboardScreen(modifier: Modifier)
 
                 Text(
                     "View All",
+                    modifier = Modifier.clickable {
+                        onMealPlanClick()
+                    },
                     color=Color(0xFFFF9ECD),
                 )
             }

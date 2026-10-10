@@ -55,7 +55,7 @@ fun AppNavHost(
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.DASHBOARD -> DashboardScreen(modifier)
+                    Destination.DASHBOARD -> DashboardScreen(modifier, onNutritionClick = {navController.navigate("nutritiontracker")}, onMealPlanClick = {navController.navigate("mealplanner")})
                     Destination.RECIPE_LIST -> RecipeListScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
                     Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
                     Destination.NUTRITION_TRACKER -> NutritionTrackerScreen(modifier)
