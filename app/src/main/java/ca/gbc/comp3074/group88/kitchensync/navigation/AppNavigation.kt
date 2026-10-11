@@ -57,7 +57,7 @@ fun AppNavHost(
             composable(destination.route) {
                 when (destination) {
                     Destination.DASHBOARD -> DashboardScreen(modifier, onNutritionClick = {navController.navigate("nutritiontracker")}, onMealPlanClick = {navController.navigate("mealplanner")})
-                    Destination.RECIPE_LIST -> RecipeListScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
+                    Destination.RECIPE_LIST -> RecipeListScreen(modifier, onRecipeClick = {navController.navigate("recipeview")}, onAddRecipeClick = {navController.navigate("addrecipeview")})
                     Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
                     Destination.NUTRITION_TRACKER -> NutritionTrackerScreen(modifier)
                     Destination.MEAL_PLANNER -> MealPlannerScreen(modifier)
@@ -68,6 +68,11 @@ fun AppNavHost(
         // This is the recipe view screen that is navigated to from the recipe list screen
         composable("recipeview") {
             RecipeViewScreen(modifier)
+        }
+
+        // This is the add recipe view screen that is navigated to from the recipe list screen
+        composable("addrecipeview") {
+            AddRecipeScreen(modifier)
         }
     }
 }

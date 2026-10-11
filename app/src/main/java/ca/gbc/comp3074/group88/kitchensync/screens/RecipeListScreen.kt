@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Star
@@ -23,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +40,10 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
-fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit) {
+fun RecipeListScreen(
+    modifier: Modifier,
+    onRecipeClick: () -> Unit,
+    onAddRecipeClick: () -> Unit) {
     Column(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
             title = {
@@ -84,31 +91,46 @@ fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ){
-                Button(onClick = {}) {
+                Button(
+                    onClick = {},
+                    contentPadding = PaddingValues(12.dp),
+                ) {
                     Text(
                         "All",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Button(onClick = {}) {
+                Button(
+                    onClick = {},
+                    contentPadding = PaddingValues(12.dp),
+                    ) {
                     Text(
                         "Breakfast",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Button(onClick = {}) {
+                Button(
+                    onClick = {},
+                    contentPadding = PaddingValues(12.dp),
+                ) {
                     Text(
                         "Lunch",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Button(onClick = {}) {
+                Button(
+                    onClick = {},
+                    contentPadding = PaddingValues(12.dp),
+                ) {
                     Text(
                         "Dinner",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Button(onClick = {}) {
+                Button(
+                    onClick = {},
+                    contentPadding = PaddingValues(12.dp),
+                ) {
                     Text(
                         "Snacks",
                         style = MaterialTheme.typography.bodySmall
@@ -225,6 +247,19 @@ fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit) {
 
                 }
             }
+
+            // Placeholder data end
+
+            // Add button, not functional yet but leads to recipe creation screen
+            FloatingActionButton(
+                onClick = onAddRecipeClick,
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Icon(Icons.Filled.Add, "Add recipe")
+            }
+
         }
     }
 }
