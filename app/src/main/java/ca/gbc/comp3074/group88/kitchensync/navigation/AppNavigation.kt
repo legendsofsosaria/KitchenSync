@@ -1,5 +1,7 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
+import android.net.Uri
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -12,21 +14,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import ca.gbc.comp3074.group88.kitchensync.screens.*
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
+import ca.gbc.comp3074.group88.kitchensync.screens.CreateRecipeCollection
+import ca.gbc.comp3074.group88.kitchensync.screens.DashboardScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.MealPlannerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.NutritionTrackerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionDetail
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeListScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeViewScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.SettingsScreen
 
 enum class Destination(
     val route: String,
@@ -57,13 +66,52 @@ fun AppNavHost(
                 when (destination) {
                     Destination.DASHBOARD -> DashboardScreen(modifier)
                     Destination.RECIPE_LIST -> RecipeListScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
-                    Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(modifier, onRecipeClick = {navController.navigate("recipeview")})
+                    Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(
+                    modifier = modifier,
+                    onCollectionClick = { collectionName ->
+                        navController.navigate(
+                            "collectiondetail/${Uri.encode(collectionName)}"
+                        )
+                    },
+                    onCreateCollectionClick = {
+                        navController.navigate("createcollection")
+                    }
+                )
                     Destination.NUTRITION_TRACKER -> NutritionTrackerScreen(modifier)
                     Destination.MEAL_PLANNER -> MealPlannerScreen(modifier)
                     Destination.SETTINGS -> SettingsScreen(modifier)
                 }
             }
         }
+        // Opens selected collection
+        composable("collectiondetail/{collectionName}") { backStackEntry ->
+
+            val collectionName = backStackEntry.arguments
+                ?.getString("collectionName")
+                .orEmpty()
+
+            RecipeCollectionDetail(
+                collectionName = collectionName,
+                onRecipeClick = {
+                    navController.navigate("recipeview")
+                },
+                onBackClick = {
+                    navController.navigateUp()
+                },
+                modifier = modifier
+            )
+        }
+
+// Opens create collection screen
+        composable("createcollection") {
+            CreateRecipeCollection(
+                modifier = modifier,
+                onBackClick = {
+                    navController.navigateUp()
+                }
+            )
+        }
+
         // This is the recipe view screen that is navigated to from the recipe list screen
         composable("recipeview") {
             RecipeViewScreen(modifier)

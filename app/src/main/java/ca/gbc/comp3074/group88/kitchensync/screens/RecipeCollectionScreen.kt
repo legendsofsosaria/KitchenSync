@@ -46,8 +46,8 @@ private data class TempCollectionData(
 @Composable
 fun RecipeCollectionScreen(
     modifier: Modifier,
-    // TODO: Replace with callback
-    onRecipeClick: () -> Unit
+    onCollectionClick: (String) -> Unit,
+    onCreateCollectionClick: () -> Unit
 ) {
 
     // Temporary Data
@@ -103,12 +103,10 @@ fun RecipeCollectionScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = {
-                            // TODO: connect to Create Collection screen
-                        }
+                        onClick = onCreateCollectionClick
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
+                            Icons.Default.Add,
                             contentDescription = "Create Collection"
                         )
                     }
@@ -137,7 +135,10 @@ fun RecipeCollectionScreen(
                         name = collection.name,
                         tag = collection.tag,
                         recipeCount = collection.recipeCount,
-                        preview = collection.preview
+                        preview = collection.preview,
+                        onClick = {
+                            onCollectionClick(collection.name)
+                        }
                     )
                 }
             }
@@ -151,9 +152,11 @@ private fun CollectionCard(
     name: String,
     tag: String,
     recipeCount: Int,
-    preview: String
+    preview: String,
+    onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
@@ -213,7 +216,8 @@ fun RecipeCollectionScreenPreview() {
     KitchenSyncTheme {
         RecipeCollectionScreen(
             modifier = Modifier,
-            onRecipeClick = {}
+            onCollectionClick = {},
+            onCreateCollectionClick = {}
         )
     }
 }
