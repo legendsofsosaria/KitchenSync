@@ -38,9 +38,9 @@ enum class Destination(
     val contentDescription: String
 ) {
     DASHBOARD("dashboard", "Dashboard", Icons.Default.Home, "Dashboard"),
-    RECIPE_LIST("recipelist", "Recipe List", Icons.Default.SoupKitchen, "Recipe List"),
-    RECIPE_COLLECTION("recipecollection", "Recipe Collection", Icons.Default.CollectionsBookmark, "Recipe Collection"),
-    NUTRITION_TRACKER("nutritiontracker", "Nutrition Tracker", Icons.Default.MonitorHeart, "Nutrition Tracker"),
+    RECIPE_LIST("recipelist", "Recipes", Icons.Default.SoupKitchen, "Recipe List"),
+    RECIPE_COLLECTION("recipecollection", "Collections", Icons.Default.CollectionsBookmark, "Recipe Collection"),
+    NUTRITION_TRACKER("nutritiontracker", "Nutrition", Icons.Default.MonitorHeart, "Nutrition Tracker"),
     MEAL_PLANNER("mealplanner", "Meal Planner", Icons.Default.CalendarMonth, "Meal Planner"),
     SETTINGS("settings", "Settings", Icons.Default.Settings, "Settings"),
 }
