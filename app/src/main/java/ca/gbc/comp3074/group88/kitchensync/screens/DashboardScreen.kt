@@ -92,7 +92,8 @@ fun DashboardScreen(
                 Card(
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
+
                     )
                 ) {
                     Box(
@@ -136,7 +137,8 @@ fun DashboardScreen(
                 Card(
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
+
                     )
                 ) {
                     Box(
@@ -187,7 +189,8 @@ fun DashboardScreen(
                 Card(
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
+
                     )
                 ) {
                     Box(
@@ -232,7 +235,8 @@ fun DashboardScreen(
                 Card(
                     modifier = Modifier.weight(1f).height(150.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
+
                     )
                 ) {
                     Box(
@@ -304,7 +308,7 @@ fun DashboardScreen(
             Card (
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
                 )
             ){
                 Box(
@@ -323,7 +327,8 @@ fun DashboardScreen(
             Card (
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
+
                 )
             ){
                 Box(
@@ -342,7 +347,8 @@ fun DashboardScreen(
             Card (
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
+
                 )
             ){
                 Box(
@@ -361,7 +367,8 @@ fun DashboardScreen(
             Card (
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.surface
+
                 )
             ){
                 Box(

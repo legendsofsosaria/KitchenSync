@@ -1,191 +1,230 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+@OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
-fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit)
-{
-    // ---------- "Filters" section ----------
-    // To be replaced with FilterChip
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            "Recipes",
-            style=MaterialTheme.typography.headlineMedium,
-            fontWeight= FontWeight.Bold,
+fun RecipeListScreen(modifier: Modifier, onRecipeClick: () -> Unit) {
+    Column(modifier = modifier.fillMaxSize()) {
+        CenterAlignedTopAppBar(
+            title = {
+                Text(
+                    "Recipe List",
+                    maxLines = 1
+                )
+            },
+            navigationIcon = {
+                IconButton(onClick = {}) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Menu",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            },
+            actions = {
+                IconButton(onClick = {}) {
+                    Icon(
+                        imageVector = Icons.Default.FilterList,
+                        contentDescription = "Menu",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            },
+            windowInsets = WindowInsets(0,0,0,0),
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                titleContentColor = MaterialTheme.colorScheme.onPrimary,
+            )
         )
 
-        // Replace with SearchBar
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            state = rememberTextFieldState(),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            label = { Text("Label") },
-        )
+        // ---------- "Filters" section ----------
+        // To be replaced with FilterChip
+        Column(
+            modifier = modifier
+                .weight(1f)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
 
-        Row {
-            Button(onClick = {}) {
-                Text(
-                    "All",
-                    style = MaterialTheme.typography.bodySmall
-                )
+            Row (
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ){
+                Button(onClick = {}) {
+                    Text(
+                        "All",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(onClick = {}) {
+                    Text(
+                        "Breakfast",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Button(onClick = {}) {
+                    Text(
+                        "Lunch",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(onClick = {}) {
+                    Text(
+                        "Dinner",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Button(onClick = {}) {
+                    Text(
+                        "Snacks",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
-            Button(onClick = {}) {
-                Text(
-                    "Breakfast",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Button(onClick = {}) {
-                Text(
-                    "Lunch",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Button(onClick = {}) {
-                Text(
-                    "Dinner",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Button(onClick = {}) {
-                Text(
-                    "Snacks",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
 
-
-
-        // ---------- "Today's Meals" section ----------
-
-        // Section header + "view all" link
-
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-        ){
-
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Text(
-                "View All",
-                modifier = Modifier.clickable {
-                    // onMealPlanClick()
-                },
-                color=Color(0xFFFF9ECD),
+            // Replace with SearchBar
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                state = rememberTextFieldState(),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                label = { Text("Search") },
             )
-        }
+
+            // ---------- Recipe list section ----------
 
 
-        // Breakfast card
-        Card (
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            )
-        ){
-            Box(
-                modifier = Modifier.padding(16.dp),
-                contentAlignment = Alignment.Center
+            // PLACEHOLDER DATA, same as wireframe
+            // English Breakfast
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                onClick = onRecipeClick
             ) {
-                Text(
-                    "Breakfast",
+                Box(
                     modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-        }
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column {
+                        // Row 1 - Title
+                        Text(
+                            "English Breakfast",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
 
-        // Lunch card
-        Card (
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            )
-        ){
-            Box(
-                modifier = Modifier.padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Lunch",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-        }
+                        // Row 2 - Time, type, star rating
+                        Row {
+                            Text(
+                                "30 mins · Breakfast",
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(modifier = Modifier.weight(1f))
 
-        // Dinner card
-        Card (
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            )
-        ){
-            Box(
-                modifier = Modifier.padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Dinner",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-        }
+                            // Stars rating system - temporary mock layout!
+                            Row {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Star",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Star        ,
+                                    contentDescription = "Star",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Star",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Star",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Star",
+                                    tint = MaterialTheme.colorScheme.secondary
+                                )
 
-        // Snacks card
-        Card (
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White
-            )
-        ){
-            Box(
-                modifier = Modifier.padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "Snacks",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-        }
 
-        Button(onClick = onRecipeClick) {
-            Text("View Recipe")
+                            }
+                        }
+
+                        // Row 3 - Tags (calories, difficulty, servings)
+                        Row(modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Text (
+                                text = "550 kcal",
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.tertiary)
+                                    .padding(16.dp),
+                                style = MaterialTheme.typography.bodySmall
+
+                            )
+                            Text (
+                                text = "Easy",
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.tertiary)
+                                    .padding(16.dp),
+                                style = MaterialTheme.typography.bodySmall
+
+
+                            )
+                            Text (
+                                text = "Serves 2",
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.tertiary)
+                                    .padding(16.dp),
+                                style = MaterialTheme.typography.bodySmall
+
+                            )
+                        }
+
+
+                    }
+
+                }
+            }
         }
     }
-
-
 }
