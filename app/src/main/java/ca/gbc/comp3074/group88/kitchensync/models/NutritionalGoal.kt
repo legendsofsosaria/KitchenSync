@@ -1,0 +1,16 @@
+package ca.gbc.comp3074.group88.kitchensync.models
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "nutritional_goals") // TODO: Needs to have a relationship w/ Users
+data class NutritionalGoal(
+    @PrimaryKey(autoGenerate = true)
+    val goalID: Int = 0,
+    val userID: Int,
+    val goalName: String,
+    val calories: Int,
+    val protein: Int,
+    val carbs: Int,
+    val fat: Int
+)
