@@ -10,5 +10,6 @@ data class MealEntry(
     val userID: Int,
     val date: String,
     val mealType: String,
-    val recipeID: Int
+    val recipeID: Int,
+    val servings: Float = 1.0f
 )
