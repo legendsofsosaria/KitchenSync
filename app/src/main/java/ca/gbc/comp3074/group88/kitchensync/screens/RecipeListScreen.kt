@@ -1,5 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import android.R.attr.name
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,12 +45,13 @@ import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 @Composable
 fun RecipeListScreen(
     modifier: Modifier,
-    onRecipeClick: () -> Unit,
+    onRecipeClick: (Recipe) -> Unit,
     onAddRecipeClick: () -> Unit) {
 
     // Temporary recipe list data
     val sampleRecipes = listOf(
         Recipe(
+            recipeID = 1,
             name = "English Breakfast",
             imageURI = "",
             cookTime = 30,
@@ -63,6 +65,7 @@ fun RecipeListScreen(
             notes = ""
         ),
         Recipe(
+            recipeID = 2,
             name = "Chicken Salad",
             imageURI = "",
             cookTime = 20,
@@ -190,7 +193,7 @@ fun RecipeListScreen(
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    onClick = onRecipeClick
+                    onClick = { onRecipeClick(recipe) }
                 ) {
                     Box(
                         modifier = Modifier.padding(16.dp),

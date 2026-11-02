@@ -21,13 +21,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeViewScreen(modifier: Modifier,
-                     navController: NavController
+                     navController: NavController,
+                     recipe: Recipe
 )
 {
+
+    // Temporary ingredient list data
+    val sampleIngredients = listOf(
+        Ingredient(recipeID = 1, name = "Eggs", quantity = 2f, unit = "pieces"),
+        Ingredient(recipeID = 1, name = "Bacon", quantity = 3f, unit = "strips"),
+        Ingredient(recipeID = 1, name = "Toast", quantity = 2f, unit = "slices"),
+
+        Ingredient(recipeID = 2, name = "Chicken breast", quantity = 200f, unit = "g"),
+        Ingredient(recipeID = 2, name = "Lettuce", quantity = 1f, unit = "cup"),
+        Ingredient(recipeID = 2, name = "Tomatoes", quantity = 2f, unit = "pieces")
+    )
+
+    val ingredients = sampleIngredients.filter { ingredient ->
+        ingredient.recipeID == recipe.recipeID
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
 
         CenterAlignedTopAppBar(
@@ -76,7 +95,7 @@ fun RecipeViewScreen(modifier: Modifier,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ){
 
-            // Recipe information (all placeholders!!!!!!)
+            // Recipe information
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -88,16 +107,17 @@ fun RecipeViewScreen(modifier: Modifier,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ){
                     Text(
-                        "Lechon Kawali Sinigang",
+                        recipe.name,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        "50 mins  |  Dinner  |  Easy  |  Serves 4",
+                        "${recipe.cookTime} mins | ${recipe.mealType} | ${recipe.difficulty} | Serves ${recipe.servings}",
                         style = MaterialTheme.typography.bodySmall
                     )
 
+                    // Rating system placeholder
                     Text(
                         "★★★★★",
                         color = MaterialTheme.colorScheme.primary
@@ -119,28 +139,28 @@ fun RecipeViewScreen(modifier: Modifier,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ){
                     Column {
-                        Text("450", fontWeight = FontWeight.Bold)
+                        Text("${recipe.calories}", fontWeight = FontWeight.Bold)
                         Text("kcal",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary)
                     }
 
                     Column {
-                        Text("6g", fontWeight = FontWeight.Bold)
+                        Text("${recipe.protein}g", fontWeight = FontWeight.Bold)
                         Text("Protein",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary)
                     }
 
                     Column {
-                        Text("25g", fontWeight = FontWeight.Bold)
+                        Text("${recipe.carbs}g", fontWeight = FontWeight.Bold)
                         Text("Carbs",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary)
                     }
 
                     Column {
-                        Text("94g", fontWeight = FontWeight.Bold)
+                        Text("${recipe.fat}g", fontWeight = FontWeight.Bold)
                         Text("Fat",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary)
@@ -172,85 +192,24 @@ fun RecipeViewScreen(modifier: Modifier,
                 fontWeight = FontWeight.Bold
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Lechon")
-                Text("1 lb",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
+            ingredients.forEach { ingredient ->
+                // Remove .0 if quantity is whole number
+                val amount = if (ingredient.quantity % 1f == 0f) {
+                    ingredient.quantity.toInt().toString()
+                } else {
+                    ingredient.quantity.toString()
+                }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Kangkong")
-                Text("1 bunch",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Chinese eggplant")
-                Text("1 piece",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Tomato (cubed)")
-                Text("2 pieces",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Okra")
-                Text("8 pieces",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Snake beans (cut)")
-                Text("12 pieces",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Long green pepper")
-                Text("3 pieces",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Onion (wedged)")
-                Text("1 piece",
-                    color = MaterialTheme.colorScheme.secondary)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                Text("○  Fish sauce")
-                Text("1 tbsp",
-                    color = MaterialTheme.colorScheme.secondary)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("○  ${ingredient.name}")
+                    Text(
+                        "$amount ${ingredient.unit}",
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
             }
 
             HorizontalDivider()

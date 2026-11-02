@@ -21,6 +21,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
@@ -28,6 +31,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.screens.*
 
 
@@ -51,6 +55,8 @@ fun AppNavHost(
     startDestination: Destination,
     modifier: Modifier = Modifier
 ) {
+    var selectedRecipe by remember { mutableStateOf<Recipe?>(null) }
+
     NavHost(
         navController,
         startDestination = startDestination.route
@@ -59,7 +65,15 @@ fun AppNavHost(
             composable(destination.route) {
                 when (destination) {
                     Destination.DASHBOARD -> DashboardScreen(modifier, onNutritionClick = {navController.navigate("nutritiontracker")}, onMealPlanClick = {navController.navigate("mealplanner")})
-                    Destination.RECIPE_LIST -> RecipeListScreen(modifier, onRecipeClick = {navController.navigate("recipeview")}, onAddRecipeClick = {navController.navigate("addrecipeview")})
+                    Destination.RECIPE_LIST -> RecipeListScreen(
+                        modifier,
+                        onRecipeClick = { recipe ->
+                            selectedRecipe = recipe
+                            navController.navigate("recipeview")
+                        },
+                        onAddRecipeClick = {navController.navigate("addrecipeview")
+                        }
+                    )
                     Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(
                         modifier = modifier,
                         onCollectionClick = { collectionName ->
@@ -108,8 +122,13 @@ fun AppNavHost(
 
         // This is the recipe view screen that is navigated to from the recipe list screen
         composable("recipeview") {
-            RecipeViewScreen(modifier = modifier,
-                navController = navController)
+            selectedRecipe?.let { recipe ->
+                RecipeViewScreen(
+                    modifier = modifier,
+                    navController = navController,
+                    recipe = recipe
+                )
+            }
         }
 
         // This is the add recipe view screen that is navigated to from the recipe list screen
