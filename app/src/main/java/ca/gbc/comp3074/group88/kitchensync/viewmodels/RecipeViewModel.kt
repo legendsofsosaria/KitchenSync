@@ -1,4 +1,4 @@
-package ca.gbc.comp3074.house_elizabeth.labex4
+package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
