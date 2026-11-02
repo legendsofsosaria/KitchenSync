@@ -1,6 +1,5 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
-import android.R.attr.name
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -23,6 +20,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -35,8 +33,13 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
@@ -80,6 +83,18 @@ fun RecipeListScreen(
         )
     )
 
+    // Temporary search/filter using sampleRecipes - replace with RecipeViewModel when DB is ready
+    var searchQuery by remember { mutableStateOf("") }
+
+    var selectedCategory by remember { mutableStateOf("All") }
+
+    val filteredRecipes = sampleRecipes.filter { recipe ->
+        val matchesSearch = recipe.name.contains(searchQuery, ignoreCase = true)
+        val matchesCategory = selectedCategory == "All" ||
+                recipe.mealType.equals(selectedCategory, ignoreCase = true)
+
+        matchesSearch && matchesCategory
+    }
 
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -116,7 +131,6 @@ fun RecipeListScreen(
         )
 
         // ---------- "Filters" section ----------
-        // To be replaced with FilterChip
         Column(
             modifier = modifier
                 .weight(1f)
@@ -129,45 +143,74 @@ fun RecipeListScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ){
+                // ALL BUTTON
                 Button(
-                    onClick = {},
+                    onClick = { selectedCategory = "All" },
                     contentPadding = PaddingValues(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedCategory == "All") MaterialTheme.colorScheme.primary else Color.White,
+                        contentColor = if (selectedCategory == "All") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                    )
                 ) {
                     Text(
                         "All",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+
+                // BREAKFAST BUTTON
                 Button(
-                    onClick = {},
+                    onClick = { selectedCategory = "Breakfast" },
                     contentPadding = PaddingValues(12.dp),
-                    ) {
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.primary else Color.White,
+                        contentColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                    )
+                ) {
                     Text(
                         "Breakfast",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
+
+                // LUNCH BUTTON
                 Button(
-                    onClick = {},
+                    onClick = { selectedCategory = "Lunch" },
                     contentPadding = PaddingValues(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.primary else Color.White,
+                        contentColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                    )
                 ) {
                     Text(
                         "Lunch",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+
+                // DINNER BUTTON
                 Button(
-                    onClick = {},
+                    onClick = { selectedCategory = "Dinner" },
                     contentPadding = PaddingValues(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.primary else Color.White,
+                        contentColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                    )
                 ) {
                     Text(
                         "Dinner",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+
+                // SNACKS BUTTON
                 Button(
-                    onClick = {},
+                    onClick = { selectedCategory = "Snacks" },
                     contentPadding = PaddingValues(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.primary else Color.White,
+                        contentColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                    )
                 ) {
                     Text(
                         "Snacks",
@@ -176,18 +219,18 @@ fun RecipeListScreen(
                 }
             }
 
-            // Replace with SearchBar
             OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
-                state = rememberTextFieldState(),
-                lineLimits = TextFieldLineLimits.SingleLine,
+                singleLine = true,
                 label = { Text("Search") },
             )
 
             // ---------- Recipe list section ----------
 
             // Recipe list test
-            sampleRecipes.forEach { recipe ->
+            filteredRecipes.forEach { recipe ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
