@@ -38,12 +38,47 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
 fun RecipeListScreen(
     modifier: Modifier,
     onRecipeClick: () -> Unit,
     onAddRecipeClick: () -> Unit) {
+
+    // Temporary recipe list data
+    val sampleRecipes = listOf(
+        Recipe(
+            name = "English Breakfast",
+            imageURI = "",
+            cookTime = 30,
+            mealType = "Breakfast",
+            difficulty = "Easy",
+            servings = 2,
+            calories = 550,
+            protein = 25,
+            carbs = 40,
+            fat = 30,
+            notes = ""
+        ),
+        Recipe(
+            name = "Chicken Salad",
+            imageURI = "",
+            cookTime = 20,
+            mealType = "Lunch",
+            difficulty = "Easy",
+            servings = 1,
+            calories = 350,
+            protein = 30,
+            carbs = 15,
+            fat = 12,
+            notes = ""
+        )
+    )
+
+
+
     Column(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
             title = {
@@ -148,105 +183,202 @@ fun RecipeListScreen(
 
             // ---------- Recipe list section ----------
 
-
-            // PLACEHOLDER DATA, same as wireframe
-            // English Breakfast
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                onClick = onRecipeClick
-            ) {
-                Box(
-                    modifier = Modifier.padding(16.dp),
-                    contentAlignment = Alignment.Center
+            // Recipe list test
+            sampleRecipes.forEach { recipe ->
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    onClick = onRecipeClick
                 ) {
-                    Column {
-                        // Row 1 - Title
-                        Text(
-                            "English Breakfast",
-                            modifier = Modifier.padding(16.dp),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-
-                        // Row 2 - Time, type, star rating
-                        Row {
+                    Box(
+                        modifier = Modifier.padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column {
+                            // Row 1 - Title
                             Text(
-                                "30 mins · Breakfast",
+                                recipe.name,
                                 modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.titleMedium
                             )
-                            Spacer(modifier = Modifier.weight(1f))
 
-                            // Stars rating system - temporary mock layout!
+                            // Row 2 - Time, type, star rating
                             Row {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = "Star",
-                                    tint = MaterialTheme.colorScheme.primary
+                                Text(
+                                    "${recipe.cookTime} mins · ${recipe.mealType}",
+                                    modifier = Modifier.padding(16.dp),
+                                    style = MaterialTheme.typography.bodySmall
                                 )
-                                Icon(
-                                    imageVector = Icons.Default.Star        ,
-                                    contentDescription = "Star",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = "Star",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = "Star",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = "Star",
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
+                                Spacer(modifier = Modifier.weight(1f))
+
+                                // Stars rating system - temporary mock layout!
+                                Row {
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = "Star",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = "Star",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = "Star",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = "Star",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Default.Star,
+                                        contentDescription = "Star",
+                                        tint = MaterialTheme.colorScheme.secondary
+                                    )
 
 
+                                }
+                            }
+
+                            // Row 3 - Tags (calories, difficulty, servings)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "${recipe.calories} kcal",
+                                    modifier = Modifier
+                                        .background(MaterialTheme.colorScheme.tertiary)
+                                        .padding(16.dp),
+                                    style = MaterialTheme.typography.bodySmall
+
+                                )
+                                Text(
+                                    text = recipe.difficulty,
+                                    modifier = Modifier
+                                        .background(MaterialTheme.colorScheme.tertiary)
+                                        .padding(16.dp),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    text = "Serves ${recipe.servings}",
+                                    modifier = Modifier
+                                        .background(MaterialTheme.colorScheme.tertiary)
+                                        .padding(16.dp),
+                                    style = MaterialTheme.typography.bodySmall
+
+                                )
                             }
                         }
-
-                        // Row 3 - Tags (calories, difficulty, servings)
-                        Row(modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Text (
-                                text = "550 kcal",
-                                modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                                    .padding(16.dp),
-                                style = MaterialTheme.typography.bodySmall
-
-                            )
-                            Text (
-                                text = "Easy",
-                                modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                                    .padding(16.dp),
-                                style = MaterialTheme.typography.bodySmall
-
-
-                            )
-                            Text (
-                                text = "Serves 2",
-                                modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                                    .padding(16.dp),
-                                style = MaterialTheme.typography.bodySmall
-
-                            )
-                        }
-
-
                     }
-
                 }
             }
+
+
+//            // PLACEHOLDER DATA, same as wireframe
+//            // English Breakfast
+//            Card(
+//                modifier = Modifier.fillMaxWidth(),
+//                colors = CardDefaults.cardColors(
+//                    containerColor = MaterialTheme.colorScheme.surface
+//                ),
+//                onClick = onRecipeClick
+//            ) {
+//                Box(
+//                    modifier = Modifier.padding(16.dp),
+//                    contentAlignment = Alignment.Center
+//                ) {
+//                    Column {
+//                        // Row 1 - Title
+//                        Text(
+//                            "English Breakfast",
+//                            modifier = Modifier.padding(16.dp),
+//                            style = MaterialTheme.typography.titleMedium
+//                        )
+//
+//                        // Row 2 - Time, type, star rating
+//                        Row {
+//                            Text(
+//                                "30 mins · Breakfast",
+//                                modifier = Modifier.padding(16.dp),
+//                                style = MaterialTheme.typography.bodySmall
+//                            )
+//                            Spacer(modifier = Modifier.weight(1f))
+//
+//                            // Stars rating system - temporary mock layout!
+//                            Row {
+//                                Icon(
+//                                    imageVector = Icons.Default.Star,
+//                                    contentDescription = "Star",
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                                Icon(
+//                                    imageVector = Icons.Default.Star,
+//                                    contentDescription = "Star",
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                                Icon(
+//                                    imageVector = Icons.Default.Star,
+//                                    contentDescription = "Star",
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                                Icon(
+//                                    imageVector = Icons.Default.Star,
+//                                    contentDescription = "Star",
+//                                    tint = MaterialTheme.colorScheme.primary
+//                                )
+//                                Icon(
+//                                    imageVector = Icons.Default.Star,
+//                                    contentDescription = "Star",
+//                                    tint = MaterialTheme.colorScheme.secondary
+//                                )
+//
+//
+//                            }
+//                        }
+//
+//                        // Row 3 - Tags (calories, difficulty, servings)
+//                        Row(
+//                            modifier = Modifier.fillMaxWidth(),
+//                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+//                        ) {
+//                            Text(
+//                                text = "550 kcal",
+//                                modifier = Modifier
+//                                    .background(MaterialTheme.colorScheme.tertiary)
+//                                    .padding(16.dp),
+//                                style = MaterialTheme.typography.bodySmall
+//
+//                            )
+//                            Text(
+//                                text = "Easy",
+//                                modifier = Modifier
+//                                    .background(MaterialTheme.colorScheme.tertiary)
+//                                    .padding(16.dp),
+//                                style = MaterialTheme.typography.bodySmall
+//
+//
+//                            )
+//                            Text(
+//                                text = "Serves 2",
+//                                modifier = Modifier
+//                                    .background(MaterialTheme.colorScheme.tertiary)
+//                                    .padding(16.dp),
+//                                style = MaterialTheme.typography.bodySmall
+//
+//                            )
+//                        }
+//                    }
+//
+//                    }
+//
+//                }
+//            }
 
             // Placeholder data end
 

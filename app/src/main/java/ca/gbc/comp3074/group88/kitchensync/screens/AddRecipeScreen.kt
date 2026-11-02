@@ -20,19 +20,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddRecipeScreen(modifier: Modifier)
+fun AddRecipeScreen(
+    modifier: Modifier,
+    navController: NavController
+)
 {
     Column(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
             title = {
                 Text("Add Recipe")
             },
-            // Implement back navigation later
             navigationIcon = {
-                IconButton(onClick = {}) {
+                IconButton(onClick = { navController.navigateUp() }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBackIosNew,
                         contentDescription = "Back",

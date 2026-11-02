@@ -108,12 +108,16 @@ fun AppNavHost(
 
         // This is the recipe view screen that is navigated to from the recipe list screen
         composable("recipeview") {
-            RecipeViewScreen(modifier)
+            RecipeViewScreen(modifier = modifier,
+                navController = navController)
         }
 
         // This is the add recipe view screen that is navigated to from the recipe list screen
         composable("addrecipeview") {
-            AddRecipeScreen(modifier)
+            AddRecipeScreen(
+                modifier = modifier,
+                navController = navController
+            )
         }
     }
 }
