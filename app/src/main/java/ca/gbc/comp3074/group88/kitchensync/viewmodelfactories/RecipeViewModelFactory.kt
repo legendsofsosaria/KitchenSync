@@ -3,7 +3,7 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodelfactories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import ca.gbc.comp3074.group88.kitchensync.data.RecipeDAO
-import ca.gbc.comp3074.house_elizabeth.labex4.RecipeViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 class RecipeViewModelFactory(private val recipeDao: RecipeDAO) :
     ViewModelProvider.Factory {
