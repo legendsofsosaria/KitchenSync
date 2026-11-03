@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.Index
 import androidx.room.ForeignKey
+import java.time.LocalDate
 
 @Entity(tableName = "meal_entries",
     foreignKeys = [
@@ -21,8 +22,8 @@ data class MealEntry(
     @PrimaryKey(autoGenerate = true)
     val entryID: Int = 0,
     val userID: Int,
-    val date: String, // format: yyyy-MM-dd
-    val mealType: String, // breakfast, lunch, dinner, or snack
+    val date: LocalDate, // format: yyyy-MM-dd
+    val mealType: MealType, // breakfast, lunch, dinner, or snack
     val recipeID: Int,
     val servings: Float = 1.0f,
     val status: String = "Planned" // Planned or Logged
