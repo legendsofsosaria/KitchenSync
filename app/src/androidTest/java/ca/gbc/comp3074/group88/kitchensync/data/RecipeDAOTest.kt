@@ -27,8 +27,7 @@ class RecipeDAOTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
         database = Room.inMemoryDatabaseBuilder(
-            context,
-            AppDatabase::class.java
+            context, AppDatabase::class.java
         ).allowMainThreadQueries().build()
 
         recipeDao = database.recipeDao()
@@ -73,9 +72,9 @@ class RecipeDAOTest {
     }
 
     @Test
-    fun updateRecipe()  = runTest {
+    fun updateRecipe() = runTest {
         // Create a recipe
-        val chickenRecipe =  Recipe(
+        val chickenRecipe = Recipe(
             name = "Butter Chicken",
             imageURI = "",
             cookTime = 30,
@@ -93,9 +92,7 @@ class RecipeDAOTest {
 
         // Create an updated version using the same ID
         val updatedRecipe = chickenRecipe.copy(
-            recipeID = insertedID.toInt(),
-            name = "Creamy Butter Chicken",
-            calories = 550
+            recipeID = insertedID.toInt(), name = "Creamy Butter Chicken", calories = 550
         )
 
         // Update the existing recipe
@@ -194,7 +191,7 @@ class RecipeDAOTest {
     @Test
     fun getRecipeByPartialName() = runTest {
         // Create a recipe
-        val chickenRecipe =  Recipe(
+        val chickenRecipe = Recipe(
             name = "Butter Chicken",
             imageURI = "",
             cookTime = 30,

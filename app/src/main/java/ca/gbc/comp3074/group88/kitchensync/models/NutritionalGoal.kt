@@ -1,9 +1,22 @@
 package ca.gbc.comp3074.group88.kitchensync.models
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "nutritional_goals") // TODO: Needs to have a relationship w/ Users
+@Entity(
+    tableName = "nutritional_goals",
+    foreignKeys = [
+        ForeignKey(
+            entity = User::class,
+            parentColumns = ["userID"],
+            childColumns = ["userID"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("userID")]
+)
 data class NutritionalGoal(
     @PrimaryKey(autoGenerate = true)
     val goalID: Int = 0,

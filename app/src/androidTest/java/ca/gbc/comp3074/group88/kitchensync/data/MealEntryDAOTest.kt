@@ -30,8 +30,7 @@ class MealEntryDAOTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
         database = Room.inMemoryDatabaseBuilder(
-            context,
-            AppDatabase::class.java
+            context, AppDatabase::class.java
         ).allowMainThreadQueries().build()
 
         mealEntryDao = database.mealEntryDao()

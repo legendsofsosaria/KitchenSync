@@ -18,8 +18,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
-class IngredientDAOTest {
 
+class IngredientDAOTest {
     private lateinit var database: AppDatabase
     private lateinit var ingredientDao: IngredientDAO
     private lateinit var recipeDao: RecipeDAO
@@ -29,8 +29,7 @@ class IngredientDAOTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
         database = Room.inMemoryDatabaseBuilder(
-            context,
-            AppDatabase::class.java
+            context, AppDatabase::class.java
         ).allowMainThreadQueries().build()
 
         ingredientDao = database.ingredientDao()
@@ -44,10 +43,7 @@ class IngredientDAOTest {
 
         // Create an ingredient
         val chicken = Ingredient(
-            recipeID = 1,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = 1, name = "Chicken", quantity = 1.0f, unit = "kg"
         )
 
         // Insert the ingredient
@@ -71,10 +67,7 @@ class IngredientDAOTest {
 
         // Create an ingredient
         val chicken = Ingredient(
-            recipeID = recipeID,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Chicken", quantity = 1.0f, unit = "kg"
         )
 
         // Insert the ingredient
@@ -101,16 +94,10 @@ class IngredientDAOTest {
 
         // Create ingredients
         val chicken = Ingredient(
-            recipeID = recipeID,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Chicken", quantity = 1.0f, unit = "kg"
         )
         val salt = Ingredient(
-            recipeID = recipeID,
-            name = "Salt",
-            quantity = 5.0f,
-            unit = "g"
+            recipeID = recipeID, name = "Salt", quantity = 5.0f, unit = "g"
         )
 
         // Insert the ingredients
@@ -133,16 +120,10 @@ class IngredientDAOTest {
 
         // Create ingredients
         val hotDog = Ingredient(
-            recipeID = recipeID,
-            name = "Hot Dog",
-            quantity = 1.0f,
-            unit = "ea"
+            recipeID = recipeID, name = "Hot Dog", quantity = 1.0f, unit = "ea"
         )
         val bun = Ingredient(
-            recipeID = recipeID,
-            name = "Hot Dog Bun",
-            quantity = 1.0f,
-            unit = "ea"
+            recipeID = recipeID, name = "Hot Dog Bun", quantity = 1.0f, unit = "ea"
         )
 
         // Insert the ingredients
@@ -164,17 +145,11 @@ class IngredientDAOTest {
         val recipeID = insertTestRecipe("Burger")
         // Create ingredients
         val burger = Ingredient(
-            recipeID = recipeID,
-            name = "Beef",
-            quantity = 0.25f,
-            unit = "lb"
+            recipeID = recipeID, name = "Beef", quantity = 0.25f, unit = "lb"
         )
 
         val bun = Ingredient(
-            recipeID = recipeID,
-            name = "Hamburger Bun",
-            quantity = 1.0f,
-            unit = "ea"
+            recipeID = recipeID, name = "Hamburger Bun", quantity = 1.0f, unit = "ea"
         )
 
         // Insert the ingredients
@@ -196,28 +171,16 @@ class IngredientDAOTest {
 
         // Create ingredients
         val chicken = Ingredient(
-            recipeID = recipeID,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Chicken", quantity = 1.0f, unit = "kg"
         )
         val tomato = Ingredient(
-            recipeID = recipeID,
-            name = "Tomato Sauce",
-            quantity = 1.0f,
-            unit = "ea"
+            recipeID = recipeID, name = "Tomato Sauce", quantity = 1.0f, unit = "ea"
         )
         val tomatoPaste = Ingredient(
-            recipeID = recipeID,
-            name = "Tomato Paste",
-            quantity = 15.0f,
-            unit = "g"
+            recipeID = recipeID, name = "Tomato Paste", quantity = 15.0f, unit = "g"
         )
         val cheese = Ingredient(
-            recipeID = recipeID,
-            name = "Mozzarella Cheese",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Mozzarella Cheese", quantity = 1.0f, unit = "kg"
         )
 
 
@@ -242,16 +205,10 @@ class IngredientDAOTest {
         val recipeID = insertTestRecipe("Chicken")
         // Create ingredients
         val chicken = Ingredient(
-            recipeID = recipeID,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Chicken", quantity = 1.0f, unit = "kg"
         )
         val salt = Ingredient(
-            recipeID = recipeID,
-            name = "Salt",
-            quantity = 5.0f,
-            unit = "g"
+            recipeID = recipeID, name = "Salt", quantity = 5.0f, unit = "g"
         )
 
         // Insert the ingredients
@@ -271,17 +228,13 @@ class IngredientDAOTest {
         val recipeID = insertTestRecipe("Pizza")
         // Create ingredients
         val cheese = Ingredient(
-            recipeID = recipeID,
-            name = "Cheese",
-            quantity = 1.0f,
-            unit = "kg"
+            recipeID = recipeID, name = "Cheese", quantity = 1.0f, unit = "kg"
         )
 
         val insertedID = ingredientDao.insertIngredient(cheese)
         // Create an updated version using the same ID
         val updatedIngredient = cheese.copy(
-            ingredientID = insertedID.toInt(),
-            name = "Mozzarella Cheese"
+            ingredientID = insertedID.toInt(), name = "Mozzarella Cheese"
         )
         // Update the existing ingredient
         ingredientDao.updateIngredient(updatedIngredient)
@@ -294,6 +247,40 @@ class IngredientDAOTest {
         assertEquals("Mozzarella Cheese", ingredients.first().name)
     }
 
+    @Test
+    fun getIngredientsByRecipeIDOnlyReturnsMatchingRecipeIngredients() = runTest {
+        // Insert two recipes
+        val chickenRecipeID = insertTestRecipe("Chicken")
+        val pastaRecipeID = insertTestRecipe("Pasta")
+
+        // Create ingredients for the first recipe
+        val chicken = Ingredient(
+            recipeID = chickenRecipeID, name = "Chicken", quantity = 1.0f, unit = "kg"
+        )
+
+        val soySauce = Ingredient(
+            recipeID = chickenRecipeID, name = "Soy Sauce", quantity = 2.0f, unit = "tbsp"
+        )
+
+        // Create an ingredient for the second recipe
+        val pasta = Ingredient(
+            recipeID = pastaRecipeID, name = "Pasta", quantity = 500.0f, unit = "g"
+        )
+
+        // Insert the ingredients
+        ingredientDao.insertIngredient(chicken)
+        ingredientDao.insertIngredient(soySauce)
+        ingredientDao.insertIngredient(pasta)
+
+        // Retrieve ingredients for the first recipe
+        val ingredients = ingredientDao.getIngredientsByRecipeID(chickenRecipeID).first()
+
+        // Verify only matching ingredients are returned
+        assertEquals(2, ingredients.size)
+        assertEquals("Chicken", ingredients[0].name)
+        assertEquals("Soy Sauce", ingredients[1].name)
+        assertEquals(true, ingredients.none { it.recipeID == pastaRecipeID })
+    }
 
     // Helper function to insert a test recipe
     private suspend fun insertTestRecipe(name: String): Int {
@@ -311,52 +298,6 @@ class IngredientDAOTest {
             notes = "Test recipe"
         )
         return recipeDao.insertRecipe(chickenRecipe).toInt()
-    }
-
-    @Test
-    fun getIngredientsByRecipeIDOnlyReturnsMatchingRecipeIngredients() = runTest {
-        // Insert two recipes
-        val chickenRecipeID = insertTestRecipe("Chicken")
-        val pastaRecipeID = insertTestRecipe("Pasta")
-
-        // Create ingredients for the first recipe
-        val chicken = Ingredient(
-            recipeID = chickenRecipeID,
-            name = "Chicken",
-            quantity = 1.0f,
-            unit = "kg"
-        )
-
-        val soySauce = Ingredient(
-            recipeID = chickenRecipeID,
-            name = "Soy Sauce",
-            quantity = 2.0f,
-            unit = "tbsp"
-        )
-
-        // Create an ingredient for the second recipe
-        val pasta = Ingredient(
-            recipeID = pastaRecipeID,
-            name = "Pasta",
-            quantity = 500.0f,
-            unit = "g"
-        )
-
-        // Insert the ingredients
-        ingredientDao.insertIngredient(chicken)
-        ingredientDao.insertIngredient(soySauce)
-        ingredientDao.insertIngredient(pasta)
-
-        // Retrieve ingredients for the first recipe
-        val ingredients = ingredientDao
-            .getIngredientsByRecipeID(chickenRecipeID)
-            .first()
-
-        // Verify only matching ingredients are returned
-        assertEquals(2, ingredients.size)
-        assertEquals("Chicken", ingredients[0].name)
-        assertEquals("Soy Sauce", ingredients[1].name)
-        assertEquals(true, ingredients.none { it.recipeID == pastaRecipeID })
     }
 
     @After

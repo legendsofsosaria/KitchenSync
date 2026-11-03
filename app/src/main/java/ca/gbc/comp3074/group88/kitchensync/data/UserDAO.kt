@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface UserDAO {
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertUser(user: User)
+    suspend fun insertUser(user: User) : Long
 
     @Update
     suspend fun updateUser(user: User)

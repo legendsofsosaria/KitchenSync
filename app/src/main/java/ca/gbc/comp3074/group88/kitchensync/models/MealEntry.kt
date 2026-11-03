@@ -6,16 +6,23 @@ import androidx.room.Index
 import androidx.room.ForeignKey
 import java.time.LocalDate
 
-@Entity(tableName = "meal_entries",
+@Entity(
+    tableName = "meal_entries",
     foreignKeys = [
         ForeignKey(
             entity = Recipe::class,
             parentColumns = ["recipeID"],
             childColumns = ["recipeID"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = User::class,
+            parentColumns = ["userID"],
+            childColumns = ["userID"],
+            onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("recipeID")]
+    indices = [Index("recipeID"), Index("userID")]
 )
 
 data class MealEntry(
