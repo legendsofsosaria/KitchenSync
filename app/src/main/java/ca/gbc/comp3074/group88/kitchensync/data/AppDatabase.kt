@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.CollectionRecipe
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
@@ -11,7 +12,12 @@ import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import ca.gbc.comp3074.group88.kitchensync.models.User
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
+// The app's Room database.
+// Use AppDatabase.getDatabase(context) to access it.
 @Database(
     entities = [
         Recipe::class,
@@ -39,13 +45,22 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        // Makes sure the whole app shares one database instance.
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "kitchensync_database"
-                ).build().also { INSTANCE = it }
+                ).addCallback(object : Callback() {
+                    // Only runs the first time the database is created.
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        super.onCreate(db)
+                        CoroutineScope(Dispatchers.IO).launch {
+                            SeedData.seed(getDatabase(context))
+                        }
+                    }
+                }).build().also { INSTANCE = it }
             }
         }
     }

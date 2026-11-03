@@ -7,16 +7,24 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.lifecycleScope
+import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.navigation.AppNavigation
 import ca.gbc.comp3074.group88.kitchensync.ui.theme.KitchenSyncTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // database will open on startup
+        // the first time, it will add the seed data
+        lifecycleScope.launch(Dispatchers.IO) {
+            AppDatabase.getDatabase(applicationContext).openHelper.writableDatabase
+        }
+
         enableEdgeToEdge()
         setContent {
             KitchenSyncTheme {
