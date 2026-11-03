@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
 
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 
@@ -58,7 +59,7 @@ fun RecipeListScreen(
             name = "English Breakfast",
             imageURI = "",
             cookTime = 30,
-            mealType = "Breakfast",
+            mealType = MealType.BREAKFAST,
             difficulty = "Easy",
             servings = 2,
             calories = 550,
@@ -72,7 +73,7 @@ fun RecipeListScreen(
             name = "Chicken Salad",
             imageURI = "",
             cookTime = 20,
-            mealType = "Lunch",
+            mealType = MealType.LUNCH,
             difficulty = "Easy",
             servings = 1,
             calories = 350,
@@ -91,7 +92,7 @@ fun RecipeListScreen(
     val filteredRecipes = sampleRecipes.filter { recipe ->
         val matchesSearch = recipe.name.contains(searchQuery, ignoreCase = true)
         val matchesCategory = selectedCategory == "All" ||
-                recipe.mealType.equals(selectedCategory, ignoreCase = true)
+                recipe.mealType.equals(selectedCategory)
 
         matchesSearch && matchesCategory
     }

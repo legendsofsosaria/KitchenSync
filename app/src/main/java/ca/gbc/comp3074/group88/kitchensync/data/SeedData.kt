@@ -4,13 +4,12 @@ import androidx.room.withTransaction
 import ca.gbc.comp3074.group88.kitchensync.models.CollectionRecipe
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import ca.gbc.comp3074.group88.kitchensync.models.User
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.LocalDate
 
 // seed data for testing
 // nutritional numbers are examples and not real values
@@ -19,7 +18,7 @@ object SeedData {
     suspend fun seed(database: AppDatabase) {
         // withTransaction = all saves together or none of it saves
         database.withTransaction {
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+            val today = LocalDate.now()
 
             // default user and goals
             database.userDao().insertUser(User(userID = 1, name = "User"))
@@ -41,7 +40,7 @@ object SeedData {
                     name = "English Breakfast",
                     imageURI = "",
                     cookTime = 30,
-                    mealType = "Breakfast",
+                    mealType = MealType.BREAKFAST,
                     difficulty = "Easy",
                     servings = 2,
                     calories = 550,
@@ -58,7 +57,7 @@ object SeedData {
                     name = "Oatmeal with Berries",
                     imageURI = "",
                     cookTime = 10,
-                    mealType = "Breakfast",
+                    mealType = MealType.BREAKFAST,
                     difficulty = "Easy",
                     servings = 1,
                     calories = 320,
@@ -75,7 +74,7 @@ object SeedData {
                     name = "Garden Salad + Grilled Chicken",
                     imageURI = "",
                     cookTime = 30,
-                    mealType = "Lunch",
+                    mealType = MealType.LUNCH,
                     difficulty = "Easy",
                     servings = 1,
                     calories = 400,
@@ -92,7 +91,7 @@ object SeedData {
                     name = "Chicken Caesar Wrap",
                     imageURI = "",
                     cookTime = 15,
-                    mealType = "Lunch",
+                    mealType = MealType.LUNCH,
                     difficulty = "Easy",
                     servings = 1,
                     calories = 520,
@@ -109,7 +108,7 @@ object SeedData {
                     name = "Lechon Kawali Sinigang",
                     imageURI = "",
                     cookTime = 50,
-                    mealType = "Dinner",
+                    mealType = MealType.DINNER,
                     difficulty = "Easy",
                     servings = 4,
                     calories = 450,
@@ -126,7 +125,7 @@ object SeedData {
                     name = "Spaghetti Bolognese",
                     imageURI = "",
                     cookTime = 45,
-                    mealType = "Dinner",
+                    mealType = MealType.DINNER,
                     difficulty = "Medium",
                     servings = 4,
                     calories = 650,
@@ -143,7 +142,7 @@ object SeedData {
                     name = "Cheesecake",
                     imageURI = "",
                     cookTime = 310,
-                    mealType = "Snack",
+                    mealType = MealType.DESSERT,
                     difficulty = "Medium",
                     servings = 4,
                     calories = 300,
@@ -160,7 +159,7 @@ object SeedData {
                     name = "Apple with Peanut Butter",
                     imageURI = "",
                     cookTime = 5,
-                    mealType = "Snack",
+                    mealType = MealType.SNACK,
                     difficulty = "Easy",
                     servings = 1,
                     calories = 200,
@@ -218,7 +217,7 @@ object SeedData {
                 MealEntry(
                     userID = 1,
                     date = today,
-                    mealType = "Breakfast",
+                    mealType = MealType.BREAKFAST,
                     recipeID = breakfastID,
                     status = "Logged"
                 )
@@ -227,7 +226,7 @@ object SeedData {
                 MealEntry(
                     userID = 1,
                     date = today,
-                    mealType = "Dinner",
+                    mealType = MealType.DINNER,
                     recipeID = sinigangID,
                     status = "Planned"
                 )

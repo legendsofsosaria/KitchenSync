@@ -23,7 +23,7 @@ interface MealEntryDAO {
     @Query("SELECT * FROM meal_entries")
     fun getAllMealEntries(): Flow<List<MealEntry>> // TODO: This will need adjusted to get all meals per USER assuming we do separate user entities
 
-    @Query("SELECT * FROM meal_entries WHERE date = :date")  // TODO: Zelda confirm how dates are handled w/ Room
+    @Query("SELECT * FROM meal_entries WHERE date = :date")
     fun getMealEntryByDate(date: String): Flow<List<MealEntry>>
 
     @Query("SELECT * FROM meal_entries WHERE mealType = :mealType")
