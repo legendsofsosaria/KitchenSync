@@ -26,5 +26,5 @@ data class MealEntry(
     val mealType: MealType, // breakfast, lunch, dinner, or snack
     val recipeID: Int,
     val servings: Float = 1.0f,
-    val status: String = "Planned" // Planned or Logged
+    val status: StatusType // Planned or Logged
 )

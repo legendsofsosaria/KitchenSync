@@ -61,6 +61,15 @@ class RecipeDAOTest {
         assertEquals(1, recipes.size)
         assertEquals(insertedID.toInt(), recipes.first().recipeID)
         assertEquals("Chicken", recipes.first().name)
+        assertEquals(30, recipes.first().cookTime)
+        assertEquals(MealType.DINNER, recipes.first().mealType)
+        assertEquals("Easy", recipes.first().difficulty)
+        assertEquals(2, recipes.first().servings)
+        assertEquals(450, recipes.first().calories)
+        assertEquals(35, recipes.first().protein)
+        assertEquals(40, recipes.first().carbs)
+        assertEquals(15, recipes.first().fat)
+        assertEquals("Test recipe", recipes.first().notes)
     }
 
     @Test
@@ -156,6 +165,7 @@ class RecipeDAOTest {
         val recipe = recipeDao.getRecipeByID(insertedID.toInt()).first()
         // Verify the recipe was inserted
         assertEquals("Burger", recipe?.name)
+        assertEquals(insertedID.toInt(), recipe?.recipeID)
     }
 
     @Test

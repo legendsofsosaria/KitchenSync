@@ -8,6 +8,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
+import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.models.User
 import java.time.LocalDate
 
@@ -219,7 +220,7 @@ object SeedData {
                     date = today,
                     mealType = MealType.BREAKFAST,
                     recipeID = breakfastID,
-                    status = "Logged"
+                    status = StatusType.LOGGED
                 )
             )
             database.mealEntryDao().insertMealEntry(
@@ -228,7 +229,7 @@ object SeedData {
                     date = today,
                     mealType = MealType.DINNER,
                     recipeID = sinigangID,
-                    status = "Planned"
+                    status = StatusType.PLANNED
                 )
             )
         }
