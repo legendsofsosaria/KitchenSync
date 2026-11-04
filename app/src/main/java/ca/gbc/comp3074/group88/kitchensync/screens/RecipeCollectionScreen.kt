@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,14 +33,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ca.gbc.comp3074.group88.kitchensync.ui.theme.KitchenSyncTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeCollectionViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeCollectionViewModel
 
-// Temporary collection data used for the UI prototype
-private data class TempCollectionData(
-    val name: String,
-    val tag: String,
-    val recipeCount: Int,
-    val preview: String
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 // Recipe collection display with temporary prototype data
@@ -49,47 +50,15 @@ fun RecipeCollectionScreen(
     onCollectionClick: (String) -> Unit,
     onCreateCollectionClick: () -> Unit
 ) {
-
-    // Temporary Data
-    // TODO: Replace with collection data from local storage in a later sprint
-    val collections = listOf(
-        TempCollectionData(
-            name = "Quick Meals",
-            tag = "Under 30 min",
-            recipeCount = 10,
-            preview = "English Breakfast | Garden Salad"
-        ),
-        TempCollectionData(
-            name = "Family Favourites",
-            tag = "Family",
-            recipeCount = 6,
-            preview = "Sinigang | Chicken | Pasta"
-        ),
-        TempCollectionData(
-            name = "Desserts",
-            tag = "Sweet",
-            recipeCount = 3,
-            preview = "Cheesecake | Brownies"
-        ),
-        TempCollectionData(
-            name = "Meal Prep",
-            tag = "Weekly Prep",
-            recipeCount = 5,
-            preview = "Rice Bowl | Chicken Salad"
-        ),
-        TempCollectionData(
-            name = "Breakfast Ideas",
-            tag = "Morning",
-            recipeCount = 4,
-            preview = "Pancakes | Omelette | French Toast"
-        ),
-        TempCollectionData(
-            name = "Healthy Meals",
-            tag = "Healthy",
-            recipeCount = 5,
-            preview = "Grilled Chicken | Salad | Rice Bowl"
+    val context = LocalContext.current
+    val database = AppDatabase.getDatabase(context)
+    val viewModel: RecipeCollectionViewModel = viewModel(
+        factory = RecipeCollectionViewModelFactory(
+            database.recipeCollectionDao(),
+            database.collectionRecipeDao()
         )
     )
+    val collections by viewModel.recipeCollections.collectAsState(initial = emptyList())
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -131,11 +100,14 @@ fun RecipeCollectionScreen(
                 )
 
                 collections.forEach { collection ->
+                    val recipes by remember(collection.collectionID) {
+                        viewModel.getRecipesInCollection(collection.collectionID)
+                    }.collectAsState(initial = emptyList())
                     CollectionCard(
                         name = collection.name,
                         tag = collection.tag,
-                        recipeCount = collection.recipeCount,
-                        preview = collection.preview,
+                        recipeCount = recipes.size,
+                        preview = recipes.take(3).joinToString(" | ") { it.name },
                         onClick = {
                             onCollectionClick(collection.name)
                         }
