@@ -4,15 +4,27 @@ import ca.gbc.comp3074.group88.kitchensync.data.MealEntryDAO
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
+import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class MealEntryViewModel(
     private val mealEntryDao: MealEntryDAO
 ) : ViewModel() {
-    val mealEntries: Flow<List<MealEntry>> = mealEntryDao.getAllMealEntries()
+    private val selectedUserID = MutableStateFlow(1)
+    val mealEntries: Flow<List<MealEntry>> =
+        mealEntryDao.getAllMealEntries(userID = selectedUserID.value)
+    private val selectedDate = MutableStateFlow<LocalDate?>(null)
+    private val selectedStatus = MutableStateFlow<StatusType?>(null)
+    private val selectedDateAndStatus = MutableStateFlow<Pair<LocalDate, StatusType>?>(null)
+
     private val searchText = MutableStateFlow("")
 
     fun addMealEntry(mealEntry: MealEntry) {
@@ -33,17 +45,56 @@ class MealEntryViewModel(
         }
     }
 
-    // TODO: Add date-based filtering once the date format and date selection approach are finalized.
-    val searchResults: Flow<List<MealEntry>> =
-        searchText.flatMapLatest { query ->
-            if (query.isBlank()) {
-                mealEntryDao.getAllMealEntries()
-            } else {
-                mealEntryDao.getMealEntryByType(query)
-            }
+    val searchResults: Flow<List<MealEntry>> = searchText.flatMapLatest { query ->
+        if (query.isBlank()) {
+            mealEntryDao.getAllMealEntries(userID = selectedUserID.value)
+        } else {
+            mealEntryDao.getMealEntryByType(selectedUserID.value, query)
         }
+    }
 
     fun searchMealEntries(query: String) {
         searchText.value = query
+    }
+
+    fun getMealEntriesByDate(date: LocalDate) {
+        selectedDate.value = date
+    }
+
+    val mealEntriesByDate: StateFlow<List<MealEntry>> =
+        selectedDate.filterNotNull().flatMapLatest { date ->
+                mealEntryDao.getMealEntryByDate(
+                    userID = selectedUserID.value, date = date.toString()
+                )
+            }.stateIn(
+                viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+            )
+
+    val mealEntriesByStatus: StateFlow<List<MealEntry>> =
+        selectedStatus.filterNotNull().flatMapLatest { status ->
+                mealEntryDao.getMealEntryByStatus(
+                    userID = selectedUserID.value, status = status.name
+                )
+            }.stateIn(
+                viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+            )
+
+    fun getMealEntriesByStatus(status: StatusType) {
+        selectedStatus.value = status
+    }
+
+    val mealEntriesByDateAndStatus: StateFlow<List<MealEntry>> =
+        selectedDateAndStatus.filterNotNull().flatMapLatest { (date, status) ->
+                mealEntryDao.getMealEntriesByDateAndStatus(
+                    userID = selectedUserID.value, date = date.toString(), status = status.name
+                )
+            }.stateIn(
+                viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+            )
+
+    fun getMealEntriesByDateAndStatus(
+        date: LocalDate, status: StatusType
+    ) {
+        selectedDateAndStatus.value = date to status
     }
 }

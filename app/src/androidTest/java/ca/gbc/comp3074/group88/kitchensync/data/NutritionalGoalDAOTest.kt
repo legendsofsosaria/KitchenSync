@@ -57,8 +57,15 @@ class NutritionalGoalDAOTest {
         assertEquals(1, goals.size)
         assertEquals("Test Goal", goals.first().goalName)
         assertEquals(2000, goals.first().calories)
+    }
+
+    @Test
+    fun updateNutritionalGoal() = runTest {
+        // Insert test user
+        val userID = insertTestUser()
 
     }
+
 
     // Helper function to insert a user
     private suspend fun insertTestUser(): Int {

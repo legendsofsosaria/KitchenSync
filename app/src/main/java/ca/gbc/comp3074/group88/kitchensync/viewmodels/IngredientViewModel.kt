@@ -6,13 +6,18 @@ import ca.gbc.comp3074.group88.kitchensync.data.IngredientDAO
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class IngredientViewModel(
     private val ingredientDao: IngredientDAO
 ) : ViewModel() {
     val ingredients: Flow<List<Ingredient>> = ingredientDao.getAllIngredients()
+    private val selectedRecipeID = MutableStateFlow<Int?>(null)
 
     private val searchText = MutableStateFlow("")
 
@@ -45,5 +50,21 @@ class IngredientViewModel(
 
     fun searchIngredients(query: String) {
         searchText.value = query
+    }
+
+    val ingredientsByRecipeID: StateFlow<List<Ingredient>> =
+        selectedRecipeID
+            .filterNotNull()
+            .flatMapLatest { id ->
+                ingredientDao.getIngredientsByRecipeID(id)
+            }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5000),
+                emptyList()
+            )
+
+    fun getIngredientsByRecipeID(recipeID: Int) {
+        selectedRecipeID.value = recipeID
     }
 }

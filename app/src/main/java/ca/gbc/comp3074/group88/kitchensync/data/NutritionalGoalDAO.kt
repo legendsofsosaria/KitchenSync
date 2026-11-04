@@ -25,5 +25,5 @@ interface NutritionalGoalDAO {
     fun getNutritionalGoalByID(goalID: Int): Flow<NutritionalGoal?>
 
     @Query("SELECT * FROM nutritional_goals WHERE userID = :userID")
-    fun getNutritionalGoalByUserID(userID: Int): Flow<NutritionalGoal?>
+    fun getNutritionalGoalsByUserID(userID: Int): Flow<List<NutritionalGoal>>
 }

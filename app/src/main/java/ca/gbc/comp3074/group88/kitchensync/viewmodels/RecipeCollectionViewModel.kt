@@ -2,38 +2,48 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ca.gbc.comp3074.group88.kitchensync.data.CollectionRecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.data.RecipeCollectionDAO
+import ca.gbc.comp3074.group88.kitchensync.models.CollectionRecipe
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
+// This view model handles both recipe collections and collection recipes.
+// Recipe collections are the container, whereas collection recipes are the recipes inside those containers.
 class RecipeCollectionViewModel(
-    private val recipeCollectionDao: RecipeCollectionDAO
+    private val recipeCollectionDao: RecipeCollectionDAO,
+    private val collectionRecipeDao: CollectionRecipeDAO
 ) : ViewModel() {
     val recipeCollections: Flow<List<RecipeCollection>> =
         recipeCollectionDao.getAllRecipeCollections()
     private val searchText = MutableStateFlow("")
 
+    // Adds a recipe collection
     fun addRecipeCollection(recipeCollection: RecipeCollection) {
         viewModelScope.launch {
             recipeCollectionDao.insertCollection(recipeCollection)
         }
     }
 
+    // Update a recipe collection
     fun updateRecipeCollection(recipeCollection: RecipeCollection) {
         viewModelScope.launch {
             recipeCollectionDao.updateRecipeCollection(recipeCollection)
         }
     }
 
+    // Delete a recipe collection
     fun deleteRecipeCollection(recipeCollection: RecipeCollection) {
         viewModelScope.launch {
             recipeCollectionDao.deleteRecipeCollection(recipeCollection)
         }
     }
 
+    // Search recipe collections by name, or show all recipe collections if query is blank
     val searchResults: Flow<List<RecipeCollection>> =
         searchText.flatMapLatest { query ->
 
@@ -46,5 +56,32 @@ class RecipeCollectionViewModel(
 
     fun searchRecipeCollections(query: String) {
         searchText.value = query
+    }
+
+    // adds a recipe to a collection
+    fun addRecipeToCollection(collectionID: Int, recipeID: Int) {
+        viewModelScope.launch {
+            collectionRecipeDao.addRecipeToCollection(
+                CollectionRecipe(
+                    collectionID = collectionID,
+                    recipeID = recipeID
+                )
+            )
+        }
+    }
+
+    // removes a recipe from a collection
+    fun removeRecipeFromCollection(collectionID: Int, recipeID: Int) {
+        viewModelScope.launch {
+            collectionRecipeDao.removeRecipeFromCollection(
+                collectionID,
+                recipeID
+            )
+        }
+    }
+
+    // retrieves all recipes belonging to a collection
+    fun getRecipesInCollection(collectionID: Int): Flow<List<Recipe>> {
+        return collectionRecipeDao.getRecipesInCollection(collectionID)
     }
 }

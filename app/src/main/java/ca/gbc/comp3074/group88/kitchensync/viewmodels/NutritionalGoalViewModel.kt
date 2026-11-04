@@ -29,7 +29,7 @@ class NutritionalGoalViewModel(private val nutritionalGoalDao: NutritionalGoalDA
         return nutritionalGoalDao.getNutritionalGoalByID(goalID)
     }
 
-    fun getNutritionalGoalByUserID(userID: Int): Flow<NutritionalGoal?> {
-        return nutritionalGoalDao.getNutritionalGoalByUserID(userID)
+    fun getNutritionalGoalsByUserID(userID: Int): Flow<List<NutritionalGoal>> {
+        return nutritionalGoalDao.getNutritionalGoalsByUserID(userID)
     }
 }

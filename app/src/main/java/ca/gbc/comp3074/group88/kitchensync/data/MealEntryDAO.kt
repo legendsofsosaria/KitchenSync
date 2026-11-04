@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MealEntryDAO {
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertMealEntry(mealEntry: MealEntry) : Long
+    suspend fun insertMealEntry(mealEntry: MealEntry): Long
 
     @Update
     suspend fun updateMealEntry(mealEntry: MealEntry)
@@ -20,13 +20,18 @@ interface MealEntryDAO {
     @Delete
     suspend fun deleteMealEntry(mealEntry: MealEntry)
 
-    @Query("SELECT * FROM meal_entries")
-    fun getAllMealEntries(): Flow<List<MealEntry>> // TODO: This will need adjusted to get all meals per USER assuming we do separate user entities
+    @Query("SELECT * FROM meal_entries WHERE userID = :userID")
+    fun getAllMealEntries(userID: Int): Flow<List<MealEntry>>
 
-    @Query("SELECT * FROM meal_entries WHERE date = :date")
-    fun getMealEntryByDate(date: String): Flow<List<MealEntry>>
+    @Query("SELECT * FROM meal_entries WHERE userID = :userID AND date = :date")
+    fun getMealEntryByDate(userID: Int, date: String): Flow<List<MealEntry>>
 
-    @Query("SELECT * FROM meal_entries WHERE mealType = :mealType")
-    fun getMealEntryByType(mealType: String): Flow<List<MealEntry>>
+    @Query("SELECT * FROM meal_entries WHERE userID = :userID AND mealType = :mealType")
+    fun getMealEntryByType(userID: Int, mealType: String): Flow<List<MealEntry>>
 
+    @Query("SELECT * FROM meal_entries WHERE userID = :userID AND status = :status")
+    fun getMealEntryByStatus(userID: Int, status: String): Flow<List<MealEntry>>
+
+    @Query("SELECT * FROM meal_entries WHERE userID = :userID AND date = :date AND status = :status")
+    fun getMealEntriesByDateAndStatus(userID: Int, date: String, status: String): Flow<List<MealEntry>>
 }
