@@ -23,6 +23,9 @@ interface RecipeCollectionDAO {
     @Query("SELECT * FROM recipe_collections")
     fun getAllRecipeCollections(): Flow<List<RecipeCollection>>
 
-    @Query("SELECT * FROM recipe_collections WHERE name = :collectionName")
+    @Query("SELECT * FROM recipe_collections WHERE name LIKE '%' || :collectionName || '%'")
     fun getRecipeCollectionByName(collectionName: String): Flow<List<RecipeCollection>>
+
+    @Query("SELECT * FROM recipe_collections WHERE collectionID = :collectionID")
+    fun getRecipeCollectionByID(collectionID: Int): Flow<RecipeCollection?>
 }
