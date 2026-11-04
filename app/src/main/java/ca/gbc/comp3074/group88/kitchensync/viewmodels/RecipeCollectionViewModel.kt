@@ -22,7 +22,7 @@ class RecipeCollectionViewModel(
         recipeCollectionDao.getAllRecipeCollections()
     private val searchText = MutableStateFlow("")
 
-    // Adds a recipe collection
+    // Adds a recipe collection, used on collections screen
     fun addRecipeCollection(recipeCollection: RecipeCollection) {
         viewModelScope.launch {
             recipeCollectionDao.insertCollection(recipeCollection)
@@ -80,7 +80,7 @@ class RecipeCollectionViewModel(
         }
     }
 
-    // retrieves all recipes belonging to a collection
+    // retrieves all recipes belonging to a collection, used in individual collection screen
     fun getRecipesInCollection(collectionID: Int): Flow<List<Recipe>> {
         return collectionRecipeDao.getRecipesInCollection(collectionID)
     }

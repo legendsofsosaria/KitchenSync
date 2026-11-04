@@ -27,7 +27,6 @@ object SeedData {
             database.nutritionalGoalDao().insertNutritionalGoal(
                 NutritionalGoal(
                     userID = 1,
-                    goalName = "Daily Goal",
                     calories = 2000,
                     protein = 150,
                     carbs = 250,

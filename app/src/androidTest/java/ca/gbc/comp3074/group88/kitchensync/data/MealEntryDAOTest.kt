@@ -8,6 +8,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.StatusType
+import ca.gbc.comp3074.group88.kitchensync.models.User
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -24,6 +25,7 @@ class MealEntryDAOTest {
     private lateinit var database: AppDatabase
     private lateinit var mealEntryDao: MealEntryDAO
     private lateinit var recipeDao: RecipeDAO
+    private lateinit var userDao: UserDAO
 
     @Before
     fun setup() {
@@ -35,12 +37,16 @@ class MealEntryDAOTest {
 
         mealEntryDao = database.mealEntryDao()
         recipeDao = database.recipeDao()
+        userDao = database.userDao()
     }
 
     @Test
     fun insertMealEntry() = runTest {
         // Insert a recipe first
         val recipeID = insertTestRecipe()
+
+        // Insert test user
+        val userID = insertTestUser()
 
         // Create a meal entry
         val mealEntry = MealEntry(
@@ -55,7 +61,7 @@ class MealEntryDAOTest {
         // Insert the meal entry
         val insertedID = mealEntryDao.insertMealEntry(mealEntry)
 
-        val entries = mealEntryDao.getAllMealEntries().first()
+        val entries = mealEntryDao.getAllMealEntries(userID).first()
 
         // Verify the meal entry was inserted
         assertEquals(1, entries.size)
@@ -94,6 +100,9 @@ class MealEntryDAOTest {
         // Insert a recipe first
         val recipeID = insertTestRecipe()
 
+        // Insert test user
+        val userID = insertTestUser()
+
         // Create a meal entry
         val mealEntry = MealEntry(
             userID = 1,
@@ -116,7 +125,7 @@ class MealEntryDAOTest {
         mealEntryDao.deleteMealEntry(mealEntryToDelete)
 
         // Verify the meal entry is gone
-        val entries = mealEntryDao.getAllMealEntries().first()
+        val entries = mealEntryDao.getAllMealEntries(userID).first()
 
         assertEquals(0, entries.size)
     }
@@ -125,6 +134,9 @@ class MealEntryDAOTest {
     fun getAllMealEntries() = runTest {
         // Insert a recipe first
         val recipeID = insertTestRecipe()
+
+        // Insert test user
+        val userID = insertTestUser()
 
         // Create meal entries
         val mealEntry1 = MealEntry(
@@ -148,7 +160,7 @@ class MealEntryDAOTest {
         mealEntryDao.insertMealEntry(mealEntry2)
 
         // Retrieve all meal entries from the database
-        val entries = mealEntryDao.getAllMealEntries().first()
+        val entries = mealEntryDao.getAllMealEntries(userID).first()
 
         // Verify the meal entries were inserted
         assertEquals(2, entries.size)
@@ -165,6 +177,9 @@ class MealEntryDAOTest {
         // Insert a recipe first
         val recipeID = insertTestRecipe()
 
+        // Insert test user
+        val userID = insertTestUser()
+
         // Create meal entries
         val mealEntry1 = MealEntry(
             userID = 1,
@@ -188,7 +203,7 @@ class MealEntryDAOTest {
         mealEntryDao.insertMealEntry(mealEntry2)
 
         // Retrieve all meal entries from the database
-        val entries = mealEntryDao.getMealEntryByDate(LocalDate.of(2026, 11, 3).toString()).first()
+        val entries = mealEntryDao.getMealEntryByDate(userID,LocalDate.of(2026, 11, 3).toString()).first()
 
         // Verify the meal entries were inserted
         assertEquals(2, entries.size)
@@ -200,6 +215,9 @@ class MealEntryDAOTest {
     fun getMealEntriesByType() = runTest {
         // Insert a recipe first
         val recipeID = insertTestRecipe()
+
+        // Insert test user
+        val userID = insertTestUser()
 
         // Create meal entries
         val mealEntry1 = MealEntry(
@@ -233,9 +251,17 @@ class MealEntryDAOTest {
         mealEntryDao.insertMealEntry(mealEntry3)
 
         // Retrieve all meal entries from the database
-        val entries = mealEntryDao.getMealEntryByType(MealType.DINNER.toString()).first()
+        val entries = mealEntryDao.getMealEntryByType(userID, MealType.DINNER.toString()).first()
         // Verify the meal entries were inserted
         assertEquals(2, entries.size)
+    }
+
+    // Helper function to insert a user
+    private suspend fun insertTestUser(): Int {
+        val user = User(
+            name = "Test User",
+        )
+        return userDao.insertUser(user).toInt()
     }
 
     @After

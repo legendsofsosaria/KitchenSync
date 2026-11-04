@@ -16,14 +16,6 @@ interface NutritionalGoalDAO {
     @Update
     suspend fun updateNutritionalGoal(nutritionalGoal: NutritionalGoal)
 
-    // TODO: Discuss with team whether clearing nutritional goals should delete the record or reset goal values to 0 (or unset values).
-
-    @Query("SELECT * FROM nutritional_goals")
-    fun getAllNutritionalGoals(): Flow<List<NutritionalGoal>>
-
-    @Query("SELECT * FROM nutritional_goals WHERE goalID = :goalID")
-    fun getNutritionalGoalByID(goalID: Int): Flow<NutritionalGoal?>
-
-    @Query("SELECT * FROM nutritional_goals WHERE userID = :userID")
-    fun getNutritionalGoalsByUserID(userID: Int): Flow<List<NutritionalGoal>>
+    @Query("SELECT * FROM nutritional_goals WHERE userID = :userID LIMIT 1")
+    fun getNutritionalGoalByUserID(userID: Int): Flow<NutritionalGoal?>
 }

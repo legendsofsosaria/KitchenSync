@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.User
 import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -38,12 +39,11 @@ class NutritionalGoalDAOTest {
     @Test
     fun insertNutritionalGoal() = runTest {
         // Insert test user
-        val userID = insertTestUser()
+        userDao.insertUser(User(userID = 1, name = "Test User"))
 
         // Create a nutritional goal
         val nutritionalGoal = NutritionalGoal(
-            userID = userID,
-            goalName = "Test Goal",
+            userID = 1,
             calories = 2000,
             protein = 100,
             carbs = 200,
@@ -51,28 +51,66 @@ class NutritionalGoalDAOTest {
 
         // Insert the nutritional goal
         nutritionalGoalDao.insertNutritionalGoal(nutritionalGoal)
-        val goals = nutritionalGoalDao.getAllNutritionalGoals().first()
 
-        // Verify the goal was inserted properly
-        assertEquals(1, goals.size)
-        assertEquals("Test Goal", goals.first().goalName)
-        assertEquals(2000, goals.first().calories)
+        val result = nutritionalGoalDao
+            .getNutritionalGoalByUserID(1)
+            .first()
+
+        assertNotNull(result)
+        assertEquals(2000, result?.calories)
+        assertEquals(100, result?.protein)
+        assertEquals(200, result?.carbs)
+        assertEquals(50, result?.fat)
     }
 
     @Test
     fun updateNutritionalGoal() = runTest {
         // Insert test user
-        val userID = insertTestUser()
+        userDao.insertUser(User(userID = 1, name = "Test User"))
 
+        // Create a nutritional goal
+        val nutritionalGoal = NutritionalGoal(
+            userID = 1,
+            calories = 2000,
+            protein = 100,
+            carbs = 200,
+            fat = 50)
+
+        // Insert the nutritional goal
+        val insertedID = nutritionalGoalDao.insertNutritionalGoal(nutritionalGoal)
+
+        // Create an updated version using the same ID
+        val updatedGoal = nutritionalGoal.copy(
+            goalID = insertedID.toInt(), calories = 1800, protein = 90, carbs = 180, fat = 40
+        )
+
+        // Update the existing recipe
+        nutritionalGoalDao.updateNutritionalGoal(updatedGoal)
+
+        val result = nutritionalGoalDao
+            .getNutritionalGoalByUserID(1)
+            .first()
+
+        assertNotNull(result)
+        assertEquals(1800, result?.calories)
+        assertEquals(90, result?.protein)
+        assertEquals(180, result?.carbs)
+        assertEquals(40, result?.fat)
     }
 
+    @Test
+    fun getAllNutritionalGoals() = runTest {
+        // Insert test user
+        userDao.insertUser(User(userID = 1, name = "Test User"))
 
-    // Helper function to insert a user
-    private suspend fun insertTestUser(): Int {
-        val user = User(
-            name = "Test User",
-        )
-        return userDao.insertUser(user).toInt()
+        // Create nutritional goals
+        val nutritionalGoal1 = NutritionalGoal(
+            userID = 1,
+            calories = 2000,
+            protein = 100,
+            carbs = 20,
+            fat = 50)
+
     }
 
     @After

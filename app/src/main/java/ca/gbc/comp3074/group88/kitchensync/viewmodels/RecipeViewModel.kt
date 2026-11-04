@@ -18,6 +18,7 @@ class RecipeViewModel(
 ) : ViewModel() {
     val recipes: Flow<List<Recipe>> = recipeDao.getAllRecipes()
     private val selectedRecipeID = MutableStateFlow<Int?>(null)
+    private val selectedMealType = MutableStateFlow<String?>(null)
 
     private val searchText = MutableStateFlow("")
 
@@ -49,6 +50,7 @@ class RecipeViewModel(
             }
         }
 
+    // Used on recipe screen search box
     fun searchRecipes(query: String) {
         searchText.value = query
     }
@@ -67,5 +69,19 @@ class RecipeViewModel(
 
     fun getRecipeByID(recipeID: Int) {
         selectedRecipeID.value = recipeID
+    }
+
+    val recipesByMealType: Flow<List<Recipe>> =
+        selectedMealType.flatMapLatest { mealType ->
+            if (mealType == null) {
+                recipeDao.getAllRecipes()
+            } else {
+                recipeDao.getRecipesByMealType(mealType)
+            }
+        }
+
+    // Used on the recipes screen to filter recipes by meal type
+    fun filterRecipesByMealType(mealType: String?) {
+        selectedMealType.value = mealType
     }
 }

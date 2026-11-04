@@ -29,4 +29,7 @@ interface RecipeDAO {
     // Allow user to search for partial matches when we are searching for recipe names
     @Query("SELECT * FROM recipes WHERE name LIKE '%' || :recipeName || '%'")
     fun getRecipeByName(recipeName: String): Flow<List<Recipe>>
+
+    @Query("SELECT * FROM recipes WHERE mealType = :mealType")
+    fun getRecipesByMealType(mealType: String): Flow<List<Recipe>>
 }

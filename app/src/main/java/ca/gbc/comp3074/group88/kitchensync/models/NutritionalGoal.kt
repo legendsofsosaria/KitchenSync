@@ -15,13 +15,12 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("userID")]
+    indices = [Index(value = ["userID"], unique = true)]
 )
 data class NutritionalGoal(
     @PrimaryKey(autoGenerate = true)
     val goalID: Int = 0,
     val userID: Int,
-    val goalName: String,
     val calories: Int,
     val protein: Int,
     val carbs: Int,

@@ -21,6 +21,7 @@ class IngredientViewModel(
 
     private val searchText = MutableStateFlow("")
 
+    // Used on add recipe screen
     fun addIngredient(ingredient: Ingredient) {
         viewModelScope.launch {
             ingredientDao.insertIngredient(ingredient)

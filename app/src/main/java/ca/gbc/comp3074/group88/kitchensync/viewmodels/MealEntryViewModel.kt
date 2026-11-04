@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 class MealEntryViewModel(
@@ -24,8 +25,9 @@ class MealEntryViewModel(
     private val selectedDate = MutableStateFlow<LocalDate?>(null)
     private val selectedStatus = MutableStateFlow<StatusType?>(null)
     private val selectedDateAndStatus = MutableStateFlow<Pair<LocalDate, StatusType>?>(null)
+    private val selectedDayOfWeek = MutableStateFlow<DayOfWeek?>(null)
 
-    private val searchText = MutableStateFlow("")
+    private val searchText = MutableStateFlow("") // Not using search atm, but we may want to add it
 
     fun addMealEntry(mealEntry: MealEntry) {
         viewModelScope.launch {
@@ -57,10 +59,14 @@ class MealEntryViewModel(
         searchText.value = query
     }
 
+    // Used on: Dashboard (retrieve today's meals)
+    // Used on: Meal Planner (retrieve meals for selected weekday)
     fun getMealEntriesByDate(date: LocalDate) {
         selectedDate.value = date
     }
 
+    // Used on: Dashboard (display today's meals)
+    // Used on: Meal Planner (display meals for selected weekday)
     val mealEntriesByDate: StateFlow<List<MealEntry>> =
         selectedDate.filterNotNull().flatMapLatest { date ->
                 mealEntryDao.getMealEntryByDate(
