@@ -36,7 +36,9 @@ import androidx.navigation.compose.rememberNavController
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.screens.*
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 
@@ -69,6 +71,9 @@ fun AppNavHost(
 
     val recipeViewModel: RecipeViewModel = viewModel(
         factory = RecipeViewModelFactory(database.recipeDao())
+    )
+    val ingredientViewModel: IngredientViewModel = viewModel(
+        factory = IngredientViewModelFactory(database.ingredientDao())
     )
 
     NavHost(
@@ -141,7 +146,8 @@ fun AppNavHost(
                 RecipeViewScreen(
                     modifier = modifier,
                     navController = navController,
-                    recipe = recipe
+                    recipe = recipe,
+                    ingredientViewModel = ingredientViewModel
                 )
             }
         }

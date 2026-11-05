@@ -17,35 +17,31 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeViewScreen(modifier: Modifier,
                      navController: NavController,
-                     recipe: Recipe
+                     recipe: Recipe,
+                     ingredientViewModel: IngredientViewModel
 )
 {
-
-    // Temporary ingredient list data
-    val sampleIngredients = listOf(
-        Ingredient(recipeID = 1, name = "Eggs", quantity = 2f, unit = "pieces"),
-        Ingredient(recipeID = 1, name = "Bacon", quantity = 3f, unit = "strips"),
-        Ingredient(recipeID = 1, name = "Toast", quantity = 2f, unit = "slices"),
-
-        Ingredient(recipeID = 2, name = "Chicken breast", quantity = 200f, unit = "g"),
-        Ingredient(recipeID = 2, name = "Lettuce", quantity = 1f, unit = "cup"),
-        Ingredient(recipeID = 2, name = "Tomatoes", quantity = 2f, unit = "pieces")
-    )
-
-    val ingredients = sampleIngredients.filter { ingredient ->
-        ingredient.recipeID == recipe.recipeID
+    // Get ingredients for selected recipe from Room
+    LaunchedEffect(recipe.recipeID) {
+        ingredientViewModel.getIngredientsByRecipeID(recipe.recipeID)
     }
+
+    val ingredients by ingredientViewModel.ingredientsByRecipeID.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.fillMaxSize()) {
 
