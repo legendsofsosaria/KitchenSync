@@ -41,58 +41,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
 fun RecipeListScreen(
     modifier: Modifier,
     onRecipeClick: (Recipe) -> Unit,
-    onAddRecipeClick: () -> Unit) {
-
-    // Temporary recipe list data
-    val sampleRecipes = listOf(
-        Recipe(
-            recipeID = 1,
-            name = "English Breakfast",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.BREAKFAST,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 550,
-            protein = 25,
-            carbs = 40,
-            fat = 30,
-            notes = ""
-        ),
-        Recipe(
-            recipeID = 2,
-            name = "Chicken Salad",
-            imageURI = "",
-            cookTime = 20,
-            mealType = MealType.LUNCH,
-            difficulty = "Easy",
-            servings = 1,
-            calories = 350,
-            protein = 30,
-            carbs = 15,
-            fat = 12,
-            notes = ""
-        )
+    onAddRecipeClick: () -> Unit,
+    recipeViewModel: RecipeViewModel
+) {
+    // Get recipes from the database through RecipeViewModel
+    val recipes by recipeViewModel.recipes.collectAsStateWithLifecycle(
+        initialValue = emptyList()
     )
 
-    // Temporary search/filter using sampleRecipes - replace with RecipeViewModel when DB is ready
     var searchQuery by remember { mutableStateOf("") }
-
     var selectedCategory by remember { mutableStateOf("All") }
 
-    val filteredRecipes = sampleRecipes.filter { recipe ->
+
+    val filteredRecipes = recipes.filter { recipe ->
         val matchesSearch = recipe.name.contains(searchQuery, ignoreCase = true)
         val matchesCategory = selectedCategory == "All" ||
-                recipe.mealType.equals(selectedCategory)
+                recipe.mealType.name.equals(selectedCategory, ignoreCase = true)
 
         matchesSearch && matchesCategory
     }
@@ -218,6 +193,8 @@ fun RecipeListScreen(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
+
+                // TODO: Add more buttons for other categories? Maybe just dessert
             }
 
             OutlinedTextField(
@@ -254,7 +231,7 @@ fun RecipeListScreen(
                             // Row 2 - Time, type, star rating
                             Row {
                                 Text(
-                                    "${recipe.cookTime} mins · ${recipe.mealType}",
+                                    "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
                                     modifier = Modifier.padding(16.dp),
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -325,107 +302,6 @@ fun RecipeListScreen(
                     }
                 }
             }
-
-
-//            // PLACEHOLDER DATA, same as wireframe
-//            // English Breakfast
-//            Card(
-//                modifier = Modifier.fillMaxWidth(),
-//                colors = CardDefaults.cardColors(
-//                    containerColor = MaterialTheme.colorScheme.surface
-//                ),
-//                onClick = onRecipeClick
-//            ) {
-//                Box(
-//                    modifier = Modifier.padding(16.dp),
-//                    contentAlignment = Alignment.Center
-//                ) {
-//                    Column {
-//                        // Row 1 - Title
-//                        Text(
-//                            "English Breakfast",
-//                            modifier = Modifier.padding(16.dp),
-//                            style = MaterialTheme.typography.titleMedium
-//                        )
-//
-//                        // Row 2 - Time, type, star rating
-//                        Row {
-//                            Text(
-//                                "30 mins · Breakfast",
-//                                modifier = Modifier.padding(16.dp),
-//                                style = MaterialTheme.typography.bodySmall
-//                            )
-//                            Spacer(modifier = Modifier.weight(1f))
-//
-//                            // Stars rating system - temporary mock layout!
-//                            Row {
-//                                Icon(
-//                                    imageVector = Icons.Default.Star,
-//                                    contentDescription = "Star",
-//                                    tint = MaterialTheme.colorScheme.primary
-//                                )
-//                                Icon(
-//                                    imageVector = Icons.Default.Star,
-//                                    contentDescription = "Star",
-//                                    tint = MaterialTheme.colorScheme.primary
-//                                )
-//                                Icon(
-//                                    imageVector = Icons.Default.Star,
-//                                    contentDescription = "Star",
-//                                    tint = MaterialTheme.colorScheme.primary
-//                                )
-//                                Icon(
-//                                    imageVector = Icons.Default.Star,
-//                                    contentDescription = "Star",
-//                                    tint = MaterialTheme.colorScheme.primary
-//                                )
-//                                Icon(
-//                                    imageVector = Icons.Default.Star,
-//                                    contentDescription = "Star",
-//                                    tint = MaterialTheme.colorScheme.secondary
-//                                )
-//
-//
-//                            }
-//                        }
-//
-//                        // Row 3 - Tags (calories, difficulty, servings)
-//                        Row(
-//                            modifier = Modifier.fillMaxWidth(),
-//                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-//                        ) {
-//                            Text(
-//                                text = "550 kcal",
-//                                modifier = Modifier
-//                                    .background(MaterialTheme.colorScheme.tertiary)
-//                                    .padding(16.dp),
-//                                style = MaterialTheme.typography.bodySmall
-//
-//                            )
-//                            Text(
-//                                text = "Easy",
-//                                modifier = Modifier
-//                                    .background(MaterialTheme.colorScheme.tertiary)
-//                                    .padding(16.dp),
-//                                style = MaterialTheme.typography.bodySmall
-//
-//
-//                            )
-//                            Text(
-//                                text = "Serves 2",
-//                                modifier = Modifier
-//                                    .background(MaterialTheme.colorScheme.tertiary)
-//                                    .padding(16.dp),
-//                                style = MaterialTheme.typography.bodySmall
-//
-//                            )
-//                        }
-//                    }
-//
-//                    }
-//
-//                }
-//            }
 
             // Placeholder data end
 

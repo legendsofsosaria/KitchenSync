@@ -26,13 +26,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.screens.*
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 
 enum class Destination(
@@ -57,6 +62,15 @@ fun AppNavHost(
 ) {
     var selectedRecipe by remember { mutableStateOf<Recipe?>(null) }
 
+    val context = LocalContext.current
+    val database = remember(context) {
+        AppDatabase.getDatabase(context)
+    }
+
+    val recipeViewModel: RecipeViewModel = viewModel(
+        factory = RecipeViewModelFactory(database.recipeDao())
+    )
+
     NavHost(
         navController,
         startDestination = startDestination.route
@@ -72,7 +86,8 @@ fun AppNavHost(
                             navController.navigate("recipeview")
                         },
                         onAddRecipeClick = {navController.navigate("addrecipeview")
-                        }
+                        },
+                        recipeViewModel = recipeViewModel
                     )
                     Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(
                         modifier = modifier,

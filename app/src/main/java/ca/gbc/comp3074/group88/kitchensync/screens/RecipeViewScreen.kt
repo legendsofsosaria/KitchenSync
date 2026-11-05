@@ -113,7 +113,7 @@ fun RecipeViewScreen(modifier: Modifier,
                     )
 
                     Text(
-                        "${recipe.cookTime} mins | ${recipe.mealType} | ${recipe.difficulty} | Serves ${recipe.servings}",
+                        "${recipe.cookTime} mins | ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }} | ${recipe.difficulty} | Serves ${recipe.servings}",
                         style = MaterialTheme.typography.bodySmall
                     )
 
