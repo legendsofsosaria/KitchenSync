@@ -17,4 +17,6 @@ data class Recipe (
     val protein: Int,
     val carbs: Int,
     val fat: Int,
-    val notes: String)
+    val notes: String,
+    val instructions: String = ""
+)
