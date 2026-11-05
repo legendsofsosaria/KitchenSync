@@ -1,6 +1,9 @@
 
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import android.R.attr.fontWeight
+import android.R.attr.onClick
+import android.text.TextUtils.isEmpty
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +22,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,6 +48,8 @@ fun RecipeViewScreen(modifier: Modifier,
     }
 
     val ingredients by ingredientViewModel.ingredientsByRecipeID.collectAsStateWithLifecycle()
+
+    var selectedTab by remember { mutableStateOf("Ingredients")}
 
     Column(modifier = modifier.fillMaxSize()) {
 
@@ -164,51 +172,94 @@ fun RecipeViewScreen(modifier: Modifier,
                 }
             }
 
-            //  Tabs -- placeholder for now, not functional yet
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            //  Recipe details tabs
+            SecondaryTabRow(
+                selectedTabIndex = when (selectedTab) {
+                    "Ingredients" -> 0
+                    "Instructions" -> 1
+                    "Notes" -> 2
+                    else -> 0
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.primary
+
             ){
-                Text(
-                    "Ingredients",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Text("Instructions")
-                Text("Notes")
-            }
-
-            HorizontalDivider()
-
-            //  Ingredients section
-            Text(
-                "Ingredients",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-
-            ingredients.forEach { ingredient ->
-                // Remove .0 if quantity is whole number
-                val amount = if (ingredient.quantity % 1f == 0f) {
-                    ingredient.quantity.toInt().toString()
-                } else {
-                    ingredient.quantity.toString()
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("○  ${ingredient.name}")
-                    Text(
-                        "$amount ${ingredient.unit}",
-                        color = MaterialTheme.colorScheme.secondary
+                listOf("Ingredients", "Instructions", "Notes").forEach { tab ->
+                    Tab(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        text = { Text(tab) }
                     )
                 }
             }
 
             HorizontalDivider()
+
+            //  Ingredients section
+
+            // Display content depending on selected tab
+            when (selectedTab) {
+                "Ingredients" -> {
+                    Text(
+                        "Ingredients",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    ingredients.forEach { ingredient ->
+                        val amount = if (ingredient.quantity % 1f == 0f) {
+                            ingredient.quantity.toInt().toString()
+                        } else {
+                            ingredient.quantity.toString()
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("○  ${ingredient.name}")
+                            Text(
+                                "$amount ${ingredient.unit}",
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        }
+                    }
+                }
+                "Instructions" -> {
+                    Text(
+                        "Instructions",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    // Each line break = new instruction
+                    val steps = recipe.instructions.lines().filter {
+                        it.isNotBlank()
+                }
+
+                    if (steps.isEmpty()) {
+                        Text("No instructions added")
+                    } else {
+                        steps.forEachIndexed { index, step ->
+                            Text("${index + 1}. ${step.trim()}")
+                        }
+                    }
+                }
+                "Notes" -> {
+                    Text(
+                        "Notes",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    if (recipe.notes.isEmpty()) {
+                        Text("No notes added")
+                    } else {
+                        Text(recipe.notes)
+                    }
+                }
+            }
+        }
 
             //  "Add to Meal Planner" button, not functional yet
             Button(
@@ -221,4 +272,3 @@ fun RecipeViewScreen(modifier: Modifier,
             Spacer(modifier = Modifier.padding(8.dp))
         }
     }
-}
