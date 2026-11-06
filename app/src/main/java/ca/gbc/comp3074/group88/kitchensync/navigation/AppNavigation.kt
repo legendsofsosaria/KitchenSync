@@ -1,6 +1,7 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -70,7 +71,7 @@ fun AppNavHost(
     }
 
     val recipeViewModel: RecipeViewModel = viewModel(
-        factory = RecipeViewModelFactory(database.recipeDao())
+        factory = RecipeViewModelFactory(database)
     )
     val ingredientViewModel: IngredientViewModel = viewModel(
         factory = IngredientViewModelFactory(database.ingredientDao())
@@ -156,8 +157,22 @@ fun AppNavHost(
         composable("addrecipeview") {
             AddRecipeScreen(
                 modifier = modifier,
-                navController = navController
+                navController = navController,
+                recipeViewModel = recipeViewModel
             )
+        }
+
+        // Individual recipe view -> edit recipe view
+        composable("editrecipeview") {
+            selectedRecipe?.let { recipe ->
+                EditRecipeScreen(
+                    modifier = modifier,
+                    navController = navController,
+                    recipeViewModel = recipeViewModel,
+                    ingredientViewModel = ingredientViewModel,
+                    recipe = recipe
+                )
+            }
         }
     }
 }

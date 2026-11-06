@@ -68,4 +68,8 @@ class IngredientViewModel(
     fun getIngredientsByRecipeID(recipeID: Int) {
         selectedRecipeID.value = recipeID
     }
+
+    fun getIngredientsForRecipe(recipeID: Int): Flow<List<Ingredient>> {
+        return ingredientDao.getIngredientsByRecipeID(recipeID)
+    }
 }

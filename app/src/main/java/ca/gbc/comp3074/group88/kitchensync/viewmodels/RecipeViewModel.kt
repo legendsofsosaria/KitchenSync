@@ -2,7 +2,11 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.withTransaction
+import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.data.IngredientDAO
 import ca.gbc.comp3074.group88.kitchensync.data.RecipeDAO
+import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +18,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class RecipeViewModel(
-    private val recipeDao: RecipeDAO
+    private val recipeDao: RecipeDAO,
+    private val ingredientDao: IngredientDAO,
+    private val database: AppDatabase
 ) : ViewModel() {
     val recipes: Flow<List<Recipe>> = recipeDao.getAllRecipes()
     private val selectedRecipeID = MutableStateFlow<Int?>(null)
@@ -22,9 +28,44 @@ class RecipeViewModel(
 
     private val searchText = MutableStateFlow("")
 
-    fun addRecipe(recipe: Recipe) {
+    fun addRecipe(
+        recipe: Recipe,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
         viewModelScope.launch {
-            recipeDao.insertRecipe(recipe)
+            try {
+                recipeDao.insertRecipe(recipe)
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
+        }
+    }
+
+    fun addRecipeWithIngredients(
+        recipe: Recipe,
+        ingredients: List<Ingredient>,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+        ) {
+        viewModelScope.launch {
+            try {
+                database.withTransaction {
+                    // Save recipe and get its generated ID
+                    val recipeID = recipeDao.insertRecipe(recipe).toInt()
+
+                    // Save each ingredient with the correct recipe ID
+                    ingredients.forEach { ingredient ->
+                        ingredientDao.insertIngredient(
+                            ingredient.copy(recipeID = recipeID)
+                        )
+                }
+            }
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
         }
     }
 
@@ -34,11 +75,65 @@ class RecipeViewModel(
         }
     }
 
+    fun updateRecipeWithIngredients(
+        recipe: Recipe,
+        ingredients: List<Ingredient>,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            try {
+                database.withTransaction {
+                    // Update existing recipe
+                    recipeDao.updateRecipe(recipe)
+
+                    // Remove previous ingredients
+                    ingredientDao.deleteIngredientsByRecipeID(recipe.recipeID)
+
+                    // Save updated ingredients
+                    ingredients.forEach { ingredient ->
+                        ingredientDao.insertIngredient(
+                            ingredient.copy(
+                                ingredientID = 0,
+                                recipeID = recipe.recipeID
+                            )
+                        )
+                    }
+                }
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
+        }
+    }
+
     fun deleteRecipe(recipe: Recipe) {
         viewModelScope.launch {
             recipeDao.deleteRecipe(recipe)
         }
     }
+
+    fun deleteRecipeWithIngredients(
+        recipe: Recipe,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            try {
+                database.withTransaction {
+                    // Delete ingredients first
+                    ingredientDao.deleteIngredientsByRecipeID(recipe.recipeID)
+
+                    // Then delete the recipe
+                    recipeDao.deleteRecipe(recipe)
+                }
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
+        }
+    }
+
 
     val searchResults: Flow<List<Recipe>> =
         searchText.flatMapLatest { query ->
@@ -84,4 +179,5 @@ class RecipeViewModel(
     fun filterRecipesByMealType(mealType: String?) {
         selectedMealType.value = mealType
     }
+
 }

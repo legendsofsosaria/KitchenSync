@@ -1,7 +1,6 @@
 
 package ca.gbc.comp3074.group88.kitchensync.screens
 
-import android.R.attr.description
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,6 @@ import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,20 +29,39 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddRecipeScreen(
     modifier: Modifier,
-    navController: NavController
+    navController: NavController,
+    recipeViewModel: RecipeViewModel
 )
 {
     var recipeName by remember { mutableStateOf("") }
     var prepTime by remember { mutableStateOf("") }
     var servings by remember { mutableStateOf("") }
     var instructions by remember { mutableStateOf("") }
-    val ingredients = remember { mutableStateListOf<Ingredient>() }
+    var ingredients by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
+
+
+    var mealType by remember { mutableStateOf("Breakfast") }
+    var difficulty by remember { mutableStateOf("Easy") }
+    var mealTypeExpanded by remember { mutableStateOf(false) }
+    var difficultyExpanded by remember { mutableStateOf(false) }
+
+    var calories by remember { mutableStateOf("") }
+    var protein by remember { mutableStateOf("") }
+    var carbs by remember { mutableStateOf("") }
+    var fat by remember { mutableStateOf("") }
+
+    var isSaving by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf("") }
+
 
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -112,6 +129,93 @@ fun AddRecipeScreen(
                 label = { Text("Enter recipe name") }
             )
 
+
+            // Meal type dropdown
+            Text(
+                "Meal Type",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            ExposedDropdownMenuBox(
+                expanded = mealTypeExpanded,
+                onExpandedChange = { mealTypeExpanded = it }
+            ) {
+                OutlinedTextField(
+                    value = mealType,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Select meal type") },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(
+                            expanded = mealTypeExpanded
+                        )
+                    },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                )
+
+                ExposedDropdownMenu(
+                    expanded = mealTypeExpanded,
+                    onDismissRequest = { mealTypeExpanded = false }
+                ) {
+                    listOf("Breakfast", "Lunch", "Dinner", "Snack", "Dessert").forEach { type ->
+                        DropdownMenuItem(
+                            text = { Text(type) },
+                            onClick = {
+                                mealType = type
+                                mealTypeExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
+
+            // Difficulty dropdown
+            Text(
+                "Difficulty",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            ExposedDropdownMenuBox(
+                expanded = difficultyExpanded,
+                onExpandedChange = { difficultyExpanded = it }
+            ) {
+                OutlinedTextField(
+                    value = difficulty,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Select difficulty") },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(
+                            expanded = difficultyExpanded
+                        )
+                    },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                )
+
+                ExposedDropdownMenu(
+                    expanded = difficultyExpanded,
+                    onDismissRequest = { difficultyExpanded = false }
+                ) {
+                    listOf("Easy", "Medium", "Hard").forEach { level ->
+                        DropdownMenuItem(
+                            text = { Text(level) },
+                            onClick = {
+                                difficulty = level
+                                difficultyExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
+
             // Prep time and servings row
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -144,6 +248,56 @@ fun AddRecipeScreen(
                 }
             }
 
+
+            // Nutrition information
+            Text(
+                "Nutrition",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = calories,
+                    onValueChange = { calories = it },
+                    label = { Text("Calories (kcal)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+
+                OutlinedTextField(
+                    value = protein,
+                    onValueChange = { protein = it },
+                    label = { Text("Protein (g)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = carbs,
+                    onValueChange = { carbs = it },
+                    label = { Text("Carbs (g)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+
+                OutlinedTextField(
+                    value = fat,
+                    onValueChange = { fat = it },
+                    label = { Text("Fat (g)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             // Ingredients section
             Text(
                 "Ingredients",
@@ -152,10 +306,11 @@ fun AddRecipeScreen(
             )
 
             OutlinedTextField(
-                value = "",
-                onValueChange = {},
+                value = ingredients,
+                onValueChange = { ingredients = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Enter ingredients") },
+                placeholder = { Text("2 eggs\n1 cup milk") },
                 minLines = 4
             )
 
@@ -189,13 +344,134 @@ fun AddRecipeScreen(
                 minLines = 3
             )
 
-            // Save recipe button - prototype only!
+            // Display confirmation or saving errors
+            if (errorMessage.isNotEmpty()) {
+                Text(
+                    text = errorMessage,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            // Save recipe to Room database
             Button(
-                onClick = {},
+                onClick = {
+                    val timeValue = prepTime.toIntOrNull()
+                    val servingsValue = servings.toIntOrNull()
+                    val caloriesValue = calories.toIntOrNull()
+                    val proteinValue = protein.toIntOrNull()
+                    val carbsValue = carbs.toIntOrNull()
+                    val fatValue = fat.toIntOrNull()
+
+                    if (recipeName.isBlank()) {
+                        errorMessage = "Please enter a recipe name."
+                    } else if (timeValue == null || timeValue < 0) {
+                        errorMessage = "Please enter a valid cooking time."
+                    } else if (servingsValue == null || servingsValue <= 0) {
+                        errorMessage = "Please enter a valid number of servings."
+                    } else if (
+                        // Nutrition values cannot be null for now, future change?
+                        caloriesValue == null || caloriesValue < 0 ||
+                        proteinValue == null || proteinValue < 0 ||
+                        carbsValue == null || carbsValue < 0 ||
+                        fatValue == null || fatValue < 0
+                    ) {
+                        errorMessage = "Please enter valid nutrition values."
+                    } else {
+                        val ingredientLines = ingredients.lines()
+                            .map{ it.trim() }
+                            .filter{ it.isNotEmpty() }
+
+                        val invalidLine = ingredientLines.firstOrNull {
+                            parseIngredientLine(it) == null
+                        }
+
+                        if (invalidLine != null) {
+                            errorMessage = "Invalid ingredient line: $invalidLine. Please use a format like '2 eggs' or '1 cup milk'"
+                        } else {
+                            errorMessage = ""
+                            isSaving = true
+
+                            val parsedIngredients = ingredientLines.mapNotNull {
+                                parseIngredientLine(it)
+                            }
+
+                            val newRecipe = Recipe(
+                                name = recipeName.trim(),
+                                imageURI = "",
+                                cookTime = timeValue,
+                                mealType = MealType.valueOf(mealType.uppercase()),
+                                difficulty = difficulty,
+                                servings = servingsValue,
+                                calories = caloriesValue,
+                                protein = proteinValue,
+                                carbs = carbsValue,
+                                fat = fatValue,
+                                notes = notes.trim(),
+                                instructions = instructions.trim()
+                            )
+
+                            recipeViewModel.addRecipeWithIngredients(
+                                recipe = newRecipe,
+                                ingredients = parsedIngredients,
+                                onSuccess = {
+                                    isSaving = false
+                                    navController.navigateUp()
+                                },
+                                onError = {
+                                    isSaving = false
+                                    errorMessage = "Failed to save recipe. Please try again."
+                                }
+                            )
+                        }
+                    }
+                },
+                enabled = !isSaving,
                 modifier = Modifier.fillMaxWidth()
             ){
-                Text("Save Recipe")
+                Text(if (isSaving) "Saving..." else "Save Recipe")
             }
         }
     }
+}
+
+/*
+    TODO: Ingredient input is currently limited to numeric quantities and common units. Unrecognized units default to "piece"
+     Expand parsing in future implementation to support fractions, additional units, and inputs like "salt to taste"
+ */
+
+private fun parseIngredientLine(line: String): Ingredient? {
+    val parts = line.trim().split(Regex("\\s+"))
+
+    // First part of ingredient input must be a positive quantity (1 <--- egg)
+    val quantity = parts.firstOrNull()?.toFloatOrNull()
+        ?: return null
+
+    if (quantity <= 0f || !quantity.isFinite() || parts.size < 2) {
+        return null
+    }
+
+    // Common measurement units
+    val units = setOf(
+        "cup", "cups",
+        "tbsp", "tsp",
+        "g", "kg",
+        "ml", "l",
+        "piece", "pieces",
+        "slice", "slices"
+    )
+
+    val hasUnit = parts[1].lowercase() in units
+
+    val unit = if (hasUnit) parts[1] else "piece"
+    val name = parts.drop(if (hasUnit) 2 else 1)
+        .joinToString(" ")
+
+    if (name.isBlank()) return null
+
+    return Ingredient(
+        recipeID = 0, // temporary
+        name = name,
+        quantity = quantity,
+        unit = unit
+    )
 }

@@ -67,7 +67,8 @@ fun RecipeViewScreen(modifier: Modifier,
                 }
             },
             actions = {
-                IconButton(onClick = {}) {
+                IconButton(onClick = { navController.navigate("editrecipeview") }
+                ) {
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "Edit",

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -106,215 +107,220 @@ fun RecipeListScreen(
             )
         )
 
-        // ---------- "Filters" section ----------
-        Column(
-            modifier = modifier
+        Box(
+            modifier = Modifier
                 .weight(1f)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxSize()
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
 
-            Row (
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ){
-                // ALL BUTTON
-                Button(
-                    onClick = { selectedCategory = "All" },
-                    contentPadding = PaddingValues(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selectedCategory == "All") MaterialTheme.colorScheme.primary else Color.White,
-                        contentColor = if (selectedCategory == "All") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        "All",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                // BREAKFAST BUTTON
-                Button(
-                    onClick = { selectedCategory = "Breakfast" },
-                    contentPadding = PaddingValues(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.primary else Color.White,
-                        contentColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        "Breakfast",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-
-                // LUNCH BUTTON
-                Button(
-                    onClick = { selectedCategory = "Lunch" },
-                    contentPadding = PaddingValues(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.primary else Color.White,
-                        contentColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        "Lunch",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                // DINNER BUTTON
-                Button(
-                    onClick = { selectedCategory = "Dinner" },
-                    contentPadding = PaddingValues(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.primary else Color.White,
-                        contentColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        "Dinner",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                // SNACKS BUTTON
-                Button(
-                    onClick = { selectedCategory = "Snacks" },
-                    contentPadding = PaddingValues(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.primary else Color.White,
-                        contentColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                    )
-                ) {
-                    Text(
-                        "Snacks",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                // TODO: Add more buttons for other categories? Maybe just dessert
-            }
-
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("Search") },
-            )
-
-            // ---------- Recipe list section ----------
-
-            // Recipe list test
-            filteredRecipes.forEach { recipe ->
-                Card(
+                Row (
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    onClick = { onRecipeClick(recipe) }
-                ) {
-                    Box(
-                        modifier = Modifier.padding(16.dp),
-                        contentAlignment = Alignment.Center
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ){
+                    // ALL BUTTON
+                    Button(
+                        onClick = { selectedCategory = "All" },
+                        contentPadding = PaddingValues(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCategory == "All") MaterialTheme.colorScheme.primary else Color.White,
+                            contentColor = if (selectedCategory == "All") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                        )
                     ) {
-                        Column {
-                            // Row 1 - Title
-                            Text(
-                                recipe.name,
-                                modifier = Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                        Text(
+                            "All",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
-                            // Row 2 - Time, type, star rating
-                            Row {
+                    // BREAKFAST BUTTON
+                    Button(
+                        onClick = { selectedCategory = "Breakfast" },
+                        contentPadding = PaddingValues(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.primary else Color.White,
+                            contentColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                        )
+                    ) {
+                        Text(
+                            "Breakfast",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+
+                    // LUNCH BUTTON
+                    Button(
+                        onClick = { selectedCategory = "Lunch" },
+                        contentPadding = PaddingValues(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.primary else Color.White,
+                            contentColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                        )
+                    ) {
+                        Text(
+                            "Lunch",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    // DINNER BUTTON
+                    Button(
+                        onClick = { selectedCategory = "Dinner" },
+                        contentPadding = PaddingValues(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.primary else Color.White,
+                            contentColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                        )
+                    ) {
+                        Text(
+                            "Dinner",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    // SNACKS BUTTON
+                    Button(
+                        onClick = { selectedCategory = "Snacks" },
+                        contentPadding = PaddingValues(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.primary else Color.White,
+                            contentColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                        )
+                    ) {
+                        Text(
+                            "Snacks",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    // TODO: Add more buttons for other categories? Maybe just dessert
+                }
+
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Search") },
+                )
+
+                // ---------- Recipe list section ----------
+
+                // Recipe list test
+                filteredRecipes.forEach { recipe ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        onClick = { onRecipeClick(recipe) }
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column {
+                                // Row 1 - Title
                                 Text(
-                                    "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                                    recipe.name,
                                     modifier = Modifier.padding(16.dp),
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.titleMedium
                                 )
-                                Spacer(modifier = Modifier.weight(1f))
 
-                                // Stars rating system - temporary mock layout!
+                                // Row 2 - Time, type, star rating
                                 Row {
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = "Star",
-                                        tint = MaterialTheme.colorScheme.primary
+                                    Text(
+                                        "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                                        modifier = Modifier.padding(16.dp),
+                                        style = MaterialTheme.typography.bodySmall
                                     )
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = "Star",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = "Star",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = "Star",
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = "Star",
-                                        tint = MaterialTheme.colorScheme.secondary
-                                    )
+                                    Spacer(modifier = Modifier.weight(1f))
+
+                                    // Stars rating system - temporary mock layout!
+                                    Row {
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = "Star",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = "Star",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = "Star",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = "Star",
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Star,
+                                            contentDescription = "Star",
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
 
 
+                                    }
                                 }
-                            }
 
-                            // Row 3 - Tags (calories, difficulty, servings)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Text(
-                                    text = "${recipe.calories} kcal",
-                                    modifier = Modifier
-                                        .background(MaterialTheme.colorScheme.tertiary)
-                                        .padding(16.dp),
-                                    style = MaterialTheme.typography.bodySmall
+                                // Row 3 - Tags (calories, difficulty, servings)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    Text(
+                                        text = "${recipe.calories} kcal",
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.tertiary)
+                                            .padding(16.dp),
+                                        style = MaterialTheme.typography.bodySmall
 
-                                )
-                                Text(
-                                    text = recipe.difficulty,
-                                    modifier = Modifier
-                                        .background(MaterialTheme.colorScheme.tertiary)
-                                        .padding(16.dp),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                                Text(
-                                    text = "Serves ${recipe.servings}",
-                                    modifier = Modifier
-                                        .background(MaterialTheme.colorScheme.tertiary)
-                                        .padding(16.dp),
-                                    style = MaterialTheme.typography.bodySmall
+                                    )
+                                    Text(
+                                        text = recipe.difficulty,
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.tertiary)
+                                            .padding(16.dp),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    Text(
+                                        text = "Serves ${recipe.servings}",
+                                        modifier = Modifier
+                                            .background(MaterialTheme.colorScheme.tertiary)
+                                            .padding(16.dp),
+                                        style = MaterialTheme.typography.bodySmall
 
-                                )
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-
-            // Placeholder data end
-
             // Add button, not functional yet but leads to recipe creation screen
             FloatingActionButton(
                 onClick = onAddRecipeClick,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
                 Icon(Icons.Filled.Add, "Add recipe")
             }
-
         }
+
     }
 }

@@ -20,6 +20,9 @@ interface IngredientDAO {
     @Delete
     suspend fun deleteIngredient(ingredient: Ingredient)
 
+    @Query("DELETE FROM ingredients WHERE recipeID = :recipeID")
+    suspend fun deleteIngredientsByRecipeID(recipeID: Int)
+
     @Query("SELECT * FROM ingredients")
     fun getAllIngredients(): Flow<List<Ingredient>>
 
