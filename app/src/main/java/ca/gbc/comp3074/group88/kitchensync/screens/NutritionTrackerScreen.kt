@@ -18,13 +18,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
 import ca.gbc.comp3074.group88.kitchensync.ui.theme.KitchenSyncTheme
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import java.time.LocalDate
 
 // Temporary Nutrition Data
 val caloriesCurrent = 1750
@@ -40,6 +50,18 @@ val fatsGoal = 70
 fun NutritionTrackerScreen(
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val database = AppDatabase.getDatabase(context)
+    val mealEntryViewModel: MealEntryViewModel = viewModel(
+        factory = MealEntryViewModelFactory(database.mealEntryDao())
+    )
+    val totals by remember {
+        mealEntryViewModel.getLoggedTotalsForDate(LocalDate.now())
+    }.collectAsState(initial = NutritionTotals())
+    val caloriesCurrent = totals.calories
+    val proteinCurrent = totals.protein
+    val carbsCurrent = totals.carbs
+    val fatsCurrent = totals.fat
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -260,7 +282,6 @@ fun NutritionTrackerScreen(
         }
     }
 }
-
 // Android Studio preview
 @Preview(showBackground = true)
 @Composable
