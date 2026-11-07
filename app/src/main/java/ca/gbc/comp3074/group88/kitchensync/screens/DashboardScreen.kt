@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,19 +20,60 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
+import java.time.LocalDate
 
 @Composable
 fun DashboardScreen(
     modifier: Modifier,
     onNutritionClick: () -> Unit,
-    onMealPlanClick: () -> Unit)
+    onMealPlanClick: () -> Unit,
+    mealEntryViewModel: MealEntryViewModel,
+    nutritionalGoalViewModel: NutritionalGoalViewModel
+)
 
 {
+    val today = remember { LocalDate.now() }
+
+    val totals by remember(mealEntryViewModel, today) {
+        mealEntryViewModel.getLoggedTotalsForDate(today)
+    }.collectAsStateWithLifecycle(
+        initialValue = NutritionTotals()
+    )
+
+    val goal by nutritionalGoalViewModel.goals
+        .collectAsStateWithLifecycle(initialValue = null)
+
+    val caloriesCurrent = totals.calories
+    val proteinCurrent = totals.protein
+    val carbsCurrent = totals.carbs
+    val fatsCurrent = totals.fat
+
+
+    // Same fallback values as NutritionTrackerScreen
+    val caloriesGoal = goal?.calories ?: 2100
+    val proteinGoal = goal?.protein ?: 230
+    val carbsGoal = goal?.carbs ?: 190
+    val fatsGoal = goal?.fat ?: 70
+
+    val nutritionTotals by remember(mealEntryViewModel, today) {
+        mealEntryViewModel.getLoggedTotalsForDate(today)
+    }.collectAsStateWithLifecycle(
+        initialValue = null
+    )
+
     Surface(
         modifier = Modifier
             .fillMaxSize()
@@ -114,24 +156,32 @@ fun DashboardScreen(
                                 )
 
                             Text(
-                                "1750",
+                                "$caloriesCurrent",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                "/ 2000 kcal",
+                                "/ $caloriesGoal kcal",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.Gray
                             )
 
                             LinearProgressIndicator(
-                                progress = { 0.88f },
+                                progress = {
+                                    if (caloriesGoal > 0)
+                                        (caloriesCurrent.toFloat() / caloriesGoal).coerceIn(0f, 1f)
+                                    else
+                                        0f
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp),
-                                color = Color(0xFFFF9ECD),
-                                trackColor = Color(0xFFFFD6EA),
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(5.dp)),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.tertiary,
+                                gapSize = 0.dp,
+                                strokeCap = StrokeCap.Butt,
                                 drawStopIndicator = {}
                             )
 
@@ -159,25 +209,34 @@ fun DashboardScreen(
                             )
 
                             Text(
-                                "120 g",
+                                "$proteinCurrent g",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                "/ 150 g",
+                                "/ $proteinGoal g",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.Gray
                             )
 
                             LinearProgressIndicator(
-                                progress = { 0.8f },
+                                progress = {
+                                    if (proteinGoal > 0)
+                                            (proteinCurrent.toFloat() / proteinGoal).coerceIn(0f, 1f)
+                                    else
+                                        0f
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp),
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(5.dp)),
                                 color = Color(0xFFA0DEA3),
                                 trackColor = Color(0xFFD6F1D7),
+                                gapSize = 0.dp,
+                                strokeCap = StrokeCap.Butt,
                                 drawStopIndicator = {}
+
                             )
 
                         }
@@ -211,24 +270,32 @@ fun DashboardScreen(
                             )
 
                             Text(
-                                "180 g",
+                                "$carbsCurrent g",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                "/ 250 g",
+                                "/ $carbsGoal g",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.Gray
                             )
 
                             LinearProgressIndicator(
-                                progress = { 0.72f },
+                                progress = {
+                                    if (carbsGoal > 0)
+                                        (carbsCurrent.toFloat() / carbsGoal).coerceIn(0f, 1f)
+                                    else
+                                        0f
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp),
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(5.dp)),
                                 color = Color(0xFFFFD488),
                                 trackColor = Color(0xFFFFECCC),
+                                gapSize = 0.dp,
+                                strokeCap = StrokeCap.Butt,
                                 drawStopIndicator = {}
                             )
 
@@ -257,24 +324,32 @@ fun DashboardScreen(
                             )
 
                             Text(
-                                "55 g",
+                                "$fatsCurrent g",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                "/ 70 g",
+                                "/ $fatsGoal g",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.Gray
                             )
 
                             LinearProgressIndicator(
-                                progress = { 0.79f },
+                                progress = {
+                                    if (fatsGoal > 0)
+                                        (fatsCurrent.toFloat() / fatsGoal).coerceIn(0f, 1f)
+                                    else
+                                        0f
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp),
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(5.dp)),
                                 color = Color(0xFFBD8BD8),
                                 trackColor = Color(0xFFE3CDEE),
+                                gapSize = 0.dp,
+                                strokeCap = StrokeCap.Butt,
                                 drawStopIndicator = {}
                             )
 

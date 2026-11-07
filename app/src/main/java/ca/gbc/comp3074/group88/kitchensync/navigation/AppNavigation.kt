@@ -39,9 +39,11 @@ import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.screens.*
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 
@@ -82,6 +84,10 @@ fun AppNavHost(
         factory = MealEntryViewModelFactory(database.mealEntryDao())
     )
 
+    val nutritionalGoalViewModel: NutritionalGoalViewModel = viewModel(
+        factory = NutritionalGoalViewModelFactory(database.nutritionalGoalDao())
+    )
+
     NavHost(
         navController,
         startDestination = startDestination.route
@@ -89,7 +95,13 @@ fun AppNavHost(
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.DASHBOARD -> DashboardScreen(modifier, onNutritionClick = {navController.navigate("nutritiontracker")}, onMealPlanClick = {navController.navigate("mealplanner")})
+                    Destination.DASHBOARD -> DashboardScreen(
+                        modifier,
+                        onNutritionClick = {navController.navigate("nutritiontracker")},
+                        onMealPlanClick = {navController.navigate("mealplanner")},
+                        mealEntryViewModel = mealEntryViewModel,
+                        nutritionalGoalViewModel = nutritionalGoalViewModel
+                    )
                     Destination.RECIPE_LIST -> RecipeListScreen(
                         modifier,
                         onRecipeClick = { recipe ->
