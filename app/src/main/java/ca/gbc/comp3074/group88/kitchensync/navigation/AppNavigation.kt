@@ -1,7 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -36,7 +35,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
-import ca.gbc.comp3074.group88.kitchensync.screens.*
+import ca.gbc.comp3074.group88.kitchensync.screens.AddRecipeScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.CreateRecipeCollection
+import ca.gbc.comp3074.group88.kitchensync.screens.DashboardScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.EditRecipeScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.MealPlannerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.NutritionTrackerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionDetail
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeListScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeViewScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.SettingsScreen
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
@@ -136,6 +145,10 @@ fun AppNavHost(
             CreateRecipeCollection(
                 modifier = modifier,
                 onBackClick = {
+                    navController.navigateUp()
+                },
+                // After saving, go back to the collections list
+                onCreateClick = {
                     navController.navigateUp()
                 }
             )

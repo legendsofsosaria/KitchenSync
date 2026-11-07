@@ -84,4 +84,8 @@ class RecipeCollectionViewModel(
     fun getRecipesInCollection(collectionID: Int): Flow<List<Recipe>> {
         return collectionRecipeDao.getRecipesInCollection(collectionID)
     }
+    // gets collection by ID
+    fun getRecipeCollectionByID(collectionID: Int): Flow<RecipeCollection?> {
+        return recipeCollectionDao.getRecipeCollectionByID(collectionID)
+    }
 }
