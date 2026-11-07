@@ -33,7 +33,9 @@ import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
 import ca.gbc.comp3074.group88.kitchensync.ui.theme.KitchenSyncTheme
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import java.time.LocalDate
 
 // Temporary Nutrition Data
@@ -62,6 +64,14 @@ fun NutritionTrackerScreen(
     val proteinCurrent = totals.protein
     val carbsCurrent = totals.carbs
     val fatsCurrent = totals.fat
+    val goalViewModel: NutritionalGoalViewModel = viewModel(
+        factory = NutritionalGoalViewModelFactory(database.nutritionalGoalDao())
+    )
+    val goal by goalViewModel.goals.collectAsState(initial = null)
+    val caloriesGoal = goal?.calories ?: 2100
+    val proteinGoal = goal?.protein ?: 230
+    val carbsGoal = goal?.carbs ?: 190
+    val fatsGoal = goal?.fat ?: 70
 
     Column(
         modifier = modifier.fillMaxSize()
