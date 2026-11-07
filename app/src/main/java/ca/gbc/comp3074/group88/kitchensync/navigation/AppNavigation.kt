@@ -38,8 +38,10 @@ import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.screens.*
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 
@@ -76,6 +78,9 @@ fun AppNavHost(
     val ingredientViewModel: IngredientViewModel = viewModel(
         factory = IngredientViewModelFactory(database.ingredientDao())
     )
+    val mealEntryViewModel: MealEntryViewModel = viewModel(
+        factory = MealEntryViewModelFactory(database.mealEntryDao())
+    )
 
     NavHost(
         navController,
@@ -107,7 +112,10 @@ fun AppNavHost(
                         }
                     )
                     Destination.NUTRITION_TRACKER -> NutritionTrackerScreen(modifier)
-                    Destination.MEAL_PLANNER -> MealPlannerScreen(modifier)
+                    Destination.MEAL_PLANNER -> MealPlannerScreen(
+                        modifier = Modifier,
+                        mealEntryViewModel = mealEntryViewModel,
+                        recipeViewModel = recipeViewModel)
                     Destination.SETTINGS -> SettingsScreen(modifier)
                 }
             }
