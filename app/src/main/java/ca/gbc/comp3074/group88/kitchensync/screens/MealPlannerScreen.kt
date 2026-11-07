@@ -76,6 +76,10 @@ import kotlin.math.roundToInt
 * swiping down to close the modal sheet
 */
 
+// TODO: Consider grouping MealEntry cards by mealType.
+// Multiple recipes for the same meal type could be displayed
+// together while keeping individual edit, delete, and log actions.
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -390,8 +394,14 @@ fun MealPlannerScreen(
                                                 color = MaterialTheme.colorScheme.secondary
                                             )
 
+                                            val servingsText = if (entry.servings % 1f == 0f) {
+                                                entry.servings.toInt().toString()
+                                            } else {
+                                                entry.servings.toString()
+                                            }
+
                                             Text(
-                                                text = "${entry.servings} servings",
+                                                text = "$servingsText ${if (entry.servings == 1f) "serving" else "servings"}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.secondary
                                             )

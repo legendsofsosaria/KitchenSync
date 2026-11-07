@@ -1,7 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -100,7 +99,8 @@ fun AppNavHost(
                         onNutritionClick = {navController.navigate("nutritiontracker")},
                         onMealPlanClick = {navController.navigate("mealplanner")},
                         mealEntryViewModel = mealEntryViewModel,
-                        nutritionalGoalViewModel = nutritionalGoalViewModel
+                        nutritionalGoalViewModel = nutritionalGoalViewModel,
+                        recipeViewModel = recipeViewModel
                     )
                     Destination.RECIPE_LIST -> RecipeListScreen(
                         modifier,
