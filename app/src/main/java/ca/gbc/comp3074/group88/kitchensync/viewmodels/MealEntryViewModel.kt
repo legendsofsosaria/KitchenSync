@@ -1,6 +1,7 @@
 package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import ca.gbc.comp3074.group88.kitchensync.data.MealEntryDAO
+import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
@@ -102,5 +103,12 @@ class MealEntryViewModel(
         date: LocalDate, status: StatusType
     ) {
         selectedDateAndStatus.value = date to status
+    }
+    // Used on: Nutrition screen and Dashboard (totals of logged meals for a date)
+    fun getLoggedTotalsForDate(date: LocalDate): Flow<NutritionTotals> {
+        return mealEntryDao.getLoggedTotalsForDate(
+            userID = selectedUserID.value,
+            date = date.toString()
+        )
     }
 }
