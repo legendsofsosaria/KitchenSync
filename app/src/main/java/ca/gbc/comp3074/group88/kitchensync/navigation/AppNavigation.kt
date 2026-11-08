@@ -48,8 +48,12 @@ import ca.gbc.comp3074.group88.kitchensync.screens.RecipeListScreen
 import ca.gbc.comp3074.group88.kitchensync.screens.RecipeViewScreen
 import ca.gbc.comp3074.group88.kitchensync.screens.SettingsScreen
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
+import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 
@@ -86,6 +90,13 @@ fun AppNavHost(
     val ingredientViewModel: IngredientViewModel = viewModel(
         factory = IngredientViewModelFactory(database.ingredientDao())
     )
+    val mealEntryViewModel: MealEntryViewModel = viewModel(
+        factory = MealEntryViewModelFactory(database.mealEntryDao())
+    )
+
+    val nutritionalGoalViewModel: NutritionalGoalViewModel = viewModel(
+        factory = NutritionalGoalViewModelFactory(database.nutritionalGoalDao())
+    )
 
     NavHost(
         navController,
@@ -94,7 +105,14 @@ fun AppNavHost(
         Destination.entries.forEach { destination ->
             composable(destination.route) {
                 when (destination) {
-                    Destination.DASHBOARD -> DashboardScreen(modifier, onNutritionClick = {navController.navigate("nutritiontracker")}, onMealPlanClick = {navController.navigate("mealplanner")})
+                    Destination.DASHBOARD -> DashboardScreen(
+                        modifier,
+                        onNutritionClick = {navController.navigate("nutritiontracker")},
+                        onMealPlanClick = {navController.navigate("mealplanner")},
+                        mealEntryViewModel = mealEntryViewModel,
+                        nutritionalGoalViewModel = nutritionalGoalViewModel,
+                        recipeViewModel = recipeViewModel
+                    )
                     Destination.RECIPE_LIST -> RecipeListScreen(
                         modifier,
                         onRecipeClick = { recipe ->
@@ -115,7 +133,10 @@ fun AppNavHost(
                         }
                     )
                     Destination.NUTRITION_TRACKER -> NutritionTrackerScreen(modifier)
-                    Destination.MEAL_PLANNER -> MealPlannerScreen(modifier)
+                    Destination.MEAL_PLANNER -> MealPlannerScreen(
+                        modifier = Modifier,
+                        mealEntryViewModel = mealEntryViewModel,
+                        recipeViewModel = recipeViewModel)
                     Destination.SETTINGS -> SettingsScreen(modifier)
                 }
             }
