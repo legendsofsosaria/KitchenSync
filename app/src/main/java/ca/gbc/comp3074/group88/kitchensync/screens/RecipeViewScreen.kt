@@ -1,9 +1,8 @@
 
 package ca.gbc.comp3074.group88.kitchensync.screens
 
-import android.R.attr.fontWeight
-import android.R.attr.onClick
-import android.text.TextUtils.isEmpty
+import android.widget.Toast
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,30 +40,41 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
+import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeViewScreen(modifier: Modifier,
                      navController: NavController,
                      recipe: Recipe,
-                     ingredientViewModel: IngredientViewModel
-)
-{
+                     ingredientViewModel: IngredientViewModel,
+                     mealEntryViewModel: MealEntryViewModel
+) {
     // Get ingredients for selected recipe from Room
     LaunchedEffect(recipe.recipeID) {
         ingredientViewModel.getIngredientsByRecipeID(recipe.recipeID)
     }
 
     val ingredients by ingredientViewModel.ingredientsByRecipeID.collectAsStateWithLifecycle()
+    var selectedTab by remember { mutableStateOf("Ingredients") }
+    val context = LocalContext.current
+    var showPlannerDialog by remember { mutableStateOf(false) }
+    var plannerDate by remember { mutableStateOf(LocalDate.now()) }
+    var plannerMealType by remember { mutableStateOf(recipe.mealType) }
 
-    var selectedTab by remember { mutableStateOf("Ingredients")}
 
     Column(modifier = modifier.fillMaxSize()) {
 
@@ -58,7 +83,7 @@ fun RecipeViewScreen(modifier: Modifier,
                 Text("Recipe Details")
             },
             navigationIcon = {
-                IconButton(onClick = { navController.navigateUp()}) {
+                IconButton(onClick = { navController.navigateUp() }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBackIosNew,
                         contentDescription = "Back",
@@ -84,7 +109,7 @@ fun RecipeViewScreen(modifier: Modifier,
                 }
 
             },
-            windowInsets = WindowInsets(0,0,0,0),
+            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -98,7 +123,7 @@ fun RecipeViewScreen(modifier: Modifier,
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
-        ){
+        ) {
 
             // Recipe information
             Card(
@@ -106,11 +131,11 @@ fun RecipeViewScreen(modifier: Modifier,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
-            ){
+            ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
-                ){
+                ) {
                     Text(
                         recipe.name,
                         style = MaterialTheme.typography.headlineSmall,
@@ -118,7 +143,9 @@ fun RecipeViewScreen(modifier: Modifier,
                     )
 
                     Text(
-                        "${recipe.cookTime} mins | ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }} | ${recipe.difficulty} | Serves ${recipe.servings}",
+                        "${recipe.cookTime} mins | ${
+                            recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }
+                        } | ${recipe.difficulty} | Serves ${recipe.servings}",
                         style = MaterialTheme.typography.bodySmall
                     )
 
@@ -136,39 +163,47 @@ fun RecipeViewScreen(modifier: Modifier,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer
                 )
-            ){
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
-                ){
+                ) {
                     Column {
                         Text("${recipe.calories}", fontWeight = FontWeight.Bold)
-                        Text("kcal",
+                        Text(
+                            "kcal",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary)
+                            color = MaterialTheme.colorScheme.secondary
+                        )
                     }
 
                     Column {
                         Text("${recipe.protein}g", fontWeight = FontWeight.Bold)
-                        Text("Protein",
+                        Text(
+                            "Protein",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary)
+                            color = MaterialTheme.colorScheme.secondary
+                        )
                     }
 
                     Column {
                         Text("${recipe.carbs}g", fontWeight = FontWeight.Bold)
-                        Text("Carbs",
+                        Text(
+                            "Carbs",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary)
+                            color = MaterialTheme.colorScheme.secondary
+                        )
                     }
 
                     Column {
                         Text("${recipe.fat}g", fontWeight = FontWeight.Bold)
-                        Text("Fat",
+                        Text(
+                            "Fat",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary)
+                            color = MaterialTheme.colorScheme.secondary
+                        )
                     }
                 }
             }
@@ -184,7 +219,7 @@ fun RecipeViewScreen(modifier: Modifier,
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.primary
 
-            ){
+            ) {
                 listOf("Ingredients", "Instructions", "Notes").forEach { tab ->
                     Tab(
                         selected = selectedTab == tab,
@@ -226,6 +261,7 @@ fun RecipeViewScreen(modifier: Modifier,
                         }
                     }
                 }
+
                 "Instructions" -> {
                     Text(
                         "Instructions",
@@ -236,7 +272,7 @@ fun RecipeViewScreen(modifier: Modifier,
                     // Each line break = new instruction
                     val steps = recipe.instructions.lines().filter {
                         it.isNotBlank()
-                }
+                    }
 
                     if (steps.isEmpty()) {
                         Text("No instructions added")
@@ -246,6 +282,7 @@ fun RecipeViewScreen(modifier: Modifier,
                         }
                     }
                 }
+
                 "Notes" -> {
                     Text(
                         "Notes",
@@ -262,14 +299,93 @@ fun RecipeViewScreen(modifier: Modifier,
             }
         }
 
-            //  "Add to Meal Planner" button, not functional yet
-            Button(
-                onClick = {},
-                modifier = Modifier.fillMaxWidth()
-            ){
-                Text("Add to Meal Planner")
-            }
-
-            Spacer(modifier = Modifier.padding(8.dp))
+        // Opens a pop up to add a recipe to the meal planner
+        Button(
+            onClick = { showPlannerDialog = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            Text("Add to Meal Planner")
         }
+
+        Spacer(modifier = Modifier.padding(8.dp))
     }
+    if (showPlannerDialog) {
+        val nextSevenDays = (0..6).map { LocalDate.now().plusDays(it.toLong()) }
+
+        AlertDialog(
+            onDismissRequest = { showPlannerDialog = false },
+            title = { Text("Add to Meal Planner") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Day", fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        nextSevenDays.forEach { day ->
+                            FilterChip(
+                                selected = day == plannerDate,
+                                onClick = { plannerDate = day },
+                                label = {
+                                    Text(
+                                        if (day == LocalDate.now()) "Today"
+                                        else "${
+                                            day.dayOfWeek.getDisplayName(
+                                                TextStyle.SHORT,
+                                                Locale.getDefault()
+                                            )
+                                        } ${day.dayOfMonth}"
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    Text("Meal Type", fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MealType.entries.forEach { type ->
+                            FilterChip(
+                                selected = type == plannerMealType,
+                                onClick = { plannerMealType = type },
+                                // Turns BREAKFAST into Breakfast
+                                label = {
+                                    Text(
+                                        type.name.lowercase().replaceFirstChar { it.uppercase() })
+                                }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        mealEntryViewModel.addMealEntry(
+                            MealEntry(
+                                userID = 1,
+                                date = plannerDate,
+                                mealType = plannerMealType,
+                                recipeID = recipe.recipeID,
+                                servings = 1f,
+                                status = StatusType.PLANNED
+                            )
+                        )
+                        showPlannerDialog = false
+                        Toast.makeText(context, "Added to meal planner", Toast.LENGTH_SHORT).show()
+                    }
+                ) {
+                    Text("Add")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPlannerDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
