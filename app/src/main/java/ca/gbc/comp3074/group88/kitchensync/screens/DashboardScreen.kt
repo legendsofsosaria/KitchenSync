@@ -118,7 +118,7 @@ fun DashboardScreen(
                 )
             }
 
-            Text("Welcome back, User!",
+            Text("Welcome back!",
                 modifier = Modifier.padding(top=16.dp),
                 fontWeight= FontWeight.Bold,
                 style=MaterialTheme.typography.titleLarge
