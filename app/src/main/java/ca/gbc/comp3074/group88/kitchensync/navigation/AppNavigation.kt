@@ -1,6 +1,5 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -29,7 +28,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -106,10 +107,8 @@ fun AppNavHost(
                     )
                     Destination.RECIPE_COLLECTION -> RecipeCollectionScreen(
                         modifier = modifier,
-                        onCollectionClick = { collectionName ->
-                            navController.navigate(
-                                "collectiondetail/${Uri.encode(collectionName)}"
-                            )
+                        onCollectionClick = { collectionID ->
+                            navController.navigate("collectiondetail/$collectionID" )
                         },
                         onCreateCollectionClick = {
                             navController.navigate("createcollection")
@@ -122,15 +121,18 @@ fun AppNavHost(
             }
         }
         // Opens selected collection
-        composable("collectiondetail/{collectionName}") { backStackEntry ->
+        composable(
+            route = "collectiondetail/{collectionID}",
+            arguments = listOf(navArgument("collectionID") { type = NavType.IntType })
+        ) { backStackEntry ->
 
-            val collectionName = backStackEntry.arguments
-                ?.getString("collectionName")
-                .orEmpty()
+            val collectionID = backStackEntry.arguments?.getInt("collectionID") ?: 0
 
             RecipeCollectionDetail(
-                collectionName = collectionName,
-                onRecipeClick = {
+                collectionID = collectionID,
+                // Sets the recipe first, so Recipe View isn't blank
+                onRecipeClick = { recipe ->
+                    selectedRecipe = recipe
                     navController.navigate("recipeview")
                 },
                 onBackClick = {
