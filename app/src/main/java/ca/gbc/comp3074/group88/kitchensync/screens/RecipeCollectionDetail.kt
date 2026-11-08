@@ -18,6 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -80,6 +82,7 @@ fun RecipeCollectionDetail(
     )
     val allRecipes by recipeViewModel.recipes.collectAsState(initial = emptyList())
     var showAddDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -105,6 +108,14 @@ fun RecipeCollectionDetail(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Add Recipes",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+
+                IconButton(onClick = { showDeleteDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete Collection",
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -143,6 +154,9 @@ fun RecipeCollectionDetail(
                     description = recipe.notes,
                     onClick = {
                         onRecipeClick(recipe)
+                    },
+                    onRemoveClick = {
+                        viewModel.removeRecipeFromCollection(collectionID, recipe.recipeID)
                     }
                 )
             }
@@ -188,6 +202,32 @@ fun RecipeCollectionDetail(
             }
         )
     }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Collection?") },
+            text = {
+                Text("This deletes \"${collection?.name}\". The recipes in it won't be deleted.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        collection?.let { viewModel.deleteRecipeCollection(it) }
+                        showDeleteDialog = false
+                        onBackClick()
+                    }
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -196,7 +236,8 @@ private fun RecipeCard(
     category: String,
     cookTime: String,
     description: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onRemoveClick: () -> Unit
 ) {
     Card(
         onClick = onClick,
@@ -246,6 +287,13 @@ private fun RecipeCard(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            IconButton(onClick = onRemoveClick) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Remove from collection",
+                    tint = MaterialTheme.colorScheme.secondary
                 )
             }
         }
