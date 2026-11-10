@@ -1,7 +1,15 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CollectionsBookmark
@@ -26,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -222,6 +231,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         // Nav bar for bottom of screen for other screens
         bottomBar = {
             if (currentRoute != Destination.DASHBOARD.route) {
@@ -253,14 +263,23 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
     ) { contentPadding ->
         Row(
-            modifier = Modifier.padding(contentPadding)
+            modifier = Modifier.fillMaxSize()
         ) {
             // For the dashboard, the nav bar goes on the left side
             if (currentRoute == Destination.DASHBOARD.route) {
                 NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    modifier = Modifier.width(82.dp),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
                 ) {
-                    Destination.entries.forEach { destination ->
+                    Spacer(
+                        modifier = Modifier.windowInsetsTopHeight(WindowInsets.statusBars)
+                    )
+                    Spacer(modifier = Modifier.height(64.dp))
+                    // Display every destination except Settings
+                    Destination.entries
+                        .filter { it != Destination.SETTINGS }
+                        .forEach { destination ->
                         NavigationRailItem(
                             selected = currentRoute == destination.route,
                             onClick = {
@@ -277,13 +296,47 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             label = { Text(destination.label) },
                         )
                     }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    // Display settings separately
+                    NavigationRailItem(
+                        selected = currentRoute == Destination.SETTINGS.route,
+                        onClick = {
+                            navController.navigate(Destination.SETTINGS.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                Destination.SETTINGS.icon,
+                                contentDescription = Destination.SETTINGS.contentDescription
+                            )
+                        },
+                        label = { Text(Destination.SETTINGS.label) }
+                    )
+                    Spacer(
+                        modifier = Modifier.height(contentPadding.calculateBottomPadding())
+                    )
                 }
             }
-            AppNavHost(
-                navController = navController,
-                startDestination = Destination.DASHBOARD,
-                modifier = Modifier.weight(1f)
-            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (currentRoute == Destination.DASHBOARD.route) {
+                            Modifier
+                        } else {
+                            Modifier.statusBarsPadding()
+                        }
+                    )
+            ) {
+                AppNavHost(
+                    navController = navController,
+                    startDestination = Destination.DASHBOARD,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 }

@@ -101,7 +101,8 @@ fun DashboardScreen(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(16.dp)
+                .padding(top= 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row {
