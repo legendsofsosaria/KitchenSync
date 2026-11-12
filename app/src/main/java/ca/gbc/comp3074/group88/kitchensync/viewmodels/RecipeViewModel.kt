@@ -6,6 +6,8 @@ import androidx.room.withTransaction
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.data.dao.IngredientDAO
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
+import ca.gbc.comp3074.group88.kitchensync.data.network.RecipeApiRepository
+import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealDto
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredient
@@ -22,13 +24,22 @@ import kotlinx.coroutines.launch
 class RecipeViewModel(
     private val recipeDao: RecipeDAO,
     private val ingredientDao: IngredientDAO,
-    private val database: AppDatabase
+    private val database: AppDatabase,
+    private val recipeApiRepository: RecipeApiRepository
 ) : ViewModel() {
     val recipes: Flow<List<Recipe>> = recipeDao.getAllRecipes()
     private val selectedRecipeID = MutableStateFlow<Int?>(null)
     private val selectedMealType = MutableStateFlow<String?>(null)
 
     private val searchText = MutableStateFlow("")
+    private val _onlineSearchResults = MutableStateFlow<List<MealDto>>(emptyList())
+    val onlineSearchResults: StateFlow<List<MealDto>> = _onlineSearchResults
+
+    private val _onlineSearchLoading = MutableStateFlow(false)
+    val onlineSearchLoading: StateFlow<Boolean> = _onlineSearchLoading
+
+    private val _onlineSearchError = MutableStateFlow<String?>(null)
+    val onlineSearchError: StateFlow<String?> = _onlineSearchError
 
     fun addRecipe(
         recipe: Recipe,
@@ -44,7 +55,6 @@ class RecipeViewModel(
             }
         }
     }
-
 
     fun addRecipeWithIngredients(
         recipe: Recipe,
@@ -161,7 +171,6 @@ class RecipeViewModel(
         }
     }
 
-
     val searchResults: Flow<List<Recipe>> =
         searchText.flatMapLatest { query ->
             if (query.isBlank()) {
@@ -175,6 +184,29 @@ class RecipeViewModel(
     // Used on recipe screen search box
     fun searchRecipes(query: String) {
         searchText.value = query
+    }
+
+    // Search recipe from API
+    fun searchRecipesOnline(query: String) {
+        viewModelScope.launch {
+            if (query.isBlank()) {
+                _onlineSearchResults.value = emptyList()
+                return@launch
+            }
+
+            _onlineSearchLoading.value = true
+            _onlineSearchError.value = null
+
+            try {
+                _onlineSearchResults.value =
+                    recipeApiRepository.searchRecipes(query)
+            } catch (e: Exception) {
+                _onlineSearchError.value =
+                    e.message ?: "Unable to search online recipes."
+            } finally {
+                _onlineSearchLoading.value = false
+            }
+        }
     }
 
     val recipeByID: StateFlow<Recipe?> =
@@ -206,5 +238,4 @@ class RecipeViewModel(
     fun filterRecipesByMealType(mealType: String?) {
         selectedMealType.value = mealType
     }
-
 }

@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.material3)
     implementation(libs.navigation.compose)
     implementation("androidx.compose.material:material-icons-extended")
     testImplementation(libs.junit)
@@ -66,5 +67,11 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("androidx.test:core:1.7.0")
     testImplementation(kotlin("test"))
+
+    // Retrofit - API communication
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
+
+    // Gson - JSON conversion
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 
 }

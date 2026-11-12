@@ -25,6 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -60,6 +61,18 @@ fun RecipeListScreen(
     val recipes by recipeViewModel.recipes.collectAsStateWithLifecycle(
         initialValue = emptyList()
     )
+
+    // Get API search results
+    val onlineRecipes by recipeViewModel.onlineSearchResults
+        .collectAsStateWithLifecycle()
+
+    val isOnlineSearchLoading by recipeViewModel.onlineSearchLoading
+        .collectAsStateWithLifecycle()
+
+    val onlineSearchError by recipeViewModel.onlineSearchError
+        .collectAsStateWithLifecycle()
+
+    var hasSearchedOnline by remember { mutableStateOf(false) }
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("All") }
@@ -209,6 +222,65 @@ fun RecipeListScreen(
                     singleLine = true,
                     label = { Text("Search") },
                 )
+                // Added for API search
+                Button(
+                    onClick = {
+                        hasSearchedOnline = true
+                        recipeViewModel.searchRecipesOnline(searchQuery)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Search Online")
+                }
+                if (hasSearchedOnline) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            "Online Recipe Results",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        if (isOnlineSearchLoading) {
+                            CircularProgressIndicator()
+                        }
+
+                        onlineSearchError?.let { error ->
+                            Text(
+                                text = error,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        if (!isOnlineSearchLoading && onlineSearchError == null) {
+                            if (onlineRecipes.isEmpty()) {
+                                Text("No recipes found.")
+                            } else {
+                                onlineRecipes.forEach { meal ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(16.dp)
+                                        ) {
+                                            Text(
+                                                text = meal.name,
+                                                style = MaterialTheme.typography.titleSmall
+                                            )
+                                            Text(
+                                                text = "Meal ID: ${meal.id}",
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // End API search addition
+
 
                 // ---------- Recipe list section ----------
 

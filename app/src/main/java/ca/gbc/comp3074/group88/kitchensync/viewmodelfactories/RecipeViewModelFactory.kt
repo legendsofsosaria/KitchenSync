@@ -3,6 +3,7 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodelfactories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.data.network.RecipeApiRepository
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 
 class RecipeViewModelFactory(private val database: AppDatabase) :
@@ -15,7 +16,8 @@ class RecipeViewModelFactory(private val database: AppDatabase) :
             return RecipeViewModel(
                 database.recipeDao(),
                 database.ingredientDao(),
-                database
+                database,
+                RecipeApiRepository()
             ) as T
         }
 
