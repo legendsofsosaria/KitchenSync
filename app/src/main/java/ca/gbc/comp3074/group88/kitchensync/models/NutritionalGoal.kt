@@ -21,8 +21,8 @@ data class NutritionalGoal(
     @PrimaryKey(autoGenerate = true)
     val goalID: Int = 0,
     val userID: Int,
-    val calories: Int,
-    val protein: Int,
-    val carbs: Int,
-    val fat: Int
+    val calories: Int?,
+    val protein: Int?,
+    val carbs: Int?,
+    val fat: Int?
 )

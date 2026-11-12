@@ -1,4 +1,4 @@
-package ca.gbc.comp3074.group88.kitchensync.data
+package ca.gbc.comp3074.group88.kitchensync.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -20,14 +20,8 @@ interface IngredientDAO {
     @Delete
     suspend fun deleteIngredient(ingredient: Ingredient)
 
-    @Query("DELETE FROM ingredients WHERE recipeID = :recipeID")
-    suspend fun deleteIngredientsByRecipeID(recipeID: Int)
-
     @Query("SELECT * FROM ingredients")
     fun getAllIngredients(): Flow<List<Ingredient>>
-
-    @Query("SELECT * FROM ingredients WHERE recipeID = :recipeID")
-    fun getIngredientsByRecipeID(recipeID: Int): Flow<List<Ingredient>>
 
     @Query("SELECT * FROM ingredients WHERE name LIKE '%' || :ingredientName || '%'")
     fun getIngredientsByName(ingredientName: String): Flow<List<Ingredient>>

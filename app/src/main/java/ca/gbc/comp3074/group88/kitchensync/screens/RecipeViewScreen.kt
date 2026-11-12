@@ -34,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,11 +63,10 @@ fun RecipeViewScreen(modifier: Modifier,
                      mealEntryViewModel: MealEntryViewModel
 ) {
     // Get ingredients for selected recipe from Room
-    LaunchedEffect(recipe.recipeID) {
-        ingredientViewModel.getIngredientsByRecipeID(recipe.recipeID)
-    }
+    val ingredients by ingredientViewModel
+        .getIngredientsForRecipe(recipe.recipeID)
+        .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    val ingredients by ingredientViewModel.ingredientsByRecipeID.collectAsStateWithLifecycle()
     var selectedTab by remember { mutableStateOf("Ingredients") }
     val context = LocalContext.current
     var showPlannerDialog by remember { mutableStateOf(false) }
@@ -243,7 +241,7 @@ fun RecipeViewScreen(modifier: Modifier,
                     )
 
                     ingredients.forEach { ingredient ->
-                        val amount = if (ingredient.quantity % 1f == 0f) {
+                        val amount = if (ingredient.quantity % 1.0 == 0.0) {
                             ingredient.quantity.toInt().toString()
                         } else {
                             ingredient.quantity.toString()
@@ -253,7 +251,7 @@ fun RecipeViewScreen(modifier: Modifier,
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text("○  ${ingredient.name}")
+                            Text("○  ${ingredient.ingredient.name}")
                             Text(
                                 "$amount ${ingredient.unit}",
                                 color = MaterialTheme.colorScheme.secondary

@@ -2,7 +2,7 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ca.gbc.comp3074.group88.kitchensync.data.UserDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.UserDAO
 import ca.gbc.comp3074.group88.kitchensync.models.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch

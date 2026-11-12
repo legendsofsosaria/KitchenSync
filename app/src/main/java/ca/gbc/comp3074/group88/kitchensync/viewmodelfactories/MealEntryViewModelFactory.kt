@@ -2,7 +2,7 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodelfactories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import ca.gbc.comp3074.group88.kitchensync.data.MealEntryDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.MealEntryDAO
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 
 class MealEntryViewModelFactory(private val mealEntryDao: MealEntryDAO)

@@ -1,6 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
-import ca.gbc.comp3074.group88.kitchensync.data.MealEntryDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.MealEntryDAO
 import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

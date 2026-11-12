@@ -88,7 +88,7 @@ fun AppNavHost(
         factory = RecipeViewModelFactory(database)
     )
     val ingredientViewModel: IngredientViewModel = viewModel(
-        factory = IngredientViewModelFactory(database.ingredientDao())
+        factory = IngredientViewModelFactory(database.ingredientDao(), database.recipeIngredientDao())
     )
     val mealEntryViewModel: MealEntryViewModel = viewModel(
         factory = MealEntryViewModelFactory(database.mealEntryDao())

@@ -1,5 +1,4 @@
-
-package ca.gbc.comp3074.group88.kitchensync.data
+package ca.gbc.comp3074.group88.kitchensync.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete

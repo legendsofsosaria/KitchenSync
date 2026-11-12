@@ -8,6 +8,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredient
 import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.models.User
 import java.time.LocalDate
@@ -171,34 +172,75 @@ object SeedData {
                 )
             ).toInt()
 
-            // ingredients seed data
-            listOf(
-                Ingredient(recipeID = breakfastID, name = "Eggs", quantity = 2f, unit = "pieces"),
-                Ingredient(recipeID = breakfastID, name = "Bacon", quantity = 3f, unit = "strips"),
-                Ingredient(recipeID = breakfastID, name = "Toast", quantity = 2f, unit = "slices"),
-                Ingredient(recipeID = oatmealID, name = "Rolled oats", quantity = 0.5f, unit = "cup"),
-                Ingredient(recipeID = oatmealID, name = "Milk", quantity = 1f, unit = "cup"),
-                Ingredient(recipeID = oatmealID, name = "Berries", quantity = 0.5f, unit = "cup"),
-                Ingredient(recipeID = saladID, name = "Chicken breast", quantity = 200f, unit = "g"),
-                Ingredient(recipeID = saladID, name = "Lettuce", quantity = 1f, unit = "cup"),
-                Ingredient(recipeID = saladID, name = "Tomatoes", quantity = 2f, unit = "pieces"),
-                Ingredient(recipeID = wrapID, name = "Cooked chicken", quantity = 150f, unit = "g"),
-                Ingredient(recipeID = wrapID, name = "Tortilla", quantity = 1f, unit = "piece"),
-                Ingredient(recipeID = wrapID, name = "Caesar dressing", quantity = 2f, unit = "tbsp"),
-                Ingredient(recipeID = sinigangID, name = "Lechon", quantity = 1f, unit = "lb"),
-                Ingredient(recipeID = sinigangID, name = "Tomato", quantity = 2f, unit = "pieces"),
-                Ingredient(recipeID = sinigangID, name = "Fish sauce", quantity = 1f, unit = "tbsp"),
-                Ingredient(recipeID = spaghettiID, name = "Spaghetti", quantity = 400f, unit = "g"),
-                Ingredient(recipeID = spaghettiID, name = "Ground beef", quantity = 500f, unit = "g"),
-                Ingredient(recipeID = spaghettiID, name = "Pasta sauce", quantity = 3f, unit = "cups"),
-                Ingredient(recipeID = cheesecakeID, name = "Cream cheese", quantity = 500f, unit = "g"),
-                Ingredient(recipeID = cheesecakeID, name = "Sugar", quantity = 1f, unit = "cup"),
-                Ingredient(recipeID = cheesecakeID, name = "Graham crumbs", quantity = 2f, unit = "cups"),
-                Ingredient(recipeID = appleID, name = "Apple", quantity = 1f, unit = "piece"),
-                Ingredient(recipeID = appleID, name = "Peanut butter", quantity = 2f, unit = "tbsp")
-            ).forEach { ingredient ->
-                database.ingredientDao().insertIngredient(ingredient)
+            // ingredients seed data, updated for version 3 DB changes
+
+            // Helper function to create an ingredient and link it to a recipe
+            suspend fun addIngredientToRecipe(
+                recipeID: Int,
+                name: String,
+                quantity: Double,
+                unit: String
+            ) {
+                // Create the ingredient
+                val ingredientID = database.ingredientDao().insertIngredient(
+                    Ingredient(
+                        name = name,
+                        caloriesPerServing = null,
+                        proteinPerServing = null,
+                        carbsPerServing = null,
+                        fatPerServing = null
+                    )
+                ).toInt()
+
+                // Link the ingredient to its recipe with the appropriate quantity and unit
+                database.recipeIngredientDao().addRecipeIngredient(
+                    RecipeIngredient(
+                        recipeID = recipeID,
+                        ingredientID = ingredientID,
+                        quantity = quantity,
+                        unit = unit
+                    )
+                )
             }
+
+            // English Breakfast
+            addIngredientToRecipe(breakfastID, "Eggs", 2.0, "pieces")
+            addIngredientToRecipe(breakfastID, "Bacon", 3.0, "strips")
+            addIngredientToRecipe(breakfastID, "Toast", 2.0, "slices")
+
+            // Oatmeal with Berries
+            addIngredientToRecipe(oatmealID, "Rolled oats", 0.5, "cup")
+            addIngredientToRecipe(oatmealID, "Milk", 1.0, "cup")
+            addIngredientToRecipe(oatmealID, "Berries", 0.5, "cup")
+
+            // Garden Salad + Grilled Chicken
+            addIngredientToRecipe(saladID, "Chicken breast", 200.0, "g")
+            addIngredientToRecipe(saladID, "Lettuce", 1.0, "cup")
+            addIngredientToRecipe(saladID, "Tomatoes", 2.0, "pieces")
+
+            // Chicken Caesar Wrap
+            addIngredientToRecipe(wrapID, "Cooked chicken", 150.0, "g")
+            addIngredientToRecipe(wrapID, "Tortilla", 1.0, "piece")
+            addIngredientToRecipe(wrapID, "Caesar dressing", 2.0, "tbsp")
+
+            // Lechon Kawali Sinigang
+            addIngredientToRecipe(sinigangID, "Lechon", 1.0, "lb")
+            addIngredientToRecipe(sinigangID, "Tomato", 2.0, "pieces")
+            addIngredientToRecipe(sinigangID, "Fish sauce", 1.0, "tbsp")
+
+            // Spaghetti Bolognese
+            addIngredientToRecipe(spaghettiID, "Spaghetti", 400.0, "g")
+            addIngredientToRecipe(spaghettiID, "Ground beef", 500.0, "g")
+            addIngredientToRecipe(spaghettiID, "Pasta sauce", 3.0, "cups")
+
+            // Cheesecake
+            addIngredientToRecipe(cheesecakeID, "Cream cheese", 500.0, "g")
+            addIngredientToRecipe(cheesecakeID, "Sugar", 1.0, "cup")
+            addIngredientToRecipe(cheesecakeID, "Graham crumbs", 2.0, "cups")
+
+            // Apple with Peanut Butter
+            addIngredientToRecipe(appleID, "Apple", 1.0, "piece")
+            addIngredientToRecipe(appleID, "Peanut butter", 2.0, "tbsp")
 
             // collections with 2 recipes
             val collectionID = database.recipeCollectionDao().insertCollection(

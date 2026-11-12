@@ -28,12 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-
-import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
+import ca.gbc.comp3074.group88.kitchensync.utils.parseIngredientLine
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import kotlinx.coroutines.flow.first
@@ -105,10 +104,6 @@ fun EditRecipeScreen(
         mutableStateOf("")
     }
 
-    // Load ingredients for the selected recipe
-    val recipeIngredients by ingredientViewModel.ingredientsByRecipeID
-        .collectAsStateWithLifecycle()
-
     var ingredientsLoaded by remember(recipe.recipeID) {
         mutableStateOf(false)
     }
@@ -122,13 +117,13 @@ fun EditRecipeScreen(
             .first()
 
         ingredients = recipeIngredients.joinToString("\n") { ingredient ->
-            val amount = if (ingredient.quantity % 1f == 0f) {
+            val amount = if (ingredient.quantity % 1.0 == 0.0) {
                 ingredient.quantity.toInt().toString()
             } else {
                 ingredient.quantity.toString()
             }
 
-            "$amount ${ingredient.unit} ${ingredient.name}"
+            "$amount ${ingredient.unit} ${ingredient.ingredient.name}"
         }
         ingredientsLoaded = true
     }
@@ -473,7 +468,9 @@ fun EditRecipeScreen(
                             parseIngredientLine(it) == null
                         }
 
-                        if (invalidLine != null) {
+                        if (ingredientLines.isEmpty()) {
+                            errorMessage = "Please enter at least one ingredient."
+                        } else if (invalidLine != null) {
                             errorMessage = "Invalid ingredient line: $invalidLine. Please use a format like '2 eggs' or '1 cup milk'"
                         } else {
                             errorMessage = ""
@@ -485,7 +482,6 @@ fun EditRecipeScreen(
 
                             val updatedRecipe = recipe.copy(
                                 name = recipeName.trim(),
-                                imageURI = "",
                                 cookTime = timeValue,
                                 mealType = MealType.valueOf(mealType.uppercase()),
                                 difficulty = difficulty,
@@ -576,47 +572,4 @@ fun EditRecipeScreen(
             }
         )
     }
-}
-
-/*
-    TODO: Ingredient input is currently limited to numeric quantities and common units. Unrecognized units default to "piece"
-     Expand parsing in future implementation to support fractions, additional units, and inputs like "salt to taste"
- */
-
-private fun parseIngredientLine(line: String): Ingredient? {
-    val parts = line.trim().split(Regex("\\s+"))
-
-    // First part of ingredient input must be a positive quantity (1 <--- egg)
-    val quantity = parts.firstOrNull()?.toFloatOrNull()
-        ?: return null
-
-    if (quantity <= 0f || !quantity.isFinite() || parts.size < 2) {
-        return null
-    }
-
-    // Common measurement units
-    val units = setOf(
-        "cup", "cups",
-        "tbsp", "tsp",
-        "g", "kg",
-        "ml", "l",
-        "piece", "pieces",
-        "slice", "slices"
-    )
-
-    val hasUnit = parts[1].lowercase() in units
-
-    val unit = if (hasUnit) parts[1] else "piece"
-    val name = parts.drop(if (hasUnit) 2 else 1)
-        .joinToString(" ")
-
-    if (name.isBlank()) return null
-
-    return Ingredient(
-        recipeID = 0, // temporary
-        name = name,
-        quantity = quantity,
-        unit = unit
-    )
-
 }

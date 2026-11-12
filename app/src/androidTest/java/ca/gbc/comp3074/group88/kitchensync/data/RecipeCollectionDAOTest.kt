@@ -3,6 +3,7 @@ package ca.gbc.comp3074.group88.kitchensync.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi

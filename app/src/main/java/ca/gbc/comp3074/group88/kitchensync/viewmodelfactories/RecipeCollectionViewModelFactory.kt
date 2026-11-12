@@ -2,8 +2,8 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodelfactories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import ca.gbc.comp3074.group88.kitchensync.data.CollectionRecipeDAO
-import ca.gbc.comp3074.group88.kitchensync.data.RecipeCollectionDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.CollectionRecipeDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeCollectionViewModel
 
 class RecipeCollectionViewModelFactory(

@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.data.dao.NutritionalGoalDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.UserDAO
 import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.models.User
 import junit.framework.TestCase.assertEquals

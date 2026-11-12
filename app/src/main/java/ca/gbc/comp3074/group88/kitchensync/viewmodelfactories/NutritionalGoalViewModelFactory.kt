@@ -2,7 +2,7 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodelfactories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import ca.gbc.comp3074.group88.kitchensync.data.NutritionalGoalDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.NutritionalGoalDAO
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 
 class NutritionalGoalViewModelFactory(private val nutritionalGoalDao: NutritionalGoalDAO) :

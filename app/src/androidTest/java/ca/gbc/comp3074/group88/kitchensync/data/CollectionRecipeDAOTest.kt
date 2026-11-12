@@ -3,6 +3,9 @@ package ca.gbc.comp3074.group88.kitchensync.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.data.dao.CollectionRecipeDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.models.CollectionRecipe
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe

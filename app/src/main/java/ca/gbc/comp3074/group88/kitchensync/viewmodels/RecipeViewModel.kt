@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
-import ca.gbc.comp3074.group88.kitchensync.data.IngredientDAO
-import ca.gbc.comp3074.group88.kitchensync.data.RecipeDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.IngredientDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredient
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,27 +45,45 @@ class RecipeViewModel(
         }
     }
 
+
     fun addRecipeWithIngredients(
         recipe: Recipe,
-        ingredients: List<Ingredient>,
+        ingredients: List<RecipeIngredientInput>,
         onSuccess: () -> Unit = {},
         onError: (Throwable) -> Unit = {}
-        ) {
+    ) {
         viewModelScope.launch {
             try {
                 database.withTransaction {
                     // Save recipe and get its generated ID
                     val recipeID = recipeDao.insertRecipe(recipe).toInt()
 
-                    // Save each ingredient with the correct recipe ID
+                    // Save each ingredient and link it to the recipe
                     ingredients.forEach { ingredient ->
-                        ingredientDao.insertIngredient(
-                            ingredient.copy(recipeID = recipeID)
+                        val newIngredientID = ingredientDao.insertIngredient(
+                            Ingredient(
+                                name = ingredient.name,
+                                caloriesPerServing = null,
+                                proteinPerServing = null,
+                                carbsPerServing = null,
+                                fatPerServing = null
+                            )
+                        ).toInt()
+
+                        database.recipeIngredientDao().addRecipeIngredient(
+                            RecipeIngredient(
+                                recipeID = recipeID,
+                                ingredientID = newIngredientID,
+                                quantity = ingredient.quantity,
+                                unit = ingredient.unit
+                            )
                         )
+                    }
                 }
-            }
+
                 onSuccess()
             } catch (e: Exception) {
+                e.printStackTrace()
                 onError(e)
             }
         }
@@ -77,7 +97,7 @@ class RecipeViewModel(
 
     fun updateRecipeWithIngredients(
         recipe: Recipe,
-        ingredients: List<Ingredient>,
+        ingredients: List<RecipeIngredientInput>,
         onSuccess: () -> Unit = {},
         onError: (Throwable) -> Unit = {}
     ) {
@@ -87,15 +107,28 @@ class RecipeViewModel(
                     // Update existing recipe
                     recipeDao.updateRecipe(recipe)
 
-                    // Remove previous ingredients
-                    ingredientDao.deleteIngredientsByRecipeID(recipe.recipeID)
+                    // Remove previous ingredient links
+                    database.recipeIngredientDao()
+                        .removeAllRecipeIngredients(recipe.recipeID)
 
                     // Save updated ingredients
                     ingredients.forEach { ingredient ->
-                        ingredientDao.insertIngredient(
-                            ingredient.copy(
-                                ingredientID = 0,
-                                recipeID = recipe.recipeID
+                        val ingredientID = ingredientDao.insertIngredient(
+                            Ingredient(
+                                name = ingredient.name,
+                                caloriesPerServing = null,
+                                proteinPerServing = null,
+                                carbsPerServing = null,
+                                fatPerServing = null
+                            )
+                        ).toInt()
+
+                        database.recipeIngredientDao().addRecipeIngredient(
+                            RecipeIngredient(
+                                recipeID = recipe.recipeID,
+                                ingredientID = ingredientID,
+                                quantity = ingredient.quantity,
+                                unit = ingredient.unit
                             )
                         )
                     }
@@ -120,13 +153,7 @@ class RecipeViewModel(
     ) {
         viewModelScope.launch {
             try {
-                database.withTransaction {
-                    // Delete ingredients first
-                    ingredientDao.deleteIngredientsByRecipeID(recipe.recipeID)
-
-                    // Then delete the recipe
-                    recipeDao.deleteRecipe(recipe)
-                }
+                recipeDao.deleteRecipe(recipe)
                 onSuccess()
             } catch (e: Exception) {
                 onError(e)

@@ -2,8 +2,10 @@ package ca.gbc.comp3074.group88.kitchensync.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ca.gbc.comp3074.group88.kitchensync.data.IngredientDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.IngredientDAO
+import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeIngredientDAO
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientDetails
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,10 +16,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class IngredientViewModel(
-    private val ingredientDao: IngredientDAO
+    private val ingredientDao: IngredientDAO,
+    private val recipeIngredientDao: RecipeIngredientDAO
 ) : ViewModel() {
     val ingredients: Flow<List<Ingredient>> = ingredientDao.getAllIngredients()
-    private val selectedRecipeID = MutableStateFlow<Int?>(null)
 
     private val searchText = MutableStateFlow("")
 
@@ -53,23 +55,10 @@ class IngredientViewModel(
         searchText.value = query
     }
 
-    val ingredientsByRecipeID: StateFlow<List<Ingredient>> =
-        selectedRecipeID
-            .filterNotNull()
-            .flatMapLatest { id ->
-                ingredientDao.getIngredientsByRecipeID(id)
-            }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                emptyList()
-            )
-
-    fun getIngredientsByRecipeID(recipeID: Int) {
-        selectedRecipeID.value = recipeID
-    }
-
-    fun getIngredientsForRecipe(recipeID: Int): Flow<List<Ingredient>> {
-        return ingredientDao.getIngredientsByRecipeID(recipeID)
+    // Retrieves ingredients along w/ their recipe-specific quantities and units
+    fun getIngredientsForRecipe(
+        recipeID: Int
+    ): Flow<List<RecipeIngredientDetails>> {
+        return recipeIngredientDao.getRecipeIngredients(recipeID)
     }
 }

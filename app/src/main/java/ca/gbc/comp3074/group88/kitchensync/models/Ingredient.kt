@@ -1,27 +1,17 @@
 package ca.gbc.comp3074.group88.kitchensync.models
 
 import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "ingredients",
-    foreignKeys = [
-        ForeignKey(
-            entity = Recipe::class,
-            parentColumns = ["recipeID"],
-            childColumns = ["recipeID"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
-    indices = [Index("recipeID")]
-)
+// Removed foreign key relationship with Recipe table
+// Using a many-to-many relationship w/ junction table RecipeIngredient
+@Entity(tableName = "ingredients")
 data class Ingredient(
     @PrimaryKey(autoGenerate = true)
     val ingredientID: Int = 0,
-    val recipeID: Int,
     val name: String,
-    val quantity: Float,
-    val unit: String
+    val caloriesPerServing: Double?,
+    val proteinPerServing: Double?,
+    val carbsPerServing: Double?,
+    val fatPerServing: Double?
 )
