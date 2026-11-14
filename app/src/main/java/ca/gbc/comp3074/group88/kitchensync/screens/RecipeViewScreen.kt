@@ -268,7 +268,8 @@ fun RecipeViewScreen(modifier: Modifier,
                     )
 
                     // Each line break = new instruction
-                    val steps = recipe.instructions.lines().filter {
+                    val steps = recipe.instructions.orEmpty()
+                        .lines().filter {
                         it.isNotBlank()
                     }
 
@@ -288,10 +289,11 @@ fun RecipeViewScreen(modifier: Modifier,
                         fontWeight = FontWeight.Bold
                     )
 
-                    if (recipe.notes.isEmpty()) {
+                    if (recipe.notes.orEmpty()
+                        .isEmpty()) {
                         Text("No notes added")
                     } else {
-                        Text(recipe.notes)
+                        Text(recipe.notes.orEmpty())
                     }
                 }
             }

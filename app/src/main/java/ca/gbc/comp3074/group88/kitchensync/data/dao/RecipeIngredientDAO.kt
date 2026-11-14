@@ -26,7 +26,7 @@ interface RecipeIngredientDAO {
         recipeID: Int,
         ingredientID: Int,
         quantity: Double,
-        unit: String?)
+        unit: String)
 
     // Remove an ingredient from a recipe
     @Query("DELETE FROM recipe_ingredients " +

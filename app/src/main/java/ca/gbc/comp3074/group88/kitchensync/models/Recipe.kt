@@ -7,16 +7,17 @@ import androidx.room.PrimaryKey
 data class Recipe (
     @PrimaryKey(autoGenerate  = true)
     val recipeID: Int = 0,
+    val mealDbID: String? = null,
     val name: String,
     val imageURI: String,
     val cookTime: Int,
     val mealType: MealType,
     val difficulty: String,
     val servings: Int,
-    val calories: Int,
-    val protein: Int,
-    val carbs: Int,
-    val fat: Int,
-    val notes: String,
-    val instructions: String = ""
+    val calories: Int?,
+    val protein: Int?,
+    val carbs: Int?,
+    val fat: Int?,
+    val notes: String? = null,
+    val instructions: String? = null
 )

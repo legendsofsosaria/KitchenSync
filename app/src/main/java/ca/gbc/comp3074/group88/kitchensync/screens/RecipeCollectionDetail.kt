@@ -151,7 +151,7 @@ fun RecipeCollectionDetail(
                     recipeName = recipe.name,
                     category = recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() },
                     cookTime = "${recipe.cookTime} min",
-                    description = recipe.notes,
+                    description = recipe.notes.orEmpty(),
                     onClick = {
                         onRecipeClick(recipe)
                     },

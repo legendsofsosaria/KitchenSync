@@ -9,4 +9,9 @@ interface RecipeApiService {
     suspend fun searchRecipes(
         @Query("s") query: String
     ): MealSearchResponse
+
+    @GET("lookup.php")
+    suspend fun getRecipeById(
+        @Query("i") id: String
+    ): MealSearchResponse
 }

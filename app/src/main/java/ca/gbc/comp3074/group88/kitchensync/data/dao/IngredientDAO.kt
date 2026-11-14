@@ -25,4 +25,7 @@ interface IngredientDAO {
 
     @Query("SELECT * FROM ingredients WHERE name LIKE '%' || :ingredientName || '%'")
     fun getIngredientsByName(ingredientName: String): Flow<List<Ingredient>>
+
+    @Query("SELECT * FROM ingredients WHERE name = :name LIMIT 1")
+    suspend fun getIngredientByName(name: String): Ingredient?
 }

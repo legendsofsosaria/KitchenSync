@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
         User::class,
         RecipeIngredient::class
     ],
-    version = 3, // V3: Added RecipeIngredient entity
+    version = 4, // V4: Made recipe nutrition fields nullable, added field for API call to MealDb
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -53,7 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "kitchensync_database"
                 )
                     // Migrations go here
-                    .addMigrations(Migration1_2, Migration2_3)
+                    .addMigrations(Migration1_2, Migration2_3, Migration3_4)
                     .addCallback(object : Callback() {
                         // Only runs the first time the database is created.
                         override fun onCreate(db: SupportSQLiteDatabase) {

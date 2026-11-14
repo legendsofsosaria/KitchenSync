@@ -61,11 +61,11 @@ fun EditRecipeScreen(
     }
 
     var instructions by remember(recipe.recipeID) {
-        mutableStateOf(recipe.instructions)
+        mutableStateOf(recipe.instructions.orEmpty())
     }
 
     var notes by remember(recipe.recipeID) {
-        mutableStateOf(recipe.notes)
+        mutableStateOf(recipe.notes.orEmpty())
     }
 
 
