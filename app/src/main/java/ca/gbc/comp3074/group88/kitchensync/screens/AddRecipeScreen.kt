@@ -1,4 +1,3 @@
-
 package ca.gbc.comp3074.group88.kitchensync.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -39,8 +38,7 @@ fun AddRecipeScreen(
     modifier: Modifier,
     navController: NavController,
     recipeViewModel: RecipeViewModel
-)
-{
+) {
     var recipeName by remember { mutableStateOf("") }
     var prepTime by remember { mutableStateOf("") }
     var servings by remember { mutableStateOf("") }
@@ -78,7 +76,7 @@ fun AddRecipeScreen(
                     )
                 }
             },
-            windowInsets = WindowInsets(0,0,0,0),
+            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -96,7 +94,9 @@ fun AddRecipeScreen(
 
             // Image placeholder - no image uploading yet
             Card(
-                modifier = Modifier.fillMaxWidth().height(140.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -105,7 +105,7 @@ fun AddRecipeScreen(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
-                ){
+                ) {
                     Icon(
                         imageVector = Icons.Default.AddPhotoAlternate,
                         contentDescription = "Recipe Photo",
@@ -220,27 +220,39 @@ fun AddRecipeScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ){
+            ) {
                 Column(
                     modifier = Modifier.weight(1f)
-                ){
+                ) {
                     Text("Prep Time")
 
                     OutlinedTextField(
                         value = prepTime,
-                        onValueChange = { prepTime = it },
+                        onValueChange = { newValue ->
+                            if (newValue.all {
+                                    it.isDigit()
+                                }) {
+                                prepTime = newValue
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Minutes") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                 }
 
-                Column(modifier = Modifier.weight(1f)){
+                Column(modifier = Modifier.weight(1f)) {
                     Text("Servings")
 
                     OutlinedTextField(
                         value = servings,
-                        onValueChange = { servings = it },
+                        onValueChange = { newValue ->
+                            if (newValue.all {
+                                    it.isDigit()
+                                }) {
+                                servings = newValue
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Amount") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -262,7 +274,13 @@ fun AddRecipeScreen(
             ) {
                 OutlinedTextField(
                     value = calories,
-                    onValueChange = { calories = it },
+                    onValueChange = { newValue ->
+                        if (newValue.all {
+                                it.isDigit()
+                            }) {
+                            calories = newValue
+                        }
+                    },
                     label = { Text("Calories (kcal)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -270,7 +288,13 @@ fun AddRecipeScreen(
 
                 OutlinedTextField(
                     value = protein,
-                    onValueChange = { protein = it },
+                    onValueChange = { newValue ->
+                        if (newValue.all {
+                                it.isDigit()
+                            }) {
+                            protein = newValue
+                        }
+                    },
                     label = { Text("Protein (g)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -283,7 +307,13 @@ fun AddRecipeScreen(
             ) {
                 OutlinedTextField(
                     value = carbs,
-                    onValueChange = { carbs = it },
+                    onValueChange = { newValue ->
+                        if (newValue.all {
+                                it.isDigit()
+                            }) {
+                            carbs = newValue
+                        }
+                    },
                     label = { Text("Carbs (g)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -291,7 +321,13 @@ fun AddRecipeScreen(
 
                 OutlinedTextField(
                     value = fat,
-                    onValueChange = { fat = it },
+                    onValueChange = { newValue ->
+                        if (newValue.all {
+                                it.isDigit()
+                            }) {
+                            fat = newValue
+                        }
+                    },
                     label = { Text("Fat (g)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
@@ -368,18 +404,17 @@ fun AddRecipeScreen(
                         errorMessage = "Please enter a valid cooking time."
                     } else if (servingsValue == null || servingsValue <= 0) {
                         errorMessage = "Please enter a valid number of servings."
-                    } else if(
+                    } else if (
                         (caloriesValue != null && caloriesValue < 0) ||
                         (proteinValue != null && proteinValue < 0) ||
                         (carbsValue != null && carbsValue < 0) ||
                         (fatValue != null && fatValue < 0)
                     ) {
                         errorMessage = "Please enter valid nutrition values."
-                    }
-                    else {
+                    } else {
                         val ingredientLines = ingredients.lines()
-                            .map{ it.trim() }
-                            .filter{ it.isNotEmpty() }
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
 
                         val invalidLine = ingredientLines.firstOrNull {
                             parseIngredientLine(it) == null
@@ -388,7 +423,8 @@ fun AddRecipeScreen(
                         if (ingredientLines.isEmpty()) {
                             errorMessage = "Please enter at least one ingredient."
                         } else if (invalidLine != null) {
-                            errorMessage = "Invalid ingredient line: $invalidLine. Please use a format like '2 eggs' or '1 cup milk'"
+                            errorMessage =
+                                "Invalid ingredient line: $invalidLine. Please use a format like '2 eggs' or '1 cup milk'"
                         } else {
                             errorMessage = ""
                             isSaving = true
@@ -429,7 +465,7 @@ fun AddRecipeScreen(
                 },
                 enabled = !isSaving,
                 modifier = Modifier.fillMaxWidth()
-            ){
+            ) {
                 Text(if (isSaving) "Saving..." else "Save Recipe")
             }
         }

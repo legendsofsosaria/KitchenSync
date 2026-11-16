@@ -35,8 +35,7 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalVie
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 
 @Composable
-fun SettingsScreen(modifier: Modifier)
-{
+fun SettingsScreen(modifier: Modifier) {
     val context = LocalContext.current
     val database = AppDatabase.getDatabase(context)
     val goalViewModel: NutritionalGoalViewModel = viewModel(
@@ -83,9 +82,9 @@ fun SettingsScreen(modifier: Modifier)
         }
     }
 }
+
 @Composable
-private fun SettingsSection(title: String, content: @Composable () -> Unit)
-{
+private fun SettingsSection(title: String, content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -102,9 +101,9 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit)
         content()
     }
 }
+
 @Composable
-private fun SettingsRow(label: String, value: String)
-{
+private fun SettingsRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -119,9 +118,9 @@ private fun SettingsRow(label: String, value: String)
         )
     }
 }
+
 @Composable
-private fun SettingsToggleRow(label: String, startsOn: Boolean)
-{
+private fun SettingsToggleRow(label: String, startsOn: Boolean) {
     var isOn by remember { mutableStateOf(startsOn) }
     Row(
         modifier = Modifier
@@ -138,9 +137,9 @@ private fun SettingsToggleRow(label: String, startsOn: Boolean)
         )
     }
 }
+
 @Composable
-private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal) -> Unit)
-{
+private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal) -> Unit) {
     var calories by remember(goal) { mutableStateOf(goal.calories.toString()) }
     var protein by remember(goal) { mutableStateOf(goal.protein.toString()) }
     var carbs by remember(goal) { mutableStateOf(goal.carbs.toString()) }
@@ -150,32 +149,50 @@ private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal
     NutritionGoalField(
         label = "Daily calories (kcal)",
         value = calories,
-        onValueChange = { calories = it }
+        onValueChange = { newValue ->
+            if (newValue.all {
+                it.isDigit() }) {
+                calories = newValue
+            } }
     )
     NutritionGoalField(
         label = "Protein (g)",
         value = protein,
-        onValueChange = { protein = it }
+        onValueChange = { newValue ->
+            if (newValue.all { it.isDigit() }) {
+                protein = newValue
+            }
+        }
     )
     NutritionGoalField(
         label = "Carbs (g)",
         value = carbs,
-        onValueChange = { carbs = it }
+        onValueChange = { newValue ->
+            if (newValue.all {
+                    it.isDigit()
+                }) {
+                carbs = newValue
+            }
+        }
     )
     NutritionGoalField(
         label = "Fat (g)",
         value = fat,
-        onValueChange = { fat = it }
+        onValueChange = { newValue ->
+            if (newValue.all {
+                    it.isDigit()
+                }) {
+                fat = newValue
+            }
+        }
     )
-    if (error.isNotEmpty())
-    {
+    if (error.isNotEmpty()) {
         Text(
             text = error,
             color = MaterialTheme.colorScheme.error
         )
     }
-    if (saved)
-    {
+    if (saved) {
         Text(
             text = "Goals saved",
             color = MaterialTheme.colorScheme.primary
@@ -190,13 +207,11 @@ private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal
                 val newCarbs = carbs.toIntOrNull()
                 val newFat = fat.toIntOrNull()
                 if (newCalories == null || newProtein == null || newCarbs == null || newFat == null
-                    || newCalories <= 0 || newProtein <= 0 || newCarbs <= 0 || newFat <= 0)
-                {
+                    || newCalories <= 0 || newProtein <= 0 || newCarbs <= 0 || newFat <= 0
+                ) {
                     error = "Enter whole numbers above 0"
                     saved = false
-                }
-                else
-                {
+                } else {
                     error = ""
                     onSave(
                         goal.copy(
@@ -214,9 +229,9 @@ private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal
         Text("Save goals")
     }
 }
+
 @Composable
-private fun NutritionGoalField(label: String, value: String, onValueChange: (String) -> Unit)
-{
+private fun NutritionGoalField(label: String, value: String, onValueChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
