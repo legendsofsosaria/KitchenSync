@@ -307,11 +307,13 @@ fun RecipeListScreen(
 
                                 // Row 2 - Time, type, star rating
                                 Row {
-                                    Text(
-                                        "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
-                                        modifier = Modifier.padding(16.dp),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
+                                    recipe.cookTime?.let {
+                                        Text(
+                                            "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                                            modifier = Modifier.padding(16.dp),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
                                     Spacer(modifier = Modifier.weight(1f))
 
                                     // Stars rating system - temporary mock layout!
@@ -351,21 +353,25 @@ fun RecipeListScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
-                                    Text(
-                                        text = "${recipe.calories} kcal",
-                                        modifier = Modifier
-                                            .background(MaterialTheme.colorScheme.tertiary)
-                                            .padding(16.dp),
-                                        style = MaterialTheme.typography.bodySmall
+                                    recipe.calories?.let {
+                                        Text(
+                                            text = "${recipe.calories} kcal",
+                                            modifier = Modifier
+                                                .background(MaterialTheme.colorScheme.tertiary)
+                                                .padding(16.dp),
+                                            style = MaterialTheme.typography.bodySmall
 
-                                    )
-                                    Text(
-                                        text = recipe.difficulty,
-                                        modifier = Modifier
-                                            .background(MaterialTheme.colorScheme.tertiary)
-                                            .padding(16.dp),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
+                                        )
+                                    }
+                                    recipe.difficulty?.let {
+                                        Text(
+                                            text = it,
+                                            modifier = Modifier
+                                                .background(MaterialTheme.colorScheme.tertiary)
+                                                .padding(16.dp),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
                                     Text(
                                         text = "Serves ${recipe.servings}",
                                         modifier = Modifier

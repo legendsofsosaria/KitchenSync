@@ -1,4 +1,3 @@
-
 package ca.gbc.comp3074.group88.kitchensync.screens
 
 import android.widget.Toast
@@ -57,11 +56,12 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecipeViewScreen(modifier: Modifier,
-                     navController: NavController,
-                     recipe: Recipe,
-                     ingredientViewModel: IngredientViewModel,
-                     mealEntryViewModel: MealEntryViewModel
+fun RecipeViewScreen(
+    modifier: Modifier,
+    navController: NavController,
+    recipe: Recipe,
+    ingredientViewModel: IngredientViewModel,
+    mealEntryViewModel: MealEntryViewModel
 ) {
     // Get ingredients for selected recipe from Room
     val ingredients by ingredientViewModel
@@ -99,7 +99,7 @@ fun RecipeViewScreen(modifier: Modifier,
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
-                IconButton(onClick = {shareRecipe(context, recipe, ingredients)}) {
+                IconButton(onClick = { shareRecipe(context, recipe, ingredients) }) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share",
@@ -141,10 +141,14 @@ fun RecipeViewScreen(modifier: Modifier,
                         fontWeight = FontWeight.Bold
                     )
 
+
                     Text(
-                        "${recipe.cookTime} mins | ${
-                            recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }
-                        } | ${recipe.difficulty} | Serves ${recipe.servings}",
+                        text = listOfNotNull(
+                            recipe.cookTime?.let {"$it mins" },
+                            recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() },
+                            recipe.difficulty,
+                            "Serves ${recipe.servings}"
+                        ).joinToString(" | "),
                         style = MaterialTheme.typography.bodySmall
                     )
 
@@ -170,25 +174,33 @@ fun RecipeViewScreen(modifier: Modifier,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column {
-                        Text("${recipe.calories}", fontWeight = FontWeight.Bold)
+                        recipe.calories?.let {
+                            Text("${recipe.calories}", fontWeight = FontWeight.Bold)
+                        }
                         Text(
                             "kcal",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary
                         )
+
                     }
 
                     Column {
-                        Text("${recipe.protein}g", fontWeight = FontWeight.Bold)
+                        recipe.protein?.let {
+                            Text("${recipe.protein}g", fontWeight = FontWeight.Bold)
+                        }
                         Text(
                             "Protein",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.secondary
                         )
+
                     }
 
                     Column {
-                        Text("${recipe.carbs}g", fontWeight = FontWeight.Bold)
+                        recipe.carbs?.let {
+                            Text("${recipe.carbs}g", fontWeight = FontWeight.Bold)
+                        }
                         Text(
                             "Carbs",
                             style = MaterialTheme.typography.bodySmall,
@@ -197,7 +209,9 @@ fun RecipeViewScreen(modifier: Modifier,
                     }
 
                     Column {
-                        Text("${recipe.fat}g", fontWeight = FontWeight.Bold)
+                        recipe.fat?.let {
+                            Text("${recipe.fat}g", fontWeight = FontWeight.Bold)
+                        }
                         Text(
                             "Fat",
                             style = MaterialTheme.typography.bodySmall,
@@ -271,8 +285,8 @@ fun RecipeViewScreen(modifier: Modifier,
                     // Each line break = new instruction
                     val steps = recipe.instructions.orEmpty()
                         .lines().filter {
-                        it.isNotBlank()
-                    }
+                            it.isNotBlank()
+                        }
 
                     if (steps.isEmpty()) {
                         Text("No instructions added")
@@ -291,7 +305,8 @@ fun RecipeViewScreen(modifier: Modifier,
                     )
 
                     if (recipe.notes.orEmpty()
-                        .isEmpty()) {
+                            .isEmpty()
+                    ) {
                         Text("No notes added")
                     } else {
                         Text(recipe.notes.orEmpty())

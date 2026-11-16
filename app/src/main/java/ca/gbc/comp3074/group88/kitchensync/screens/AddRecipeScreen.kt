@@ -50,7 +50,7 @@ fun AddRecipeScreen(
 
 
     var mealType by remember { mutableStateOf("Breakfast") }
-    var difficulty by remember { mutableStateOf("Easy") }
+    var difficulty by remember { mutableStateOf("None") }
     var mealTypeExpanded by remember { mutableStateOf(false) }
     var difficultyExpanded by remember { mutableStateOf(false) }
 
@@ -203,7 +203,7 @@ fun AddRecipeScreen(
                     expanded = difficultyExpanded,
                     onDismissRequest = { difficultyExpanded = false }
                 ) {
-                    listOf("Easy", "Medium", "Hard").forEach { level ->
+                    listOf("None", "Easy", "Medium", "Hard").forEach { level ->
                         DropdownMenuItem(
                             text = { Text(level) },
                             onClick = {
@@ -364,19 +364,19 @@ fun AddRecipeScreen(
 
                     if (recipeName.isBlank()) {
                         errorMessage = "Please enter a recipe name."
-                    } else if (timeValue == null || timeValue < 0) {
+                    } else if (prepTime.isNotBlank() && (timeValue == null || timeValue < 0)) {
                         errorMessage = "Please enter a valid cooking time."
                     } else if (servingsValue == null || servingsValue <= 0) {
                         errorMessage = "Please enter a valid number of servings."
-                    } else if (
-                        // Nutrition values cannot be null for now, future change?
-                        caloriesValue == null || caloriesValue < 0 ||
-                        proteinValue == null || proteinValue < 0 ||
-                        carbsValue == null || carbsValue < 0 ||
-                        fatValue == null || fatValue < 0
+                    } else if(
+                        (caloriesValue != null && caloriesValue < 0) ||
+                        (proteinValue != null && proteinValue < 0) ||
+                        (carbsValue != null && carbsValue < 0) ||
+                        (fatValue != null && fatValue < 0)
                     ) {
                         errorMessage = "Please enter valid nutrition values."
-                    } else {
+                    }
+                    else {
                         val ingredientLines = ingredients.lines()
                             .map{ it.trim() }
                             .filter{ it.isNotEmpty() }
@@ -399,10 +399,10 @@ fun AddRecipeScreen(
 
                             val newRecipe = Recipe(
                                 name = recipeName.trim(),
-                                imageURI = "",
+                                imageURI = null,
                                 cookTime = timeValue,
                                 mealType = MealType.valueOf(mealType.uppercase()),
-                                difficulty = difficulty,
+                                difficulty = difficulty.takeUnless { it == "None" },
                                 servings = servingsValue,
                                 calories = caloriesValue,
                                 protein = proteinValue,
