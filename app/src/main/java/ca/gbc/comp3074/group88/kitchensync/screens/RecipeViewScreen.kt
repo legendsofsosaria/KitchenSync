@@ -48,6 +48,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.StatusType
+import ca.gbc.comp3074.group88.kitchensync.utils.shareRecipe
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import java.time.LocalDate
@@ -98,7 +99,7 @@ fun RecipeViewScreen(modifier: Modifier,
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
-                IconButton(onClick = {}) {
+                IconButton(onClick = {shareRecipe(context, recipe, ingredients)}) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share",
