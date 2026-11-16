@@ -11,7 +11,7 @@ fun shareRecipe(context: Context, recipe: Recipe, ingredients: List<RecipeIngred
         appendLine()
 
         append("Cook Time: ${recipe.cookTime} min\n")
-        append("Meal Type: ${recipe.mealType}\n")
+        append("Meal Type: ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}\n")
         append("Difficulty: ${recipe.difficulty}\n")
         append("Servings: ${recipe.servings}\n")
         appendLine()
