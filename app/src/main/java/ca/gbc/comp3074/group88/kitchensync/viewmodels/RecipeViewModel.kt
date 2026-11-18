@@ -60,20 +60,12 @@ class RecipeViewModel(
 
                     // Save each ingredient and link it to the recipe
                     ingredients.forEach { ingredient ->
-                        val newIngredientID = ingredientDao.insertIngredient(
-                            Ingredient(
-                                name = ingredient.name,
-                                caloriesPerServing = null,
-                                proteinPerServing = null,
-                                carbsPerServing = null,
-                                fatPerServing = null
-                            )
-                        ).toInt()
+                        val ingredientID = getOrCreateIngredientID(ingredient.name)
 
                         database.recipeIngredientDao().addRecipeIngredient(
                             RecipeIngredient(
                                 recipeID = recipeID,
-                                ingredientID = newIngredientID,
+                                ingredientID = ingredientID,
                                 quantity = ingredient.quantity,
                                 unit = ingredient.unit
                             )
@@ -107,15 +99,7 @@ class RecipeViewModel(
 
                     // Save updated ingredients
                     ingredients.forEach { ingredient ->
-                        val ingredientID = ingredientDao.insertIngredient(
-                            Ingredient(
-                                name = ingredient.name,
-                                caloriesPerServing = null,
-                                proteinPerServing = null,
-                                carbsPerServing = null,
-                                fatPerServing = null
-                            )
-                        ).toInt()
+                        val ingredientID = getOrCreateIngredientID(ingredient.name)
 
                         database.recipeIngredientDao().addRecipeIngredient(
                             RecipeIngredient(
@@ -197,5 +181,28 @@ class RecipeViewModel(
                 _onlineRecipeLoading.value = false
             }
         }
+    }
+
+    // Check if an ingredient exists by name and create it if not
+    private suspend fun getOrCreateIngredientID(name: String): Int {
+        val ingredientName = name.trim()
+
+        // Reuse an existing ingredient if one exists
+        val existingIngredient = ingredientDao.getIngredientByName(ingredientName)
+
+        if (existingIngredient != null) {
+            return existingIngredient.ingredientID
+        }
+
+        // Otherwise, create a new ingredient
+        return ingredientDao.insertIngredient(
+            Ingredient(
+                name = ingredientName,
+                caloriesPerServing = null,
+                proteinPerServing = null,
+                carbsPerServing = null,
+                fatPerServing = null
+            )
+        ).toInt()
     }
 }

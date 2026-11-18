@@ -243,7 +243,7 @@ fun EditRecipeScreen(
                     expanded = mealTypeExpanded,
                     onDismissRequest = { mealTypeExpanded = false }
                 ) {
-                    listOf("Breakfast", "Lunch", "Dinner", "Snack", "Dessert").forEach { type ->
+                    listOf("Breakfast", "Brunch", "Lunch", "Dinner", "Snack", "Dessert").forEach { type ->
                         DropdownMenuItem(
                             text = { Text(type) },
                             onClick = {

@@ -229,6 +229,30 @@ fun AppNavHost(
                 )
             }
         }
+        // Import recipe screen
+        composable(
+            route = "importrecipeview/{mealId}",
+            arguments = listOf(
+                navArgument("mealId") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+
+            val mealId = backStackEntry.arguments?.getString("mealId")
+
+            if (mealId != null) {
+                RecipeImportScreen(
+                    modifier = modifier,
+                    mealId = mealId,
+                    recipeViewModel = recipeViewModel,
+                    onBackClick = { navController.navigateUp() },
+                    onSaveSuccess = {
+                        navController.navigate("recipeview") {
+                            popUpTo("recipeview") { inclusive = false }
+                        }
+                    }
+                )
+            }
+        }
     }
 }
 

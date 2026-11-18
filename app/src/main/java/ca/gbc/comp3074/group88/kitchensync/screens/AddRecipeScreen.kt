@@ -41,7 +41,7 @@ fun AddRecipeScreen(
 ) {
     var recipeName by remember { mutableStateOf("") }
     var prepTime by remember { mutableStateOf("") }
-    var servings by remember { mutableStateOf("") }
+    var servings by remember { mutableStateOf("1") }
     var instructions by remember { mutableStateOf("") }
     var ingredients by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
@@ -160,7 +160,7 @@ fun AddRecipeScreen(
                     expanded = mealTypeExpanded,
                     onDismissRequest = { mealTypeExpanded = false }
                 ) {
-                    listOf("Breakfast", "Lunch", "Dinner", "Snack", "Dessert").forEach { type ->
+                    listOf("Breakfast", "Brunch", "Lunch", "Dinner", "Snack", "Dessert").forEach { type ->
                         DropdownMenuItem(
                             text = { Text(type) },
                             onClick = {
