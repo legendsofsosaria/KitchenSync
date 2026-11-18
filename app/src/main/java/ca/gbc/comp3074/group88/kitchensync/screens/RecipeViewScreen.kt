@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
@@ -37,7 +39,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,6 +55,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.utils.shareRecipe
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import coil.compose.AsyncImage
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -131,31 +137,46 @@ fun RecipeViewScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        recipe.name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            recipe.name,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold
+                        )
 
+                        Text(
+                            text = listOfNotNull(
+                                recipe.cookTime?.let { "$it mins" },
+                                recipe.mealType.name.lowercase()
+                                    .replaceFirstChar { it.uppercase() },
+                                recipe.difficulty,
+                                "Serves ${recipe.servings}"
+                            ).joinToString(" | "),
+                            style = MaterialTheme.typography.bodySmall
+                        )
 
-                    Text(
-                        text = listOfNotNull(
-                            recipe.cookTime?.let {"$it mins" },
-                            recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() },
-                            recipe.difficulty,
-                            "Serves ${recipe.servings}"
-                        ).joinToString(" | "),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-
-                    // Rating system placeholder
-                    Text(
-                        "★★★★★",
-                        color = MaterialTheme.colorScheme.primary
+                        // Rating system placeholder
+                        Text(
+                            "★★★★★",
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    AsyncImage(
+                        model = recipe.imageURI,
+                        contentDescription = recipe.name,
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
                     )
                 }
             }
@@ -256,10 +277,10 @@ fun RecipeViewScreen(
                     )
 
                     ingredients.forEach { ingredient ->
-                        val amount = if (ingredient.quantity % 1.0 == 0.0) {
-                            ingredient.quantity.toInt().toString()
+                        val amount = if (ingredient.quantity == 0.0) {
+                            ingredient.unit
                         } else {
-                            ingredient.quantity.toString()
+                            "${formatQuantity(ingredient.quantity)} ${ingredient.unit}"
                         }
 
                         Row(
@@ -268,7 +289,7 @@ fun RecipeViewScreen(
                         ) {
                             Text("○  ${ingredient.ingredient.name}")
                             Text(
-                                "$amount ${ingredient.unit}",
+                                "$amount",
                                 color = MaterialTheme.colorScheme.secondary
                             )
                         }
@@ -404,4 +425,49 @@ fun RecipeViewScreen(
             }
         )
     }
+}
+fun formatQuantity(quantity: Double): String {
+    if (quantity == 0.0) return "0"
+
+    val whole = quantity.toInt()
+    val fraction = quantity - whole
+
+    // Common cooking fractions
+    val fractions = listOf(
+        1 to 2,
+        1 to 3,
+        2 to 3,
+        1 to 4,
+        3 to 4,
+        1 to 8,
+        3 to 8,
+        5 to 8,
+        7 to 8,
+        1 to 16,
+        3 to 16,
+        5 to 16,
+        7 to 16,
+        9 to 16,
+        11 to 16,
+        13 to 16,
+        15 to 16
+    )
+
+    val match = fractions.firstOrNull { (numerator, denominator) ->
+        kotlin.math.abs(fraction - numerator.toDouble() / denominator) < 0.001
+    }
+
+    if (match != null) {
+        val (numerator, denominator) = match
+        val fractionText = "$numerator/$denominator"
+
+        return if (whole == 0) {
+            fractionText
+        } else {
+            "$whole $fractionText"
+        }
+    }
+
+    // Fall back to a decimal if it isn't a common fraction
+    return quantity.toString().removeSuffix(".0")
 }

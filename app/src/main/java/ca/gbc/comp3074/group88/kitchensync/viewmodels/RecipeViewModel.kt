@@ -55,6 +55,11 @@ class RecipeViewModel(
         viewModelScope.launch {
             try {
                 database.withTransaction {
+                    if (recipe.mealDbID != null &&
+                        recipeDao.getRecipeByMealDbID(recipe.mealDbID) != null) {
+                        throw IllegalStateException("This recipe has already been imported!")
+                    }
+
                     // Save recipe and get its generated ID
                     val recipeID = recipeDao.insertRecipe(recipe).toInt()
 

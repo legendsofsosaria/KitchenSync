@@ -53,6 +53,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealIngredientDto
 import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toIngredients
+import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toRecipe
+import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toRecipeIngredientInput
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
 
@@ -69,6 +72,7 @@ fun RecipeImportScreen(
     val isLoading by recipeViewModel.onlineRecipeLoading.collectAsState()
     val error by recipeViewModel.onlineRecipeError.collectAsState()
 
+    // Most of these are being re-used from our AddRecipeScreen
     var mealType by remember { mutableStateOf("Breakfast") }
     var mealTypeExpanded by remember { mutableStateOf(false) }
     var difficulty by remember { mutableStateOf("None") }
@@ -81,13 +85,19 @@ fun RecipeImportScreen(
 
     var servings by remember { mutableStateOf("1") }
     var prepTime by remember { mutableStateOf("") }
-    var recipeName by remember { mutableStateOf("")}
+    var notes by remember { mutableStateOf("") }
 
-    var ingredients = remember(mealId) {
+    // Fields coming from the API
+    var recipeName by remember { mutableStateOf("")}
+    val ingredients = remember(mealId) {
         mutableStateListOf<MealIngredientDto>()
     }
     var instructions: String? by remember { mutableStateOf("") }
     var editIngredient by remember { mutableStateOf<Int?>(null)}
+
+    // For saving and validation
+    var errorMessage by remember { mutableStateOf("") }
+    var isSaving by remember { mutableStateOf(false) }
 
     // Load recipe details when the screen opens
     LaunchedEffect(mealId) {
@@ -107,6 +117,7 @@ fun RecipeImportScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
 
+        // Pink top bar with Import Recipe
         CenterAlignedTopAppBar(
             title = { Text("Import Recipe") },
             navigationIcon = {
@@ -187,6 +198,8 @@ fun RecipeImportScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            // Recipe name, category & cuisine
+                            // Recipe image and tag showing that it's imported from MealDB
                             Column(
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -288,21 +301,162 @@ fun RecipeImportScreen(
                             }
                         }
                     }
-                    Column {
-                        Text("Servings")
+                    // Difficulty dropdown
+                    Text(
+                        "Difficulty",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
+                    ExposedDropdownMenuBox(
+                        expanded = difficultyExpanded,
+                        onExpandedChange = { difficultyExpanded = it }
+                    ) {
                         OutlinedTextField(
-                            value = servings,
+                            value = difficulty,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Select difficulty") },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                    expanded = difficultyExpanded
+                                )
+                            },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .fillMaxWidth()
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = difficultyExpanded,
+                            onDismissRequest = { difficultyExpanded = false }
+                        ) {
+                            listOf("None", "Easy", "Medium", "Hard").forEach { level ->
+                                DropdownMenuItem(
+                                    text = { Text(level) },
+                                    onClick = {
+                                        difficulty = level
+                                        difficultyExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    // Prep time and servings row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Prep Time")
+
+                            OutlinedTextField(
+                                value = prepTime,
+                                onValueChange = { newValue ->
+                                    if (newValue.all {
+                                            it.isDigit()
+                                        }) {
+                                        prepTime = newValue
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Minutes") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                            )
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Servings")
+
+                            OutlinedTextField(
+                                value = servings,
+                                onValueChange = { newValue ->
+                                    if (newValue.all {
+                                            it.isDigit()
+                                        }) {
+                                        servings = newValue
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Amount") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                            )
+                        }
+                    }
+                    HorizontalDivider()
+
+                    // Nutrition information
+                    Text(
+                        "Nutrition",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = calories,
                             onValueChange = { newValue ->
                                 if (newValue.all {
                                         it.isDigit()
                                     }) {
-                                    servings = newValue
+                                    calories = newValue
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Amount") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                            label = { Text("Calories (kcal)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        OutlinedTextField(
+                            value = protein,
+                            onValueChange = { newValue ->
+                                if (newValue.all {
+                                        it.isDigit()
+                                    }) {
+                                    protein = newValue
+                                }
+                            },
+                            label = { Text("Protein (g)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = carbs,
+                            onValueChange = { newValue ->
+                                if (newValue.all {
+                                        it.isDigit()
+                                    }) {
+                                    carbs = newValue
+                                }
+                            },
+                            label = { Text("Carbs (g)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+
+                        OutlinedTextField(
+                            value = fat,
+                            onValueChange = { newValue ->
+                                if (newValue.all {
+                                        it.isDigit()
+                                    }) {
+                                    fat = newValue
+                                }
+                            },
+                            label = { Text("Fat (g)") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
                         )
                     }
                     HorizontalDivider()
@@ -403,8 +557,135 @@ fun RecipeImportScreen(
                         Icon(Icons.Default.Add, contentDescription = null)
                         Text("Add Ingredient")
                     }
-                }
+                    HorizontalDivider()
+                    // Instructions section
+                    Text(
+                        "Instructions",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
+                    instructions?.let { it1 ->
+                        OutlinedTextField(
+                            value = it1,
+                            onValueChange = { instructions = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Enter instructions") },
+                            minLines = 4
+                        )
+                    }
+
+                    // Notes
+                    Text(
+                        "Notes",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    OutlinedTextField(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Additional notes") },
+                        minLines = 3
+                    )
+                    // Display validation or saving errors
+                    if (errorMessage.isNotEmpty()) {
+                        Text(
+                            text = errorMessage,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    // Save imported recipe
+                    Button(
+                        onClick = {
+                            val timeValue = prepTime.toIntOrNull()
+                            val servingsValue = servings.toIntOrNull()
+                            val caloriesValue = calories.toIntOrNull()
+                            val proteinValue = protein.toIntOrNull()
+                            val carbsValue = carbs.toIntOrNull()
+                            val fatValue = fat.toIntOrNull()
+
+                            val validIngredients = ingredients.filter {
+                                it.name.isNotBlank()
+                            }
+
+                            // Validate the input
+                            if (recipeName.isBlank()) {
+                                errorMessage = "Please enter a recipe name."
+                            } else if (prepTime.isNotBlank() &&
+                                (timeValue == null || timeValue < 0)
+                            ) {
+                                errorMessage = "Please enter a valid cooking time."
+                            } else if (servingsValue == null || servingsValue <= 0) {
+                                errorMessage = "Please enter a valid number of servings."
+                            } else if (
+                                (calories.isNotBlank() && (caloriesValue == null || caloriesValue < 0)) ||
+                                (protein.isNotBlank() && (proteinValue == null || proteinValue < 0)) ||
+                                (carbs.isNotBlank() && (carbsValue == null || carbsValue < 0)) ||
+                                (fat.isNotBlank() && (fatValue == null || fatValue < 0))
+                            ) {
+                                errorMessage = "Please enter valid nutrition values."
+                            } else if (validIngredients.isEmpty()) {
+                                errorMessage = "Please enter at least one ingredient."
+                            } else {
+                                errorMessage = ""
+                                isSaving = true
+
+                                // Convert ingredients into the format expected by Room
+                                val recipeIngredients = validIngredients.map {
+                                    it.toRecipeIngredientInput()
+                                }
+
+                                // Build the Recipe using the existing mapper
+                                val newRecipe = meal.toRecipe(
+                                    mealType = MealType.valueOf(mealType.uppercase()),
+                                    servings = servingsValue
+                                ).copy(
+                                    name = recipeName.trim(),
+                                    cookTime = timeValue,
+                                    difficulty = difficulty.takeUnless { it == "None" },
+                                    calories = caloriesValue,
+                                    protein = proteinValue,
+                                    carbs = carbsValue,
+                                    fat = fatValue,
+                                    notes = notes.trim().takeIf { it.isNotEmpty() },
+                                    instructions = instructions?.trim()?.ifEmpty { null }
+                                )
+
+                                // Save recipe and ingredients to Room
+                                recipeViewModel.addRecipeWithIngredients(
+                                    recipe = newRecipe,
+                                    ingredients = recipeIngredients,
+                                    onSuccess = {
+                                        isSaving = false
+                                        onSaveSuccess()
+                                    },
+                                    onError = { error ->
+                                        isSaving = false
+                                        errorMessage = if (error.message == "This recipe has already been imported!") {
+                                            "You've already imported this recipe."
+                                        } else {
+                                            "Failed to import recipe. Please try again."
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        enabled = !isSaving,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isSaving) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text("Import Recipe")
+                        }
+                    }
+                }
             }
         }
     }
