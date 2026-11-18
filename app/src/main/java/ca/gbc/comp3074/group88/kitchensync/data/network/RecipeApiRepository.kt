@@ -10,4 +10,7 @@ class RecipeApiRepository(
     suspend fun searchRecipes(query: String): List<MealDto> {
         return api.searchRecipes(query).meals ?: emptyList()
     }
+    suspend fun getRecipeById(id: String): MealDto? {
+        return api.getRecipeById(id).meals?.firstOrNull()
+    }
 }

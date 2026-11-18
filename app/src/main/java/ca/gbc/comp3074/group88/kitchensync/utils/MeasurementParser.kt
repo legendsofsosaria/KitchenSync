@@ -5,8 +5,8 @@ data class ParsedMeasurement(
     val unit: String
 )
 
-fun parseMeasurement(measurement: String): ParsedMeasurement {
-    val input = measurement.trim() // remove whitespace
+fun parseMeasurement(measurement: String?): ParsedMeasurement {
+    val input = measurement?.trim().orEmpty() // remove whitespace
 
     // if the input is empty, return a default result
     if (input.isBlank()) {

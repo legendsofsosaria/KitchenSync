@@ -28,10 +28,6 @@ class RecipeViewModel(
     private val recipeApiRepository: RecipeApiRepository
 ) : ViewModel() {
     val recipes: Flow<List<Recipe>> = recipeDao.getAllRecipes()
-    private val selectedRecipeID = MutableStateFlow<Int?>(null)
-    private val selectedMealType = MutableStateFlow<String?>(null)
-
-    private val searchText = MutableStateFlow("")
     private val _onlineSearchResults = MutableStateFlow<List<MealDto>>(emptyList())
     val onlineSearchResults: StateFlow<List<MealDto>> = _onlineSearchResults
 
@@ -41,20 +37,14 @@ class RecipeViewModel(
     private val _onlineSearchError = MutableStateFlow<String?>(null)
     val onlineSearchError: StateFlow<String?> = _onlineSearchError
 
-    fun addRecipe(
-        recipe: Recipe,
-        onSuccess: () -> Unit = {},
-        onError: (Throwable) -> Unit = {}
-    ) {
-        viewModelScope.launch {
-            try {
-                recipeDao.insertRecipe(recipe)
-                onSuccess()
-            } catch (e: Exception) {
-                onError(e)
-            }
-        }
-    }
+    private val _onlineRecipeDetails = MutableStateFlow<MealDto?>(null)
+    val onlineRecipeDetails: StateFlow<MealDto?> = _onlineRecipeDetails
+
+    private val _onlineRecipeLoading = MutableStateFlow(false)
+    val onlineRecipeLoading: StateFlow<Boolean> = _onlineRecipeLoading
+
+    private val _onlineRecipeError = MutableStateFlow<String?>(null)
+    val onlineRecipeError: StateFlow<String?> = _onlineRecipeError
 
     fun addRecipeWithIngredients(
         recipe: Recipe,
@@ -96,12 +86,6 @@ class RecipeViewModel(
                 e.printStackTrace()
                 onError(e)
             }
-        }
-    }
-
-    fun updateRecipe(recipe: Recipe) {
-        viewModelScope.launch {
-            recipeDao.updateRecipe(recipe)
         }
     }
 
@@ -150,12 +134,6 @@ class RecipeViewModel(
         }
     }
 
-    fun deleteRecipe(recipe: Recipe) {
-        viewModelScope.launch {
-            recipeDao.deleteRecipe(recipe)
-        }
-    }
-
     fun deleteRecipeWithIngredients(
         recipe: Recipe,
         onSuccess: () -> Unit = {},
@@ -170,20 +148,9 @@ class RecipeViewModel(
             }
         }
     }
-
-    val searchResults: Flow<List<Recipe>> =
-        searchText.flatMapLatest { query ->
-            if (query.isBlank()) {
-                recipeDao.getAllRecipes()
-            }
-            else {
-                recipeDao.getRecipeByName(query)
-            }
-        }
-
-    // Used on recipe screen search box
-    fun searchRecipes(query: String) {
-        searchText.value = query
+    fun clearOnlineSearch() {
+        _onlineSearchResults.value = emptyList()
+        _onlineSearchError.value = null
     }
 
     // Search recipe from API
@@ -209,33 +176,26 @@ class RecipeViewModel(
         }
     }
 
-    val recipeByID: StateFlow<Recipe?> =
-        selectedRecipeID
-            .filterNotNull()
-            .flatMapLatest { id ->
-                recipeDao.getRecipeByID(id)
-            }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                null
-            )
+    // Get full recipe details from API
+    fun loadOnlineRecipeDetails(id: String) {
+        viewModelScope.launch {
+            _onlineRecipeLoading.value = true
+            _onlineRecipeError.value = null
+            _onlineRecipeDetails.value = null
 
-    fun getRecipeByID(recipeID: Int) {
-        selectedRecipeID.value = recipeID
-    }
+            try {
+                _onlineRecipeDetails.value =
+                    recipeApiRepository.getRecipeById(id)
 
-    val recipesByMealType: Flow<List<Recipe>> =
-        selectedMealType.flatMapLatest { mealType ->
-            if (mealType == null) {
-                recipeDao.getAllRecipes()
-            } else {
-                recipeDao.getRecipesByMealType(mealType)
+                if (_onlineRecipeDetails.value == null) {
+                    _onlineRecipeError.value = "Recipe details could not be found."
+                }
+            } catch (e: Exception) {
+                _onlineRecipeError.value =
+                    e.message ?: "Unable to load recipe details."
+            } finally {
+                _onlineRecipeLoading.value = false
             }
         }
-
-    // Used on the recipes screen to filter recipes by meal type
-    fun filterRecipesByMealType(mealType: String?) {
-        selectedMealType.value = mealType
     }
 }

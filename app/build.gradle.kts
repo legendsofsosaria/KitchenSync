@@ -74,4 +74,6 @@ dependencies {
     // Gson - JSON conversion
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 
+    // Coil for displaying images
+    implementation("io.coil-kt:coil-compose:2.7.0")
 }

@@ -10,6 +10,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredient
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
+import kotlin.collections.map
 
 class MealIngredientImporter(
     private val database: AppDatabase
@@ -39,7 +40,9 @@ class MealIngredientImporter(
 
             // Convert and import ingredients
             val ingredients = meal.toIngredients()
-                .map { it.toRecipeIngredientInput() }
+                .map {
+                    it.toRecipeIngredientInput()
+                }
 
             importIngredients(recipeID.toInt(), ingredients)
 

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -37,23 +36,28 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ca.gbc.comp3074.group88.kitchensync.models.MealType
-
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.draw.clip
 
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
 fun RecipeListScreen(
     modifier: Modifier,
     onRecipeClick: (Recipe) -> Unit,
+    onOnlineRecipeClick: (String) -> Unit,
     onAddRecipeClick: () -> Unit,
     recipeViewModel: RecipeViewModel
 ) {
@@ -72,10 +76,10 @@ fun RecipeListScreen(
     val onlineSearchError by recipeViewModel.onlineSearchError
         .collectAsStateWithLifecycle()
 
-    var hasSearchedOnline by remember { mutableStateOf(false) }
+    var hasSearchedOnline by rememberSaveable { mutableStateOf(false) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("All") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("All") }
 
 
     val filteredRecipes = recipes.filter { recipe ->
@@ -113,7 +117,7 @@ fun RecipeListScreen(
                     )
                 }
             },
-            windowInsets = WindowInsets(0,0,0,0),
+            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -133,10 +137,10 @@ fun RecipeListScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
-                Row (
+                Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
-                ){
+                ) {
                     // ALL BUTTON
                     Button(
                         onClick = { selectedCategory = "All" },
@@ -223,14 +227,29 @@ fun RecipeListScreen(
                     label = { Text("Search") },
                 )
                 // Added for API search
-                Button(
-                    onClick = {
-                        hasSearchedOnline = true
-                        recipeViewModel.searchRecipesOnline(searchQuery)
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Search Online")
+                    Button(
+                        onClick = {
+                            hasSearchedOnline = true
+                            recipeViewModel.searchRecipesOnline(searchQuery)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Search Online")
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            hasSearchedOnline = false
+                            recipeViewModel.clearOnlineSearch()
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Clear")
+                    }
                 }
                 if (hasSearchedOnline) {
                     Column(
@@ -257,21 +276,53 @@ fun RecipeListScreen(
                             if (onlineRecipes.isEmpty()) {
                                 Text("No recipes found.")
                             } else {
+
                                 onlineRecipes.forEach { meal ->
                                     Card(
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onClick = { onOnlineRecipeClick(meal.id) }
                                     ) {
-                                        Column(
-                                            modifier = Modifier.padding(16.dp)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text(
-                                                text = meal.name,
-                                                style = MaterialTheme.typography.titleSmall
+                                            AsyncImage(
+                                                model = meal.imageURI,
+                                                contentDescription = meal.name,
+                                                modifier = Modifier
+                                                    .size(96.dp)
+                                                    .clip(RoundedCornerShape(8.dp)),
+                                                contentScale = ContentScale.Crop
                                             )
-                                            Text(
-                                                text = "Meal ID: ${meal.id}",
-                                                style = MaterialTheme.typography.bodySmall
-                                            )
+
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text(
+                                                    text = meal.name,
+                                                    style = MaterialTheme.typography.titleSmall
+                                                )
+
+                                                meal.category?.let {
+                                                    Text(
+                                                        text = it,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.secondary
+                                                    )
+                                                }
+
+                                                meal.cuisine?.let {
+                                                    Text(
+                                                        text = it,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.secondary
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -309,7 +360,10 @@ fun RecipeListScreen(
                                 Row {
                                     recipe.cookTime?.let {
                                         Text(
-                                            "${recipe.cookTime} mins · ${recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() }}",
+                                            "${recipe.cookTime} mins · ${
+                                                recipe.mealType.name.lowercase()
+                                                    .replaceFirstChar { it.uppercase() }
+                                            }",
                                             modifier = Modifier.padding(16.dp),
                                             style = MaterialTheme.typography.bodySmall
                                         )

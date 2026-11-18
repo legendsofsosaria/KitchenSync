@@ -36,17 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
-import ca.gbc.comp3074.group88.kitchensync.screens.AddRecipeScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.CreateRecipeCollection
-import ca.gbc.comp3074.group88.kitchensync.screens.DashboardScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.EditRecipeScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.MealPlannerScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.NutritionTrackerScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionDetail
-import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.RecipeListScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.RecipeViewScreen
-import ca.gbc.comp3074.group88.kitchensync.screens.SettingsScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.*
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
@@ -119,7 +109,11 @@ fun AppNavHost(
                             selectedRecipe = recipe
                             navController.navigate("recipeview")
                         },
-                        onAddRecipeClick = {navController.navigate("addrecipeview")
+                        onOnlineRecipeClick = { mealId ->
+                            navController.navigate("onlinerecipeview/$mealId")
+                        },
+                        onAddRecipeClick = {
+                            navController.navigate("addrecipeview")
                         },
                         recipeViewModel = recipeViewModel
                     )
@@ -208,6 +202,30 @@ fun AppNavHost(
                     recipeViewModel = recipeViewModel,
                     ingredientViewModel = ingredientViewModel,
                     recipe = recipe
+                )
+            }
+        }
+        // Opens an online recipe using its TheMealDB ID
+        composable(
+            route = "onlinerecipeview/{mealId}",
+            arguments = listOf(
+                navArgument("mealId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val mealId = backStackEntry.arguments?.getString("mealId")
+
+            if (mealId != null) {
+                OnlineRecipeViewScreen(
+                    modifier = modifier,
+                    mealId = mealId,
+                    recipeViewModel = recipeViewModel,
+                    onBackClick = { navController.navigateUp() },
+                    onImportClick = {
+                        navController.navigate("importrecipeview/$mealId")
+                    }
                 )
             }
         }

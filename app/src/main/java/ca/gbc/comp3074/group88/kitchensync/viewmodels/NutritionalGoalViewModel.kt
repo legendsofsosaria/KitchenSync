@@ -15,13 +15,6 @@ class NutritionalGoalViewModel(private val nutritionalGoalDao: NutritionalGoalDA
     val goals: Flow<NutritionalGoal?> = nutritionalGoalDao.getNutritionalGoalByUserID(userID = selectedUserID.value)
 
     // Used on settings screen
-    fun addGoal(goal: NutritionalGoal) {
-        viewModelScope.launch {
-            nutritionalGoalDao.insertNutritionalGoal(goal)
-        }
-    }
-
-    // Used on settings screen
     fun updateGoal(goal: NutritionalGoal) {
         viewModelScope.launch {
             nutritionalGoalDao.updateNutritionalGoal(goal)
