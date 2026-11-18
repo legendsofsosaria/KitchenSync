@@ -4,6 +4,8 @@ import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealDto
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealIngredientDto
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
 import ca.gbc.comp3074.group88.kitchensync.utils.parseMeasurement
+import ca.gbc.comp3074.group88.kitchensync.models.MealType
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 
 fun MealDto.toIngredients(): List<MealIngredientDto> {
     val ingredientNames = listOf(
@@ -48,4 +50,22 @@ fun MealIngredientDto.toRecipeIngredientInput(): RecipeIngredientInput {
         quantity = parsedMeasurement.quantity,
         unit = parsedMeasurement.unit
     )
+}
+
+fun MealDto.toRecipe(
+    mealType: MealType,
+    servings: Int
+): Recipe {
+    return Recipe(mealDbID = id,
+        name = name,
+        imageURI = imageURI,
+        cookTime = null,
+        mealType = mealType,
+        difficulty = null,
+        servings = servings,
+        calories = null,
+        protein = null,
+        carbs = null,
+        fat = null,
+        instructions = instructions)
 }

@@ -1,13 +1,14 @@
 package ca.gbc.comp3074.group88.kitchensync.data
 
-import android.content.Context
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.TestDatabase
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertNull
+import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -25,21 +26,17 @@ class RecipeDAOTest {
 
     @Before
     fun setup() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-
-        database = Room.inMemoryDatabaseBuilder(
-            context, AppDatabase::class.java
-        ).allowMainThreadQueries().build()
+        database = TestDatabase.create(
+            ApplicationProvider.getApplicationContext()
+        )
 
         recipeDao = database.recipeDao()
     }
 
     @Test
     fun insertRecipeAndGetAllRecipes() = runTest {
-        // Create a recipe
-        val chickenRecipe = Recipe(
+        val recipe = createTestRecipe(
             name = "Chicken",
-            imageURI = "",
             cookTime = 30,
             mealType = MealType.DINNER,
             difficulty = "Easy",
@@ -51,173 +48,262 @@ class RecipeDAOTest {
             notes = "Test recipe"
         )
 
-        // Insert the recipe
-        val insertedID = recipeDao.insertRecipe(chickenRecipe)
+        val insertedID = recipeDao.insertRecipe(recipe)
 
-        // Retrieve all recipes from the database
         val recipes = recipeDao.getAllRecipes().first()
 
-        // Verify the recipe was inserted
         assertEquals(1, recipes.size)
-        assertEquals(insertedID.toInt(), recipes.first().recipeID)
-        assertEquals("Chicken", recipes.first().name)
-        assertEquals(30, recipes.first().cookTime)
-        assertEquals(MealType.DINNER, recipes.first().mealType)
-        assertEquals("Easy", recipes.first().difficulty)
-        assertEquals(2, recipes.first().servings)
-        assertEquals(450, recipes.first().calories)
-        assertEquals(35, recipes.first().protein)
-        assertEquals(40, recipes.first().carbs)
-        assertEquals(15, recipes.first().fat)
-        assertEquals("Test recipe", recipes.first().notes)
+
+        val result = recipes.single()
+
+        assertEquals(insertedID.toInt(), result.recipeID)
+        assertEquals("Chicken", result.name)
+        assertEquals(30, result.cookTime)
+        assertEquals(MealType.DINNER, result.mealType)
+        assertEquals("Easy", result.difficulty)
+        assertEquals(2, result.servings)
+        assertEquals(450, result.calories)
+        assertEquals(35, result.protein)
+        assertEquals(40, result.carbs)
+        assertEquals(15, result.fat)
+        assertEquals("Test recipe", result.notes)
+    }
+
+    @Test
+    fun insertRecipeWithNullableFields() = runTest {
+        val recipe = createTestRecipe(
+            name = "Simple Recipe",
+            imageURI = null,
+            cookTime = null,
+            difficulty = null,
+            calories = null,
+            protein = null,
+            carbs = null,
+            fat = null,
+            notes = null,
+            instructions = null
+        )
+
+        val insertedID = recipeDao.insertRecipe(recipe)
+
+        val result = recipeDao
+            .getRecipeByID(insertedID.toInt())
+            .first()
+
+        assertEquals(insertedID.toInt(), result?.recipeID)
+        assertNull(result?.imageURI)
+        assertNull(result?.cookTime)
+        assertNull(result?.difficulty)
+        assertNull(result?.calories)
+        assertNull(result?.protein)
+        assertNull(result?.carbs)
+        assertNull(result?.fat)
+        assertNull(result?.notes)
+        assertNull(result?.instructions)
     }
 
     @Test
     fun updateRecipe() = runTest {
-        // Create a recipe
-        val chickenRecipe = Recipe(
+        val recipe = createTestRecipe(
             name = "Butter Chicken",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.DINNER,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 650,
-            protein = 35,
-            carbs = 40,
-            fat = 15,
-            notes = "Test recipe"
+            calories = 650
         )
 
-        val insertedID = recipeDao.insertRecipe(chickenRecipe)
+        val insertedID = recipeDao.insertRecipe(recipe)
 
-        // Create an updated version using the same ID
-        val updatedRecipe = chickenRecipe.copy(
-            recipeID = insertedID.toInt(), name = "Creamy Butter Chicken", calories = 550
+        val updatedRecipe = recipe.copy(
+            recipeID = insertedID.toInt(),
+            name = "Creamy Butter Chicken",
+            calories = 550
         )
 
-        // Update the existing recipe
         recipeDao.updateRecipe(updatedRecipe)
 
-        // Retrieve the updated recipe
-        val recipes = recipeDao.getAllRecipes().first()
+        val result = recipeDao
+            .getRecipeByID(insertedID.toInt())
+            .first()
 
-        // Verify the changes
-        assertEquals(1, recipes.size)
-        assertEquals("Creamy Butter Chicken", recipes.first().name)
-        assertEquals(550, recipes.first().calories)
+        assertEquals("Creamy Butter Chicken", result?.name)
+        assertEquals(550, result?.calories)
     }
 
     @Test
     fun deleteRecipe() = runTest {
-        // Insert a recipe
-        val chickenRecipe = Recipe(
-            name = "Butter Chicken",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.DINNER,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 650,
-            protein = 35,
-            carbs = 40,
-            fat = 15,
-            notes = "Test recipe"
+        val recipe = createTestRecipe(name = "Butter Chicken")
+        val insertedID = recipeDao.insertRecipe(recipe)
+
+        recipeDao.deleteRecipe(
+            recipe.copy(recipeID = insertedID.toInt())
         )
 
-        val insertedID = recipeDao.insertRecipe(chickenRecipe)
-
-        // Create recipe with its generated database ID
-        val recipeToDelete = chickenRecipe.copy(
-            recipeID = insertedID.toInt()
-        )
-
-        // Delete the recipe
-        recipeDao.deleteRecipe(recipeToDelete)
-
-        // Verify the recipe is gone
         val recipes = recipeDao.getAllRecipes().first()
+        val deletedRecipe = recipeDao
+            .getRecipeByID(insertedID.toInt())
+            .first()
 
-        assertEquals(0, recipes.size)
+        assertTrue(recipes.isEmpty())
+        assertNull(deletedRecipe)
     }
 
     @Test
     fun getRecipeByID() = runTest {
-        // Create a recipe
-        val burger = Recipe(
-            name = "Burger",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.DINNER,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 750,
-            protein = 70,
-            carbs = 40,
-            fat = 15,
-            notes = "Test recipe"
-        )
+        val recipe = createTestRecipe(name = "Burger")
+        val insertedID = recipeDao.insertRecipe(recipe)
 
-        // Insert the recipe and retrieve it by ID
-        val insertedID = recipeDao.insertRecipe(burger)
-        val recipe = recipeDao.getRecipeByID(insertedID.toInt()).first()
-        // Verify the recipe was inserted
-        assertEquals("Burger", recipe?.name)
-        assertEquals(insertedID.toInt(), recipe?.recipeID)
+        val result = recipeDao
+            .getRecipeByID(insertedID.toInt())
+            .first()
+
+        assertEquals("Burger", result?.name)
+        assertEquals(insertedID.toInt(), result?.recipeID)
+    }
+
+    @Test
+    fun getRecipeByNonexistentID() = runTest {
+        val result = recipeDao.getRecipeByID(999).first()
+
+        assertNull(result)
     }
 
     @Test
     fun getRecipeByName() = runTest {
-        // Create a recipe
-        val burger = Recipe(
-            name = "Burger",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.DINNER,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 750,
-            protein = 70,
-            carbs = 40,
-            fat = 15,
-            notes = "Test recipe"
+        recipeDao.insertRecipe(
+            createTestRecipe(name = "Burger")
         )
 
-        val insertedID = recipeDao.insertRecipe(burger)
-        val recipe = recipeDao.getRecipeByName("Burger").first()
-        // Verify the name matches
-        assertEquals("Burger", recipe.first().name)
+        val results = recipeDao.getRecipeByName("Burger").first()
+
+        assertEquals(1, results.size)
+        assertEquals("Burger", results.single().name)
     }
 
     @Test
     fun getRecipeByPartialName() = runTest {
-        // Create a recipe
-        val chickenRecipe = Recipe(
-            name = "Butter Chicken",
-            imageURI = "",
-            cookTime = 30,
-            mealType = MealType.DINNER,
-            difficulty = "Easy",
-            servings = 2,
-            calories = 650,
-            protein = 35,
-            carbs = 40,
-            fat = 15,
-            notes = "Test recipe"
+        recipeDao.insertRecipe(
+            createTestRecipe(name = "Butter Chicken")
+        )
+        recipeDao.insertRecipe(
+            createTestRecipe(name = "Chicken Alfredo")
+        )
+        recipeDao.insertRecipe(
+            createTestRecipe(name = "Vegetable Soup")
         )
 
-        // Insert the recipe and get the recipe by its name
-        val insertedID = recipeDao.insertRecipe(chickenRecipe)
-        val recipe = recipeDao.getRecipeByName("Chicken").first()
-        // Verify the name matches
-        assertEquals("Butter Chicken", recipe.first().name)
+        val results = recipeDao.getRecipeByName("Chicken").first()
+
+        assertEquals(2, results.size)
+        assertEquals(
+            setOf("Butter Chicken", "Chicken Alfredo"),
+            results.map { it.name }.toSet()
+        )
     }
 
-    // Try to get a recipe that doesn't exist
     @Test
     fun getRecipeThatDoesNotExist() = runTest {
-        val recipe = recipeDao.getRecipeByName("Pizza").first()
-        assertEquals(0, recipe.size)
+        val results = recipeDao.getRecipeByName("Pizza").first()
+
+        assertTrue(results.isEmpty())
+    }
+
+    @Test
+    fun getRecipesByMealType() = runTest {
+        recipeDao.insertRecipe(
+            createTestRecipe(
+                name = "Pancakes",
+                mealType = MealType.BREAKFAST
+            )
+        )
+        recipeDao.insertRecipe(
+            createTestRecipe(
+                name = "Chicken Salad",
+                mealType = MealType.LUNCH
+            )
+        )
+        recipeDao.insertRecipe(
+            createTestRecipe(
+                name = "Pasta",
+                mealType = MealType.DINNER
+            )
+        )
+
+        val results = recipeDao
+            .getRecipesByMealType(MealType.DINNER.name)
+            .first()
+
+        assertEquals(1, results.size)
+        assertEquals("Pasta", results.single().name)
+        assertEquals(MealType.DINNER, results.single().mealType)
+    }
+
+    @Test
+    fun getRecipesByMealTypeReturnsEmptyWhenNoMatches() = runTest {
+        recipeDao.insertRecipe(
+            createTestRecipe(
+                name = "Pancakes",
+                mealType = MealType.BREAKFAST
+            )
+        )
+
+        val results = recipeDao
+            .getRecipesByMealType(MealType.DINNER.name)
+            .first()
+
+        assertTrue(results.isEmpty())
+    }
+
+    @Test
+    fun getRecipeByMealDbID() = runTest {
+        val recipe = createTestRecipe(
+            name = "Imported Recipe",
+            mealDbID = "52772"
+        )
+
+        val insertedID = recipeDao.insertRecipe(recipe)
+
+        val result = recipeDao.getRecipeByMealDbID("52772")
+
+        assertEquals(insertedID.toInt(), result?.recipeID)
+        assertEquals("Imported Recipe", result?.name)
+        assertEquals("52772", result?.mealDbID)
+    }
+
+    @Test
+    fun getRecipeByNonexistentMealDbID() = runTest {
+        val result = recipeDao.getRecipeByMealDbID("nonexistent")
+
+        assertNull(result)
+    }
+
+    private fun createTestRecipe(
+        name: String = "Test Recipe",
+        mealDbID: String? = null,
+        imageURI: String? = "",
+        cookTime: Int? = 30,
+        mealType: MealType = MealType.DINNER,
+        difficulty: String? = "Easy",
+        servings: Int = 2,
+        calories: Int? = 450,
+        protein: Int? = 35,
+        carbs: Int? = 40,
+        fat: Int? = 15,
+        notes: String? = "Test recipe",
+        instructions: String? = null
+    ): Recipe {
+        return Recipe(
+            mealDbID = mealDbID,
+            name = name,
+            imageURI = imageURI,
+            cookTime = cookTime,
+            mealType = mealType,
+            difficulty = difficulty,
+            servings = servings,
+            calories = calories,
+            protein = protein,
+            carbs = carbs,
+            fat = fat,
+            notes = notes,
+            instructions = instructions
+        )
     }
 
     @After

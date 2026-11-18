@@ -1,11 +1,12 @@
 package ca.gbc.comp3074.group88.kitchensync.data
 
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.TestDatabase
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -22,10 +23,10 @@ class RecipeCollectionDAOTest {
 
     @Before
     fun setup() {
-        database = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            AppDatabase::class.java
-        ).allowMainThreadQueries().build()
+        database = TestDatabase.create(
+            ApplicationProvider.getApplicationContext()
+        )
+
         recipeCollectionDao = database.recipeCollectionDao()
     }
 
@@ -33,114 +34,167 @@ class RecipeCollectionDAOTest {
     fun insertRecipeCollection() = runTest {
         val recipeCollection = RecipeCollection(name = "Test Collection")
 
-        recipeCollectionDao.insertCollection(recipeCollection)
+        val insertedID = recipeCollectionDao.insertCollection(recipeCollection)
 
-        val collections = recipeCollectionDao.getAllRecipeCollections().first()
+        val result = recipeCollectionDao
+            .getRecipeCollectionByID(insertedID.toInt())
+            .first()
 
-        assertEquals(1, collections.size)
-        assertEquals("Test Collection", collections.first().name)
+        assertEquals(insertedID.toInt(), result?.collectionID)
+        assertEquals("Test Collection", result?.name)
+        assertEquals("", result?.tag)
     }
 
     @Test
     fun getAllRecipeCollections() = runTest {
-        val recipeCollection1 = RecipeCollection(name = "Collection 1")
-        val recipeCollection2 = RecipeCollection(name = "Collection 2")
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Collection 1")
+        )
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Collection 2")
+        )
 
-        recipeCollectionDao.insertCollection(recipeCollection1)
-        recipeCollectionDao.insertCollection(recipeCollection2)
-
-        val collections = recipeCollectionDao.getAllRecipeCollections().first()
+        val collections = recipeCollectionDao
+            .getAllRecipeCollections()
+            .first()
 
         assertEquals(2, collections.size)
-        assertEquals("Collection 1", collections.first().name)
-        assertEquals("Collection 2", collections.last().name)
+        assertEquals(
+            setOf("Collection 1", "Collection 2"),
+            collections.map { it.name }.toSet()
+        )
     }
 
     @Test
     fun getRecipeCollectionByID() = runTest {
-        val recipeCollection1 = RecipeCollection(name = "Collection 1")
-        val recipeCollection2 = RecipeCollection(name = "Collection 2")
+        val insertedID1 = recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Collection 1")
+        )
+        val insertedID2 = recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Collection 2")
+        )
 
-        val insertedID = recipeCollectionDao.insertCollection(recipeCollection1)
-        val insertedID2 = recipeCollectionDao.insertCollection(recipeCollection2)
+        val collection1 = recipeCollectionDao
+            .getRecipeCollectionByID(insertedID1.toInt())
+            .first()
 
-        val collection = recipeCollectionDao.getRecipeCollectionByID(insertedID.toInt()).first()
-        val collection2 = recipeCollectionDao.getRecipeCollectionByID(insertedID2.toInt()).first()
+        val collection2 = recipeCollectionDao
+            .getRecipeCollectionByID(insertedID2.toInt())
+            .first()
 
-        assertEquals("Collection 1", collection?.name)
+        assertEquals(insertedID1.toInt(), collection1?.collectionID)
+        assertEquals("Collection 1", collection1?.name)
+
+        assertEquals(insertedID2.toInt(), collection2?.collectionID)
         assertEquals("Collection 2", collection2?.name)
     }
 
     @Test
     fun getRecipeCollectionByName() = runTest {
-        val recipeCollection1 = RecipeCollection(name = "Quick Meals")
-        val recipeCollection2 = RecipeCollection(name = "Meals Under 30 Mins")
-        val recipeCollection3 = RecipeCollection(name = "Soups")
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Quick Meals")
+        )
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Meals Under 30 Mins")
+        )
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Soups")
+        )
 
-        recipeCollectionDao.insertCollection(recipeCollection1)
-        recipeCollectionDao.insertCollection(recipeCollection2)
-        recipeCollectionDao.insertCollection(recipeCollection3)
-
-        val collections = recipeCollectionDao.getRecipeCollectionByName("Quick Meals").first()
+        val collections = recipeCollectionDao
+            .getRecipeCollectionByName("Quick Meals")
+            .first()
 
         assertEquals(1, collections.size)
-        assertEquals("Quick Meals", collections.first().name)
+        assertEquals("Quick Meals", collections.single().name)
     }
 
     @Test
     fun getRecipeCollectionByPartialName() = runTest {
-        val recipeCollection1 = RecipeCollection(name = "Quick Meals")
-        val recipeCollection2 = RecipeCollection(name = "Meals Under 30 Mins")
-        val recipeCollection3 = RecipeCollection(name = "Soups")
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Quick Meals")
+        )
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Meals Under 30 Mins")
+        )
+        recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Soups")
+        )
 
-        recipeCollectionDao.insertCollection(recipeCollection1)
-        recipeCollectionDao.insertCollection(recipeCollection2)
-        recipeCollectionDao.insertCollection(recipeCollection3)
-
-        val collections = recipeCollectionDao.getRecipeCollectionByName("Meals").first()
+        val collections = recipeCollectionDao
+            .getRecipeCollectionByName("Meals")
+            .first()
 
         assertEquals(2, collections.size)
-        assertEquals("Quick Meals", collections.first().name)
-        assertEquals("Meals Under 30 Mins", collections.last().name)
+        assertEquals(
+            setOf("Quick Meals", "Meals Under 30 Mins"),
+            collections.map { it.name }.toSet()
+        )
     }
 
     @Test
     fun updateRecipeCollection() = runTest {
-        val recipeCollection = RecipeCollection(name = "Test Collection")
+        val insertedID = recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Test Collection")
+        )
 
-        val insertedID = recipeCollectionDao.insertCollection(recipeCollection)
-
-        val updatedCollection = recipeCollection.copy(
+        val updatedCollection = RecipeCollection(
             collectionID = insertedID.toInt(),
-            name = "Updated Collection"
+            name = "Updated Collection",
+            tag = "Favorites"
         )
 
         recipeCollectionDao.updateRecipeCollection(updatedCollection)
-        val collection = recipeCollectionDao.getRecipeCollectionByID(insertedID.toInt()).first()
 
-        assertEquals("Updated Collection", collection?.name)
+        val result = recipeCollectionDao
+            .getRecipeCollectionByID(insertedID.toInt())
+            .first()
+
+        assertEquals("Updated Collection", result?.name)
+        assertEquals("Favorites", result?.tag)
     }
 
     @Test
     fun deleteRecipeCollection() = runTest {
-        val recipeCollection = RecipeCollection(name = "Test Collection")
-        val insertedID = recipeCollectionDao.insertCollection(recipeCollection)
+        val insertedID = recipeCollectionDao.insertCollection(
+            RecipeCollection(name = "Test Collection")
+        )
 
-        val collectionToDelete = recipeCollection.copy(
-            collectionID = insertedID.toInt()
+        val collectionToDelete = RecipeCollection(
+            collectionID = insertedID.toInt(),
+            name = "Test Collection"
         )
 
         recipeCollectionDao.deleteRecipeCollection(collectionToDelete)
 
-        val collections = recipeCollectionDao.getAllRecipeCollections().first()
+        val collections = recipeCollectionDao
+            .getAllRecipeCollections()
+            .first()
+
+        val deletedCollection = recipeCollectionDao
+            .getRecipeCollectionByID(insertedID.toInt())
+            .first()
+
+        assertEquals(0, collections.size)
+        assertNull(deletedCollection)
+    }
+
+    @Test
+    fun findRecipeCollectionThatDoesNotExist() = runTest {
+        val collections = recipeCollectionDao
+            .getRecipeCollectionByName("Nonexistent Collection")
+            .first()
 
         assertEquals(0, collections.size)
     }
 
     @Test
-    fun findRecipeCollectionThatDoesNotExist() = runTest {
-        val collections = recipeCollectionDao.getRecipeCollectionByName("Nonexistent Collection").first()
-        assertEquals(0, collections.size)
+    fun getRecipeCollectionByNonexistentID() = runTest {
+        val result = recipeCollectionDao
+            .getRecipeCollectionByID(999)
+            .first()
+
+        assertNull(result)
     }
 
     @After

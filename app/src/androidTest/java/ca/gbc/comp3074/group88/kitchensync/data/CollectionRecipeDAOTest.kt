@@ -3,6 +3,7 @@ package ca.gbc.comp3074.group88.kitchensync.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ca.gbc.comp3074.group88.kitchensync.TestDatabase
 import ca.gbc.comp3074.group88.kitchensync.data.dao.CollectionRecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
@@ -30,10 +31,9 @@ class CollectionRecipeDAOTest {
 
     @Before
     fun setup() {
-        database = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext(),
-            AppDatabase::class.java
-        ).allowMainThreadQueries().build()
+        database = TestDatabase.create(
+            ApplicationProvider.getApplicationContext()
+        )
 
         collectionRecipeDao = database.collectionRecipeDao()
         recipeCollectionDao = database.recipeCollectionDao()
@@ -162,6 +162,40 @@ class CollectionRecipeDAOTest {
         assertEquals("Apple Pie", recipes[0].name)
         assertEquals("Chicken Dinner", recipes[1].name)
         assertEquals("Zucchini Soup", recipes[2].name)
+    }
+
+    @Test
+    fun deletingCollectionRemovesAssociationsButKeepsRecipes() = runTest {
+        val collection = createCollection("Test Collection")
+        val recipe1 = createRecipe("Chicken Stir Fry")
+        val recipe2 = createRecipe("Chicken Soup")
+
+        collectionRecipeDao.addRecipeToCollection(
+            CollectionRecipe(collection.collectionID, recipe1.recipeID)
+        )
+        collectionRecipeDao.addRecipeToCollection(
+            CollectionRecipe(collection.collectionID, recipe2.recipeID)
+        )
+
+        // Delete the collection
+        recipeCollectionDao.deleteRecipeCollection(collection)
+
+        // Verify the collection no longer exists
+        val deletedCollection = recipeCollectionDao
+            .getRecipeCollectionByID(collection.collectionID).first()
+        assertEquals(null, deletedCollection)
+
+        // Verify the junction records were cascade-deleted
+        val recipesInCollection = collectionRecipeDao
+            .getRecipesInCollection(collection.collectionID).first()
+        assertEquals(0, recipesInCollection.size)
+
+        // Verify the actual recipes still exist
+        val existingRecipe1 = recipeDao.getRecipeByID(recipe1.recipeID).first()
+        val existingRecipe2 = recipeDao.getRecipeByID(recipe2.recipeID).first()
+
+        assertNotNull(existingRecipe1)
+        assertNotNull(existingRecipe2)
     }
 
     @After

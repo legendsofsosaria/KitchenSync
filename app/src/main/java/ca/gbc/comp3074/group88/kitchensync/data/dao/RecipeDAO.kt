@@ -32,4 +32,7 @@ interface RecipeDAO {
 
     @Query("SELECT * FROM recipes WHERE mealType = :mealType")
     fun getRecipesByMealType(mealType: String): Flow<List<Recipe>>
+
+    @Query("SELECT * FROM recipes WHERE mealDbID = :mealDbID LIMIT 1")
+    suspend fun getRecipeByMealDbID(mealDbID: String): Recipe?
 }
