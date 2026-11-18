@@ -46,7 +46,6 @@ fun parseIngredientLine(line: String): RecipeIngredientInput? {
         }
 
         val measurement: ParsedMeasurement
-        val name: String
 
         if (unitIndex >= 0) {
             val unitText = words[unitIndex]

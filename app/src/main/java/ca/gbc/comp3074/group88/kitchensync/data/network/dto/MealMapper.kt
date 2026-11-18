@@ -1,7 +1,5 @@
-package ca.gbc.comp3074.group88.kitchensync.data.network.mapper
+package ca.gbc.comp3074.group88.kitchensync.data.network.dto
 
-import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealDto
-import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealIngredientDto
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
 import ca.gbc.comp3074.group88.kitchensync.utils.parseMeasurement
 import ca.gbc.comp3074.group88.kitchensync.models.MealType

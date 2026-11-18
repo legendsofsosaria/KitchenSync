@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -52,9 +51,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealIngredientDto
-import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toIngredients
-import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toRecipe
-import ca.gbc.comp3074.group88.kitchensync.data.network.mapper.toRecipeIngredientInput
+import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toIngredients
+import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toRecipe
+import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toRecipeIngredientInput
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
