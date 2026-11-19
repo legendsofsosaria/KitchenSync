@@ -150,6 +150,9 @@ fun AppNavHost(
                     selectedRecipe = recipe
                     navController.navigate("recipeview")
                 },
+                onEditCollectionClick = { id ->
+                    navController.navigate("editcollection/$id")
+                },
                 onBackClick = {
                     navController.navigateUp()
                 },
@@ -157,7 +160,7 @@ fun AppNavHost(
             )
         }
 
-// Opens create collection screen
+        // Opens create collection screen
         composable("createcollection") {
             CreateRecipeCollection(
                 modifier = modifier,
@@ -165,6 +168,29 @@ fun AppNavHost(
                     navController.navigateUp()
                 },
                 // After saving, go back to the collections list
+                onCreateClick = {
+                    navController.navigateUp()
+                }
+            )
+        }
+
+        composable(
+            route = "editcollection/{collectionID}",
+            arguments = listOf(
+                navArgument("collectionID") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+
+            val collectionID = backStackEntry.arguments?.getInt("collectionID") ?: 0
+
+            CreateRecipeCollection(
+                modifier = modifier,
+                collectionID = collectionID,
+                onBackClick = {
+                    navController.navigateUp()
+                },
                 onCreateClick = {
                     navController.navigateUp()
                 }
@@ -179,7 +205,8 @@ fun AppNavHost(
                     navController = navController,
                     recipe = recipe,
                     ingredientViewModel = ingredientViewModel,
-                    mealEntryViewModel = mealEntryViewModel
+                    mealEntryViewModel = mealEntryViewModel,
+                    recipeViewModel = recipeViewModel
                 )
             }
         }
@@ -245,9 +272,10 @@ fun AppNavHost(
                     mealId = mealId,
                     recipeViewModel = recipeViewModel,
                     onBackClick = { navController.navigateUp() },
-                    onSaveSuccess = {
+                    onSaveSuccess = { savedRecipe ->
+                        selectedRecipe = savedRecipe
                         navController.navigate("recipeview") {
-                            popUpTo("recipeview") { inclusive = false }
+                            popUpTo("onlinerecipeview/$mealId") { inclusive = true }
                         }
                     }
                 )

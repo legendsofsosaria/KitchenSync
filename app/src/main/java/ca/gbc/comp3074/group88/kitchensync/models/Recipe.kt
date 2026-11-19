@@ -13,6 +13,7 @@ data class Recipe (
     val cookTime: Int? = null,
     val mealType: MealType,
     val difficulty: String? = null,
+    val rating: Int? = null,
     val servings: Int,
     val calories: Int?,
     val protein: Int?,

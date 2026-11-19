@@ -1,5 +1,9 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,21 +20,30 @@ import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
+import ca.gbc.comp3074.group88.kitchensync.utils.ImageStorage
 import ca.gbc.comp3074.group88.kitchensync.utils.parseIngredientLine
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
+import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +73,49 @@ fun AddRecipeScreen(
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
 
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
+    // Added for image handling
+    var imageURI by remember { mutableStateOf<String?>(null) }
+    var isLoadingImage by remember { mutableStateOf(false) }
+    var recipeSaved by remember { mutableStateOf(false) }
+    // Always use the latest image URI and save status during cleanup.
+    val latestImageURI by rememberUpdatedState(imageURI)
+    val latestRecipeSaved by rememberUpdatedState(recipeSaved)
+
+    // Opens android's photo picker and copies the selected image into the apps storage
+    // keep the resulting local URI in imageURI
+    val imagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { selectedUri ->
+            coroutineScope.launch {
+                isLoadingImage = true
+                errorMessage = ""
+
+                val savedImageURI = ImageStorage.saveImage(context, selectedUri)
+
+                if (savedImageURI != null) {
+                    imageURI = savedImageURI
+                } else {
+                    errorMessage = "Failed to save image. Please try again."
+                }
+
+                isLoadingImage = false
+            }
+        }
+    }
+    // Clean up temporary picked image if user backs out without saving
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!latestRecipeSaved) {
+                coroutineScope.launch {
+                    ImageStorage.deleteImage(context, latestImageURI)
+                }
+            }
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
@@ -92,26 +147,48 @@ fun AddRecipeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            // Image placeholder - no image uploading yet
+            // Recipe image
+            // Tapping the card opens the image picker. Once an image is selected,
+            // it displays a preview instead of the placeholder
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp),
+                    .height(180.dp)
+                    .clickable(enabled = !isLoadingImage) {
+                        imagePicker.launch(
+                            PickVisualMediaRequest(
+                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                            )
+                        )
+                    },
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
+                if (imageURI != null) {
+                    AsyncImage(
+                        model = imageURI,
                         contentDescription = "Recipe Photo",
-                        tint = MaterialTheme.colorScheme.primary
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
-                    Text("Add Recipe Photo")
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AddPhotoAlternate,
+                            contentDescription = "Recipe Photo",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+
+                        Text(
+                            text = if (isLoadingImage) "Loading image..." else "Add Recipe Photo",
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
 
@@ -435,7 +512,7 @@ fun AddRecipeScreen(
 
                             val newRecipe = Recipe(
                                 name = recipeName.trim(),
-                                imageURI = null,
+                                imageURI = imageURI,
                                 cookTime = timeValue,
                                 mealType = MealType.valueOf(mealType.uppercase()),
                                 difficulty = difficulty.takeUnless { it == "None" },
@@ -452,6 +529,7 @@ fun AddRecipeScreen(
                                 recipe = newRecipe,
                                 ingredients = parsedIngredients,
                                 onSuccess = {
+                                    recipeSaved = true
                                     isSaving = false
                                     navController.navigateUp()
                                 },
@@ -463,7 +541,7 @@ fun AddRecipeScreen(
                         }
                     }
                 },
-                enabled = !isSaving,
+                enabled = !isSaving && !isLoadingImage,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(if (isSaving) "Saving..." else "Save Recipe")

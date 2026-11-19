@@ -55,6 +55,7 @@ import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toIngredients
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toRecipe
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.toRecipeIngredientInput
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
 
@@ -65,7 +66,7 @@ fun RecipeImportScreen(
     mealId: String,
     recipeViewModel: RecipeViewModel,
     onBackClick: () -> Unit,
-    onSaveSuccess: () -> Unit
+    onSaveSuccess: (Recipe) -> Unit
 ) {
     val recipe by recipeViewModel.onlineRecipeDetails.collectAsState()
     val isLoading by recipeViewModel.onlineRecipeLoading.collectAsState()
@@ -657,9 +658,9 @@ fun RecipeImportScreen(
                                 recipeViewModel.addRecipeWithIngredients(
                                     recipe = newRecipe,
                                     ingredients = recipeIngredients,
-                                    onSuccess = {
+                                    onSuccess = { savedRecipe ->
                                         isSaving = false
-                                        onSaveSuccess()
+                                        onSaveSuccess(savedRecipe)
                                     },
                                     onError = { error ->
                                         isSaving = false

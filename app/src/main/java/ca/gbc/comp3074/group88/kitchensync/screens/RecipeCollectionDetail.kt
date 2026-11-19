@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,14 +54,16 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeCollectionVi
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeCollectionViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeCollectionDetail(
+    modifier: Modifier = Modifier,
     collectionID: Int,
     onRecipeClick: (Recipe) -> Unit = {},
     onBackClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onEditCollectionClick: (Int) -> Unit = {}
 ) {
 
     val context = LocalContext.current
@@ -92,22 +98,37 @@ fun RecipeCollectionDetail(
                 Text(collection?.name ?: "Collection")
             },
             navigationIcon = {
-                IconButton(
-                    onClick = onBackClick
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
+                    IconButton(
+                        onClick = onBackClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                    IconButton(onClick = { showAddDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Add Recipes",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
             },
 
             actions = {
-                IconButton(onClick = { showAddDialog = true }) {
+                IconButton(
+                    onClick = {
+                        onEditCollectionClick(collectionID)
+                    }
+                ) {
                     Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Add Recipes",
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit Collection",
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -148,10 +169,7 @@ fun RecipeCollectionDetail(
 
             recipes.forEach { recipe ->
                 RecipeCard(
-                    recipeName = recipe.name,
-                    category = recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() },
-                    cookTime = "${recipe.cookTime} min",
-                    description = recipe.notes.orEmpty(),
+                    recipe = recipe,
                     onClick = {
                         onRecipeClick(recipe)
                     },
@@ -232,10 +250,7 @@ fun RecipeCollectionDetail(
 
 @Composable
 private fun RecipeCard(
-    recipeName: String,
-    category: String,
-    cookTime: String,
-    description: String,
+    recipe: Recipe,
     onClick: () -> Unit,
     onRemoveClick: () -> Unit
 ) {
@@ -251,13 +266,32 @@ private fun RecipeCard(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // image placeholder
-            Box(
-                modifier = Modifier
-                    .size(90.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.tertiary)
-            )
+            // Recipe image
+            if (!recipe.imageURI.isNullOrBlank()) {
+                AsyncImage(
+                    model = recipe.imageURI,
+                    contentDescription = "${recipe.name} image",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFFFFE0E8)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Restaurant,
+                        contentDescription = null,
+                        tint = Color(0xFFE68AA5),
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            }
 
             Spacer(
                 modifier = Modifier.width(12.dp)
@@ -267,27 +301,31 @@ private fun RecipeCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = recipeName,
+                    text = recipe.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = category,
+                    text = recipe.mealType.name.lowercase().replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                Text(
-                    text = cookTime,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                recipe.cookTime?.let {
+                    Text(
+                        text = "${recipe.cookTime} min",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
 
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
+                recipe.notes?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
             }
             IconButton(onClick = onRemoveClick) {
                 Icon(

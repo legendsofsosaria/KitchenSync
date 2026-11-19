@@ -7,6 +7,7 @@ import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeCollectionDAO
 import ca.gbc.comp3074.group88.kitchensync.models.CollectionRecipe
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -22,17 +23,43 @@ class RecipeCollectionViewModel(
         recipeCollectionDao.getAllRecipeCollections()
     private val searchText = MutableStateFlow("")
 
-    // Adds a recipe collection, used on collections screen
-    fun addRecipeCollection(recipeCollection: RecipeCollection) {
+    // Adds a recipe collection
+    fun addRecipeCollection(
+        recipeCollection: RecipeCollection,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
         viewModelScope.launch {
-            recipeCollectionDao.insertCollection(recipeCollection)
+            try {
+                recipeCollectionDao.insertCollection(recipeCollection)
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
         }
     }
 
-    // Update a recipe collection
-    fun updateRecipeCollection(recipeCollection: RecipeCollection) {
+    // Updates a recipe collection
+    fun updateRecipeCollection(
+        collectionID: Int,
+        name: String,
+        tag: String?,
+        imageURI: String?,
+        onSuccess: () -> Unit = {},
+        onError: (Throwable) -> Unit = {}
+    ) {
         viewModelScope.launch {
-            recipeCollectionDao.updateRecipeCollection(recipeCollection)
+            try {
+                recipeCollectionDao.updateRecipeCollection(
+                    collectionID,
+                    name,
+                    tag,
+                    imageURI
+                )
+                onSuccess()
+            } catch (e: Exception) {
+                onError(e)
+            }
         }
     }
 
@@ -44,6 +71,7 @@ class RecipeCollectionViewModel(
     }
 
     // Search recipe collections by name, or show all recipe collections if query is blank
+    @OptIn(ExperimentalCoroutinesApi::class)
     val searchResults: Flow<List<RecipeCollection>> =
         searchText.flatMapLatest { query ->
 

@@ -35,4 +35,10 @@ interface RecipeDAO {
 
     @Query("SELECT * FROM recipes WHERE mealDbID = :mealDbID LIMIT 1")
     suspend fun getRecipeByMealDbID(mealDbID: String): Recipe?
+
+    @Query("UPDATE recipes SET rating = :rating WHERE recipeID = :recipeID")
+    suspend fun updateRecipeRating(recipeID: Int, rating: Int?)
+
+    @Query("UPDATE recipes SET imageURI = :imageURI WHERE recipeID = :recipeID")
+    suspend fun updateRecipeImage(recipeID: Int, imageURI: String?)
 }

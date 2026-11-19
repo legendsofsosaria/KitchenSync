@@ -14,9 +14,6 @@ interface RecipeCollectionDAO {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCollection(recipeCollection: RecipeCollection) : Long
 
-    @Update
-    suspend fun updateRecipeCollection(recipeCollection: RecipeCollection)
-
     @Delete
     suspend fun deleteRecipeCollection(recipeCollection: RecipeCollection)
 
@@ -28,4 +25,16 @@ interface RecipeCollectionDAO {
 
     @Query("SELECT * FROM recipe_collections WHERE collectionID = :collectionID")
     fun getRecipeCollectionByID(collectionID: Int): Flow<RecipeCollection?>
+
+    @Query("""
+    UPDATE recipe_collections
+    SET name = :name, tag = :tag, imageURI = :imageURI
+    WHERE collectionID = :collectionID
+""")
+    suspend fun updateRecipeCollection(
+        collectionID: Int,
+        name: String,
+        tag: String?,
+        imageURI: String?
+    )
 }

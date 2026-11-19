@@ -49,8 +49,10 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
@@ -344,95 +346,121 @@ fun RecipeListScreen(
                         ),
                         onClick = { onRecipeClick(recipe) }
                     ) {
-                        Box(
-                            modifier = Modifier.padding(16.dp),
-                            contentAlignment = Alignment.Center
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            // Recipe image
+                            if (!recipe.imageURI.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = recipe.imageURI,
+                                    contentDescription = "${recipe.name} image",
+                                    modifier = Modifier
+                                        .size(100.dp)
+                                        .clip(RoundedCornerShape(12.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(100.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFFFE0E8)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Restaurant,
+                                        contentDescription = null,
+                                        tint = Color(0xFFE68AA5),
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                }
+                            }
+
+                            // Recipe details
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 // Row 1 - Title
                                 Text(
                                     recipe.name,
-                                    modifier = Modifier.padding(16.dp),
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
                                 )
 
-                                // Row 2 - Time, type, star rating
+                                // Row 2 - Time and meal type
+                                Text(
+                                    text = buildString {
+                                        recipe.cookTime?.let { append("$it mins") }
+                                        if (recipe.cookTime != null) append(" · ")
+                                        append(
+                                            recipe.mealType.name.lowercase()
+                                                .replaceFirstChar { it.uppercase() }
+                                        )
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+
+                                // Row 3 - Rating
                                 Row {
-                                    recipe.cookTime?.let {
-                                        Text(
-                                            "${recipe.cookTime} mins · ${
-                                                recipe.mealType.name.lowercase()
-                                                    .replaceFirstChar { it.uppercase() }
-                                            }",
-                                            modifier = Modifier.padding(16.dp),
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.weight(1f))
-
-                                    // Stars rating system - temporary mock layout!
-                                    Row {
+                                    repeat(5) { index ->
                                         Icon(
                                             imageVector = Icons.Default.Star,
-                                            contentDescription = "Star",
-                                            tint = MaterialTheme.colorScheme.primary
+                                            contentDescription = null,
+                                            tint = if (index < (recipe.rating ?: 0)) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.outlineVariant
+                                            }
                                         )
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = "Star",
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = "Star",
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = "Star",
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = "Star",
-                                            tint = MaterialTheme.colorScheme.secondary
-                                        )
-
-
                                     }
                                 }
 
-                                // Row 3 - Tags (calories, difficulty, servings)
+                                // Row 4 - Recipe tags
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     recipe.calories?.let {
                                         Text(
-                                            text = "${recipe.calories} kcal",
+                                            "$it kcal",
                                             modifier = Modifier
-                                                .background(MaterialTheme.colorScheme.tertiary)
-                                                .padding(16.dp),
-                                            style = MaterialTheme.typography.bodySmall
-
+                                                .background(
+                                                    MaterialTheme.colorScheme.tertiaryContainer,
+                                                    RoundedCornerShape(6.dp)
+                                                )
+                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                            style = MaterialTheme.typography.labelSmall
                                         )
                                     }
+
                                     recipe.difficulty?.let {
                                         Text(
-                                            text = it,
+                                            it,
                                             modifier = Modifier
-                                                .background(MaterialTheme.colorScheme.tertiary)
-                                                .padding(16.dp),
-                                            style = MaterialTheme.typography.bodySmall
+                                                .background(
+                                                    MaterialTheme.colorScheme.tertiaryContainer,
+                                                    RoundedCornerShape(6.dp)
+                                                )
+                                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                                            style = MaterialTheme.typography.labelSmall
                                         )
                                     }
-                                    Text(
-                                        text = "Serves ${recipe.servings}",
-                                        modifier = Modifier
-                                            .background(MaterialTheme.colorScheme.tertiary)
-                                            .padding(16.dp),
-                                        style = MaterialTheme.typography.bodySmall
 
+                                    Text(
+                                        "Serves ${recipe.servings}",
+                                        modifier = Modifier
+                                            .background(
+                                                MaterialTheme.colorScheme.tertiaryContainer,
+                                                RoundedCornerShape(6.dp)
+                                            )
+                                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                                        style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                             }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -31,15 +32,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeCollection
 import ca.gbc.comp3074.group88.kitchensync.ui.theme.KitchenSyncTheme
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.RecipeCollectionViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeCollectionViewModel
+import coil.compose.AsyncImage
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,8 +109,7 @@ fun RecipeCollectionScreen(
                         viewModel.getRecipesInCollection(collection.collectionID)
                     }.collectAsState(initial = emptyList())
                     CollectionCard(
-                        name = collection.name,
-                        tag = collection.tag,
+                        collection = collection,
                         recipeCount = recipes.size,
                         preview = recipes.take(3).joinToString(" | ") { it.name },
                         onClick = {
@@ -121,8 +125,7 @@ fun RecipeCollectionScreen(
 @Composable
 // Reusable UI for displaying saved recipe collections
 private fun CollectionCard(
-    name: String,
-    tag: String,
+    collection: RecipeCollection,
     recipeCount: Int,
     preview: String,
     onClick: () -> Unit
@@ -139,13 +142,32 @@ private fun CollectionCard(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Image placeholder
-            Box(
-                modifier = Modifier
-                    .size(90.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.tertiary)
-            )
+            // Collection image
+            if (!collection.imageURI.isNullOrBlank()) {
+                AsyncImage(
+                    model = collection.imageURI,
+                    contentDescription = "${collection.name} image",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFFFFE0E8)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Restaurant,
+                        contentDescription = null,
+                        tint = Color(0xFFE68AA5),
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+            }
 
             Spacer(
                 modifier = Modifier.width(12.dp)
@@ -155,13 +177,13 @@ private fun CollectionCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = name,
+                    text = collection.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
-                    text = tag,
+                    text = collection.tag,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )

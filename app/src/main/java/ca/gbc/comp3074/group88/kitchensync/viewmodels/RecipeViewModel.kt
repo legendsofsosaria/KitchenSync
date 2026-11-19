@@ -49,11 +49,12 @@ class RecipeViewModel(
     fun addRecipeWithIngredients(
         recipe: Recipe,
         ingredients: List<RecipeIngredientInput>,
-        onSuccess: () -> Unit = {},
+        onSuccess: (Recipe) -> Unit = {},
         onError: (Throwable) -> Unit = {}
     ) {
         viewModelScope.launch {
             try {
+                var savedRecipe = recipe
                 database.withTransaction {
                     if (recipe.mealDbID != null &&
                         recipeDao.getRecipeByMealDbID(recipe.mealDbID) != null) {
@@ -62,6 +63,7 @@ class RecipeViewModel(
 
                     // Save recipe and get its generated ID
                     val recipeID = recipeDao.insertRecipe(recipe).toInt()
+                    savedRecipe = recipe.copy(recipeID = recipeID)
 
                     // Save each ingredient and link it to the recipe
                     ingredients.forEach { ingredient ->
@@ -78,7 +80,7 @@ class RecipeViewModel(
                     }
                 }
 
-                onSuccess()
+                onSuccess(savedRecipe)
             } catch (e: Exception) {
                 e.printStackTrace()
                 onError(e)
@@ -209,5 +211,17 @@ class RecipeViewModel(
                 fatPerServing = null
             )
         ).toInt()
+    }
+
+    fun updateRecipeRating(recipeID: Int, rating: Int?) {
+        viewModelScope.launch {
+            recipeDao.updateRecipeRating(recipeID, rating)
+        }
+    }
+
+    fun updateRecipeImage(recipeID: Int, imageURI: String?) {
+        viewModelScope.launch {
+            recipeDao.updateRecipeImage(recipeID, imageURI)
+        }
     }
 }

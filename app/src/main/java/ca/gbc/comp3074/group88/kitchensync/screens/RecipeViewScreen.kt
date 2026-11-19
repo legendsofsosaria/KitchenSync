@@ -1,8 +1,10 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -42,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +61,7 @@ import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.utils.shareRecipe
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -67,7 +74,8 @@ fun RecipeViewScreen(
     navController: NavController,
     recipe: Recipe,
     ingredientViewModel: IngredientViewModel,
-    mealEntryViewModel: MealEntryViewModel
+    mealEntryViewModel: MealEntryViewModel,
+    recipeViewModel: RecipeViewModel
 ) {
     // Get ingredients for selected recipe from Room
     val ingredients by ingredientViewModel
@@ -79,6 +87,11 @@ fun RecipeViewScreen(
     var showPlannerDialog by remember { mutableStateOf(false) }
     var plannerDate by remember { mutableStateOf(LocalDate.now()) }
     var plannerMealType by remember { mutableStateOf(recipe.mealType) }
+
+    // Added for ratings
+    var selectedRating by remember(recipe.recipeID) {
+        mutableStateOf(recipe.rating ?: 0)
+    }
 
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -164,20 +177,66 @@ fun RecipeViewScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
 
-                        // Rating system placeholder
-                        Text(
-                            "★★★★★",
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        // Recipe rating
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            repeat(5) { index ->
+                                val rating = index + 1
+
+                                IconButton(
+                                    onClick = {
+                                        selectedRating = rating
+                                        recipeViewModel.updateRecipeRating(
+                                            recipe.recipeID,
+                                            rating
+                                        )
+                                    },
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (rating <= selectedRating) {
+                                            Icons.Default.Star
+                                        } else {
+                                            Icons.Default.StarBorder
+                                        },
+                                        contentDescription = "Rate $rating stars",
+                                        tint = if (rating <= selectedRating) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
-                    AsyncImage(
-                        model = recipe.imageURI,
-                        contentDescription = recipe.name,
-                        modifier = Modifier
-                            .size(100.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                    // Recipe image
+                    if (!recipe.imageURI.isNullOrBlank()) {
+                        AsyncImage(
+                            model = recipe.imageURI,
+                            contentDescription = "${recipe.name} image",
+                            modifier = Modifier
+                                .size(100.dp)
+                                .clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(100.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFFFE0E8)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Restaurant,
+                                contentDescription = null,
+                                tint = Color(0xFFE68AA5),
+                                modifier = Modifier.size(36.dp)
+                            )
+                        }
+                    }
                 }
             }
 

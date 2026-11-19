@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
         User::class,
         RecipeIngredient::class
     ],
-    version = 5, // V5: Made imageURI, cookTime, and difficulty nullable
+    version = 6, // V6: Added imageURI to collections and added ratings to recipes
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -53,7 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "kitchensync_database"
                 )
                     // Migrations go here
-                    .addMigrations(Migration1_2, Migration2_3, Migration3_4, Migration4_5)
+                    .addMigrations(Migration1_2, Migration2_3, Migration3_4, Migration4_5, Migration5_6)
                     .addCallback(object : Callback() {
                         // Only runs the first time the database is created.
                         override fun onCreate(db: SupportSQLiteDatabase) {

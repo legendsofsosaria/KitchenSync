@@ -11,5 +11,6 @@ data class RecipeCollection(
     @PrimaryKey(autoGenerate = true)
     val collectionID: Int = 0, // room generates ID, leave at 0 for new collections
     val name: String,
-    val tag: String = "" // one optional tag for now
+    val tag: String = "", // one optional tag for now
+    val imageURI: String? = null
 )
