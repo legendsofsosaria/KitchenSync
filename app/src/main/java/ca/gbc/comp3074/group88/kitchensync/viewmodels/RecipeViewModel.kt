@@ -160,7 +160,7 @@ class RecipeViewModel(
                     recipeApiRepository.searchRecipes(query)
             } catch (e: Exception) {
                 _onlineSearchError.value =
-                    e.message ?: "Unable to search online recipes."
+                    "Couldn't connect to online recipes. Check your internet connection and try again."
             } finally {
                 _onlineSearchLoading.value = false
             }
@@ -183,7 +183,7 @@ class RecipeViewModel(
                 }
             } catch (e: Exception) {
                 _onlineRecipeError.value =
-                    e.message ?: "Unable to load recipe details."
+                    "Couldn't load this recipe. Check your internet connection and try again."
             } finally {
                 _onlineRecipeLoading.value = false
             }
