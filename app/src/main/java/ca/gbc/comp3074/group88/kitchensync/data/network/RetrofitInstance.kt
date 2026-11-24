@@ -14,6 +14,15 @@ object MealRetrofitInstance {
             .create(RecipeApiService::class.java)
     }
 
-    // TODO: Zelda - Create a separate Retrofit instance for the nutrition API.
-    // Use its own BASE_URL and API service interface.
+    object NutritionRetrofitInstance {
+        private const val NUTRITION_API_URL = "https://food-nutrition.canada.ca/api/canadian-nutrient-file/"
+
+        val api: NutritionApiService by lazy {
+            Retrofit.Builder()
+                .baseUrl(NUTRITION_API_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(NutritionApiService::class.java)
+        }
+    }
 }

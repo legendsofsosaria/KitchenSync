@@ -17,7 +17,7 @@ data class NutritionInfo(
 )
 class NutritionRepository(
     context: Context,
-    private val api: NutritionApiService = NutritionRetrofitInstance.api
+    private val api: NutritionApiService = MealRetrofitInstance.NutritionRetrofitInstance.api
 ) {
     private val appContext = context.applicationContext
     private var foods: List<CnfFoodDto>? = null

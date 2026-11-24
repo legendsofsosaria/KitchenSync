@@ -18,15 +18,3 @@ interface NutritionApiService {
         @Query("id") foodCode: Int
     ): List<CnfServingDto>
 }
-
-object NutritionRetrofitInstance {
-    private const val NUTRITION_API_URL = "https://food-nutrition.canada.ca/api/canadian-nutrient-file/"
-
-    val api: NutritionApiService by lazy {
-        Retrofit.Builder()
-            .baseUrl(NUTRITION_API_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(NutritionApiService::class.java)
-    }
-}
