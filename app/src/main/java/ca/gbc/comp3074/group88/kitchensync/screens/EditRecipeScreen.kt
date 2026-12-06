@@ -27,9 +27,31 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,19 +69,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import ca.gbc.comp3074.group88.kitchensync.data.network.NutritionInfo
 import ca.gbc.comp3074.group88.kitchensync.models.MealType
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
-import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
 import ca.gbc.comp3074.group88.kitchensync.utils.ImageStorage
 import ca.gbc.comp3074.group88.kitchensync.utils.parseIngredientLine
+import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.flow.first
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -342,7 +361,7 @@ fun EditRecipeScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
-                if (imageURI != null) {
+                if (!imageURI.isNullOrBlank()) {
                     AsyncImage(
                         model = imageURI,
                         contentDescription = "Recipe Photo",
@@ -1020,7 +1039,11 @@ fun EditRecipeScreen(
                                    }
 
                                     isSaving = false
-                                    navController.popBackStack("recipelist", false)
+                                    // If Recipe List isn't in the back stack (opened from a collection,
+                                    // dashboard or meal planner), go back to where the recipe was opened from
+                                    if (!navController.popBackStack("recipelist", false)) {
+                                        navController.popBackStack("recipeview", true)
+                                    }
                                 },
                                 onError = {
                                     isSaving = false
@@ -1074,10 +1097,9 @@ fun EditRecipeScreen(
                                         )
                                     }
 
-                                    navController.popBackStack(
-                                        "recipelist",
-                                        false
-                                    )
+                                    if (!navController.popBackStack("recipelist", false)) {
+                                        navController.popBackStack("recipeview", true)
+                                    }
                                 },
                                 onError = {
                                     isDeleting = false

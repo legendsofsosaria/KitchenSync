@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -47,8 +48,21 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ca.gbc.comp3074.group88.kitchensync.data.AppDatabase
+import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
-import ca.gbc.comp3074.group88.kitchensync.screens.*
+import ca.gbc.comp3074.group88.kitchensync.screens.AddRecipeScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.CreateRecipeCollection
+import ca.gbc.comp3074.group88.kitchensync.screens.DashboardScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.EditRecipeScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.MealPlannerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.NutritionTrackerScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.OnlineRecipeViewScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionDetail
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeCollectionScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeImportScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeListScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.RecipeViewScreen
+import ca.gbc.comp3074.group88.kitchensync.screens.SettingsScreen
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.IngredientViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.MealEntryViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
@@ -57,8 +71,6 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
-import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
 enum class Destination(
@@ -99,25 +111,25 @@ fun AppNavHost(
     }
 
     var profileFirstName by remember {
-        mutableStateOf(profilePrefs.getString("first_name", "Carrie") ?: "Carrie")
+        mutableStateOf(profilePrefs.getString("first_name", "") ?: "")
     }
 
     var profileLastName by remember {
-        mutableStateOf(profilePrefs.getString("last_name", "A") ?: "A")
+        mutableStateOf(profilePrefs.getString("last_name", "") ?: "")
     }
 
     var profileEmail by remember {
         mutableStateOf(
             profilePrefs.getString(
                 "email",
-                "carrie.arevalo@georgebrown.ca"
+                ""
             ) ?: ""
         )
     }
 
     var profileDietaryPreference by remember {
         mutableStateOf(
-            profilePrefs.getString("dietary_preference", "Low Sugar") ?: "None"
+            profilePrefs.getString("dietary_preference", "N/A") ?: "N/A"
         )
     }
 
@@ -408,6 +420,8 @@ fun AppNavigation(
                                     selected = currentRoute == destination.route,
                                     onClick = {
                                         navController.navigate(destination.route) {
+                                            // Clear back to the Dashboard so back goes Dashboard, then exits
+                                            popUpTo(Destination.DASHBOARD.route)
                                             launchSingleTop = true
                                         }
                                     },
@@ -445,6 +459,7 @@ fun AppNavigation(
                                 selected = currentRoute == destination.route,
                                 onClick = {
                                     navController.navigate(destination.route) {
+                                        popUpTo(Destination.DASHBOARD.route)
                                         launchSingleTop = true
                                     }
                                 },
@@ -468,6 +483,7 @@ fun AppNavigation(
                         selected = currentRoute == Destination.SETTINGS.route,
                         onClick = {
                             navController.navigate(Destination.SETTINGS.route) {
+                                popUpTo(Destination.DASHBOARD.route)
                                 launchSingleTop = true
                             }
                         },
