@@ -4,8 +4,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -58,8 +62,14 @@ import kotlin.math.roundToInt
 data class EditableIngredient(
     val name: String = "",
     val measurement: String = "",
-    val nutrition: NutritionInfo? = null
+    val nutrition: NutritionInfo? = null,
+    val isManual: Boolean = false,
+    val manualCalories: String = "",
+    val manualProtein: String = "",
+    val manualCarbs: String = "",
+    val manualFat: String = ""
 )
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddRecipeScreen(
@@ -75,6 +85,7 @@ fun AddRecipeScreen(
         mutableStateListOf<EditableIngredient>()
     }
     var editIngredient by remember { mutableStateOf<Int?>(null) }
+    var viewedIngredient by remember { mutableStateOf<Int?>(null) }
     var showIngredientSearch by remember { mutableStateOf(false) }
     var notes by remember { mutableStateOf("") }
 
@@ -91,13 +102,62 @@ fun AddRecipeScreen(
 
     var nutritionMode by remember { mutableStateOf("Manual") }
 
-    val hasCompleteNutrition = ingredients.isNotEmpty() &&
-            ingredients.all { it.nutrition != null }
+    val nutritionCount = ingredients.count { it.nutrition != null }
 
-    val totalCalories = ingredients.sumOf { it.nutrition?.calories ?: 0 }
-    val totalProtein = ingredients.sumOf { it.nutrition?.protein ?: 0 }
-    val totalCarbs = ingredients.sumOf { it.nutrition?.carbs ?: 0 }
-    val totalFat = ingredients.sumOf { it.nutrition?.fat ?: 0 }
+    val totalCalories = ingredients.sumOf {
+        if (it.isManual) it.manualCalories.toIntOrNull() ?: 0
+        else it.nutrition?.calories ?: 0
+    }
+
+    val totalProtein = ingredients.sumOf {
+        if (it.isManual) it.manualProtein.toIntOrNull() ?: 0
+        else it.nutrition?.protein ?: 0
+    }
+
+    val totalCarbs = ingredients.sumOf {
+        if (it.isManual) it.manualCarbs.toIntOrNull() ?: 0
+        else it.nutrition?.carbs ?: 0
+    }
+
+    val totalFat = ingredients.sumOf {
+        if (it.isManual) it.manualFat.toIntOrNull() ?: 0
+        else it.nutrition?.fat ?: 0
+    }
+
+// Track which nutrients actually have data.
+    val hasCalories = ingredients.any {
+        if (it.isManual) it.manualCalories.isNotBlank()
+        else it.nutrition != null
+    }
+
+    val hasProtein = ingredients.any {
+        if (it.isManual) it.manualProtein.isNotBlank()
+        else it.nutrition != null
+    }
+
+    val hasCarbs = ingredients.any {
+        if (it.isManual) it.manualCarbs.isNotBlank()
+        else it.nutrition != null
+    }
+
+    val hasFat = ingredients.any {
+        if (it.isManual) it.manualFat.isNotBlank()
+        else it.nutrition != null
+    }
+
+    val hasAnyNutrition =
+        hasCalories || hasProtein || hasCarbs || hasFat
+
+    val missingNutritionCount = ingredients.count {
+        if (it.isManual) {
+            it.manualCalories.isBlank() ||
+                    it.manualProtein.isBlank() ||
+                    it.manualCarbs.isBlank() ||
+                    it.manualFat.isBlank()
+        } else {
+            it.nutrition == null
+        }
+    }
 
     val servingCount = servings.toIntOrNull()?.takeIf { it > 0 }
 
@@ -385,12 +445,17 @@ fun AddRecipeScreen(
                     ) {
                         Text(
                             text = ingredient.name.ifBlank { "New ingredient" },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    viewedIngredient = index
+                                }
                         )
 
                         Text(
                             text = ingredient.measurement,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clickable { viewedIngredient = index }
                         )
 
                         IconButton(
@@ -434,6 +499,103 @@ fun AddRecipeScreen(
                             singleLine = true
                         )
 
+
+                        if (ingredient.isManual) {
+                            Text(
+                                text = "Nutrition for this ingredient (optional)",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+
+                            Text(
+                                text = "Enter values for the amount listed above. Fill all four fields to include this ingredient in automatic nutrition.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = ingredient.manualCalories,
+                                    onValueChange = { value ->
+                                        if (value.all { it.isDigit() }) {
+                                            ingredients[index] = ingredient.copy(
+                                                manualCalories = value,
+                                                nutrition = null
+                                            )
+                                        }
+                                    },
+                                    label = { Text("Calories (kcal)") },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                OutlinedTextField(
+                                    value = ingredient.manualProtein,
+                                    onValueChange = { value ->
+                                        if (value.all { it.isDigit() }) {
+                                            ingredients[index] = ingredient.copy(
+                                                manualProtein = value,
+                                                nutrition = null
+                                            )
+                                        }
+                                    },
+                                    label = { Text("Protein (g)") },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = ingredient.manualCarbs,
+                                    onValueChange = { value ->
+                                        if (value.all { it.isDigit() }) {
+                                            ingredients[index] = ingredient.copy(
+                                                manualCarbs = value,
+                                                nutrition = null
+                                            )
+                                        }
+                                    },
+                                    label = { Text("Carbs (g)") },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                OutlinedTextField(
+                                    value = ingredient.manualFat,
+                                    onValueChange = { value ->
+                                        if (value.all { it.isDigit() }) {
+                                            ingredients[index] = ingredient.copy(
+                                                manualFat = value,
+                                                nutrition = null
+                                            )
+                                        }
+                                    },
+                                    label = { Text("Fat (g)") },
+                                    keyboardOptions = KeyboardOptions(
+                                        keyboardType = KeyboardType.Number
+                                    ),
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
                         Row {
                             IconButton(
                                 onClick = { editIngredient = null }
@@ -468,7 +630,7 @@ fun AddRecipeScreen(
             ) {
                 OutlinedButton(
                     onClick = {
-                        ingredients.add(EditableIngredient())
+                        ingredients.add(EditableIngredient(isManual = true))
                         editIngredient = ingredients.lastIndex
                     },
                     modifier = Modifier.weight(1f)
@@ -574,12 +736,11 @@ fun AddRecipeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (!hasCompleteNutrition) {
+                if (missingNutritionCount > 0) {
                     Text(
-                        "Nutrition available for " +
-                                "${ingredients.count { it.nutrition != null }} " +
-                                "of ${ingredients.size} ingredients. " +
-                                "Complete the lookups or use Manual mode.",
+                        text = "Some manually entered ingredients have missing nutrition values. " +
+                                "Only the values provided are included in these calculations, " +
+                                "so totals may be incomplete.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -588,10 +749,10 @@ fun AddRecipeScreen(
                 val divisor = servingCount?.toDouble()
 
                 val nutritionValues = listOf(
-                    Triple("Calories", totalCalories, "kcal"),
-                    Triple("Protein", totalProtein, "g"),
-                    Triple("Carbs", totalCarbs, "g"),
-                    Triple("Fat", totalFat, "g")
+                    Triple("Calories", totalCalories, hasCalories),
+                    Triple("Protein", totalProtein, hasProtein),
+                    Triple("Carbs", totalCarbs, hasCarbs),
+                    Triple("Fat", totalFat, hasFat)
                 )
 
                 nutritionValues.chunked(2).forEach { pair ->
@@ -599,7 +760,7 @@ fun AddRecipeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        pair.forEach { (label, total, unit) ->
+                        pair.forEach { (label, total, hasData) ->
                             Card(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(16.dp),
@@ -622,10 +783,12 @@ fun AddRecipeScreen(
                                     )
 
                                     Text(
-                                        if (hasCompleteNutrition && divisor != null)
-                                            "${(total / divisor).roundToInt()} $unit"
-                                        else
-                                            "—",
+                                        text = if (hasData && divisor != null) {
+                                            val unit = if (label == "Calories") "kcal" else "g"
+                                            "${(total.toDouble() / divisor).roundToInt()} $unit"
+                                        } else {
+                                            "—"
+                                        },
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -684,29 +847,29 @@ fun AddRecipeScreen(
                     val fatValue = fat.toIntOrNull()
 
                     val autoNutritionValid =
-                        hasCompleteNutrition && servingCount != null
+                        hasAnyNutrition && servingCount != null
 
                     val savedCalories = if (nutritionMode == "Automatic") {
-                        if (autoNutritionValid)
-                            (totalCalories.toDouble() / servingCount!!).roundToInt()
+                        if (hasCalories && servingCount != null)
+                            (totalCalories.toDouble() / servingCount).roundToInt()
                         else null
                     } else caloriesValue
 
                     val savedProtein = if (nutritionMode == "Automatic") {
-                        if (autoNutritionValid)
-                            (totalProtein.toDouble() / servingCount!!).roundToInt()
+                        if (hasProtein && servingCount != null)
+                            (totalProtein.toDouble() / servingCount).roundToInt()
                         else null
                     } else proteinValue
 
                     val savedCarbs = if (nutritionMode == "Automatic") {
-                        if (autoNutritionValid)
-                            (totalCarbs.toDouble() / servingCount!!).roundToInt()
+                        if (hasCarbs && servingCount != null)
+                            (totalCarbs.toDouble() / servingCount).roundToInt()
                         else null
                     } else carbsValue
 
                     val savedFat = if (nutritionMode == "Automatic") {
-                        if (autoNutritionValid)
-                            (totalFat.toDouble() / servingCount!!).roundToInt()
+                        if (hasFat && servingCount != null)
+                            (totalFat.toDouble() / servingCount).roundToInt()
                         else null
                     } else fatValue
 
@@ -716,8 +879,6 @@ fun AddRecipeScreen(
                         errorMessage = "Please enter a valid cooking time."
                     } else if (servingsValue == null || servingsValue <= 0) {
                         errorMessage = "Please enter a valid number of servings."
-                    } else if (nutritionMode == "Automatic" && !hasCompleteNutrition) {
-                        errorMessage = "Some ingredients don't have nutrition data. Complete the lookups or switch to Manual."
                     } else if (nutritionMode == "Manual" && (
                                 (calories.isNotBlank() && (caloriesValue == null || caloriesValue < 0)) ||
                                         (protein.isNotBlank() && (proteinValue == null || proteinValue < 0)) ||
@@ -783,6 +944,126 @@ fun AddRecipeScreen(
         }
     }
 
+    viewedIngredient?.let { index ->
+        val ingredient = ingredients.getOrNull(index)
+
+        if (ingredient != null) {
+            AlertDialog(
+                onDismissRequest = {
+                    viewedIngredient = null
+                },
+                shape = RoundedCornerShape(28.dp),
+                containerColor = Color(0xFFFFF8FA),
+                title = {
+                    Text(
+                        text = ingredient.name.ifBlank { "Ingredient Details" },
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Measurement: ${ingredient.measurement}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        Text(
+                            text = "Nutrition for this ingredient",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+
+                        val nutritionValues = if (ingredient.isManual) {
+                            listOf(
+                                Triple("Calories", ingredient.manualCalories, "kcal"),
+                                Triple("Protein", ingredient.manualProtein, "g"),
+                                Triple("Carbs", ingredient.manualCarbs, "g"),
+                                Triple("Fat", ingredient.manualFat, "g")
+                            )
+                        } else {
+                            val nutrition = ingredient.nutrition
+
+                            listOf(
+                                Triple("Calories", nutrition?.calories?.toString().orEmpty(), "kcal"),
+                                Triple("Protein", nutrition?.protein?.toString().orEmpty(), "g"),
+                                Triple("Carbs", nutrition?.carbs?.toString().orEmpty(), "g"),
+                                Triple("Fat", nutrition?.fat?.toString().orEmpty(), "g")
+                            )
+                        }
+
+
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                NutritionPreviewCard(
+                                    label = "Calories",
+                                    value = nutritionValues[0].second
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { "$it kcal" } ?: "—",
+                                    accent = Color(0xFFE889A9),
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                NutritionPreviewCard(
+                                    label = "Protein",
+                                    value = nutritionValues[1].second
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { "$it g" } ?: "—",
+                                    accent = Color(0xFF8FD18B),
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                NutritionPreviewCard(
+                                    label = "Carbs",
+                                    value = nutritionValues[2].second
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { "$it g" } ?: "—",
+                                    accent = Color(0xFFF0C75E),
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                NutritionPreviewCard(
+                                    label = "Fat",
+                                    value = nutritionValues[3].second
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { "$it g" } ?: "—",
+                                    accent = Color(0xFFB88AD8),
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+
+                        if (nutritionValues.any { it.second.isBlank() }) {
+                            Text(
+                                text = "Some nutrition values are unavailable and are excluded from automatic calculations.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = { viewedIngredient = null }
+                    ) {
+                        Text("Close")
+                    }
+                }
+            )
+        }
+    }
+
     if (showIngredientSearch) {
         IngredientSearchDialog(
             onDismiss = {
@@ -798,5 +1079,50 @@ fun AddRecipeScreen(
                 )
             }
         )
+    }
+}
+
+@Composable
+private fun NutritionPreviewCard(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, Color(0xFFE2DDE1))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(24.dp)
+                    .background(accent, RoundedCornerShape(50))
+            )
+
+            Column {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF8E7B84)
+                )
+
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF3F2B34)
+                )
+            }
+        }
     }
 }
