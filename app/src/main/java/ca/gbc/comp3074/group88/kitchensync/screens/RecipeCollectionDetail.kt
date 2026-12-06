@@ -1,7 +1,9 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -151,13 +153,16 @@ fun RecipeCollectionDetail(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Recipes",
-                modifier = Modifier.padding(16.dp),
+                text = "Collection Recipes",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFB85F83)
             )
             if (recipes.isEmpty()) {
                 Text(
@@ -257,13 +262,20 @@ private fun RecipeCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline
         )
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Recipe image
@@ -272,14 +284,14 @@ private fun RecipeCard(
                     model = recipe.imageURI,
                     contentDescription = "${recipe.name} image",
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(88.dp)
                         .clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(88.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFFFFE0E8)),
                     contentAlignment = Alignment.Center
@@ -293,17 +305,13 @@ private fun RecipeCard(
                 }
             }
 
-            Spacer(
-                modifier = Modifier.width(12.dp)
-            )
-
             Column(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = recipe.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold
                 )
 
                 Text(

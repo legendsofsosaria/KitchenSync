@@ -3,6 +3,7 @@ package ca.gbc.comp3074.group88.kitchensync.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -41,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -194,16 +197,21 @@ fun CreateRecipeCollection(
             Text(
                 text = "Collection Details",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFB85F83)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.outline
                 )
             ) {
                 Column(
@@ -264,6 +272,7 @@ fun CreateRecipeCollection(
                         label = { Text("Collection Name") },
                         placeholder = { Text("Example: Quick Meals") },
                         singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
                         isError = showNameError,
                         supportingText = {
                             if (showNameError) {
@@ -280,7 +289,8 @@ fun CreateRecipeCollection(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text("Collection Tag (optional)") },
                         placeholder = { Text("Example: Under 30 min") },
-                        singleLine = true
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
                     )
                 }
             }
@@ -350,7 +360,12 @@ fun CreateRecipeCollection(
                     }
                 },
                 enabled = !isSaving && !isLoadingImage,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
             ) {
                 Text(
                     when {

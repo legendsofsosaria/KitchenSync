@@ -1,5 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SoupKitchen
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -26,6 +28,7 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -382,30 +385,42 @@ fun AppNavigation(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         // Nav bar for bottom of screen for other screens
         bottomBar = {
+            Column {
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
             if (currentRoute != Destination.DASHBOARD.route) {
-                NavigationBar(
-                    windowInsets = NavigationBarDefaults.windowInsets,
-                    containerColor = MaterialTheme.colorScheme.surface // Using Theme.kt default "surface" colour
-                ) {
-                    Destination.entries
-                        .filter { it != Destination.SETTINGS }
-                        .forEach { destination ->
-                            NavigationBarItem(
-                                selected = currentRoute == destination.route,
-                                onClick = {
-                                    navController.navigate(destination.route) {
-                                        launchSingleTop = true
-                                    }
-                                },
-                                icon = {
-                                    Icon(
-                                        destination.icon,
-                                        contentDescription = destination.contentDescription
-                                    )
-                                },
-                                label = { Text(destination.label) }
-                            )
-                        }
+                Column {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    NavigationBar(
+                        windowInsets = NavigationBarDefaults.windowInsets,
+                        containerColor = MaterialTheme.colorScheme.surface // Using Theme.kt default "surface" colour
+                    ) {
+                        Destination.entries
+                            .filter { it != Destination.SETTINGS }
+                            .forEach { destination ->
+                                NavigationBarItem(
+                                    selected = currentRoute == destination.route,
+                                    onClick = {
+                                        navController.navigate(destination.route) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    icon = {
+                                        Icon(
+                                            destination.icon,
+                                            contentDescription = destination.contentDescription
+                                        )
+                                    },
+                                    label = { Text(destination.label) }
+                                )
+                            }
+                    }
                 }
             }
         }
@@ -474,6 +489,12 @@ fun AppNavigation(
                     )
 
                 }
+
+                VerticalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outline
+                )
+
             }
 
             AppNavHost(
