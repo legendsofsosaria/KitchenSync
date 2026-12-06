@@ -59,16 +59,6 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-data class EditableIngredient(
-    val name: String = "",
-    val measurement: String = "",
-    val nutrition: NutritionInfo? = null,
-    val isManual: Boolean = false,
-    val manualCalories: String = "",
-    val manualProtein: String = "",
-    val manualCarbs: String = "",
-    val manualFat: String = ""
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -508,7 +498,7 @@ fun AddRecipeScreen(
                             )
 
                             Text(
-                                text = "Enter values for the amount listed above. Fill all four fields to include this ingredient in automatic nutrition.",
+                                text = "Enter values for the amount listed above. Leave unknown values blank.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
