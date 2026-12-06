@@ -1,3 +1,4 @@
+
 package ca.gbc.comp3074.group88.kitchensync.ui.theme
 
 import android.os.Build
@@ -11,73 +12,78 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+// ---------- DARK THEME ----------
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFEF9FC4),
-    onPrimary = Color(0xFF382332),
+    primary = Color(0xFFE1A1B4),
+    onPrimary = Color(0xFF35202B),
 
-    primaryContainer = Color(0xFF79536F),
-    onPrimaryContainer = Color(0xFFFFE5F0),
+    primaryContainer = Color(0xFF694352),
+    onPrimaryContainer = Color(0xFFFFDFE8),
 
-    secondary = Color(0xFFE0B4CE),
-    onSecondary = Color(0xFF382332),
+    secondary = Color(0xFFD7B5C0),
+    onSecondary = Color(0xFF382630),
 
-    secondaryContainer = Color(0xFF79536F),
-    onSecondaryContainer = Color(0xFFFFE5F0),
+    secondaryContainer = Color(0xFF57404A),
+    onSecondaryContainer = Color(0xFFF6DFE6),
 
-    tertiary = Color(0xFFFFC4DD),
-    onTertiary = Color(0xFF382332),
+    tertiary = Color(0xFFB5CDBB),
+    onTertiary = Color(0xFF24382B),
 
-    surface = Color(0xFF493448),
-    onSurface = Color(0xFFFFF2F8),
+    background = Color(0xFF211A20),
+    onBackground = Color(0xFFF7EAF0),
 
-    surfaceVariant = Color(0xFF79536F),
-    onSurfaceVariant = Color(0xFFF5DFEB),
+    surface = Color(0xFF30252D),
+    onSurface = Color(0xFFF7EAF0),
 
-    background = Color(0xFF80475E),
-    onBackground = Color(0xFFFFF2F8)
+    surfaceVariant = Color(0xFF493943),
+    onSurfaceVariant = Color(0xFFE3CCD6),
+
+    outline = Color(0xFFAC929E)
 )
 
+// ---------- LIGHT THEME ----------
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFFFF9ECD),
+    primary = Color(0xFFE98EB2),
     onPrimary = Color.White,
 
-    primaryContainer = Color(0xFFFFD9E9),
-    onPrimaryContainer = Color.Black,
+    primaryContainer = Color(0xFFF8DFEA),
+    onPrimaryContainer = Color(0xFF383238),
 
-    secondary = Color.Gray,
-    secondaryContainer = Color(0xFFFF9ECD),
-    onSecondaryContainer = Color.Black,
-
-    tertiary = Color(0xFFF6E5EE),
-
-    surfaceVariant = Color(0xFFFFFFFF),
-    onSurfaceVariant = Color.DarkGray,
-
-    background = Color(0xFFFCF8FB),
-    surface = Color.White,
-
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    secondary = Color(0xFF8E858D),
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+
+    secondaryContainer = Color(0xFFF8E8EF),
+    onSecondaryContainer = Color(0xFF383238),
+
+    tertiary = Color(0xFFF8EDF2),
+    onTertiary = Color(0xFF383238),
+
+    surface = Color.White,
+    onSurface = Color(0xFF383238),
+
+    background = Color(0xFFFDF8FA),
+    onBackground = Color(0xFF383238),
+
+    surfaceVariant = Color(0xFFFAF2F5),
+    onSurfaceVariant = Color(0xFF716A70),
+
+    outline = Color(0xFFE2DDE1)
 )
 
 @Composable
 fun KitchenSyncTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            if (darkTheme) {
+                dynamicDarkColorScheme(context)
+            } else {
+                dynamicLightColorScheme(context)
+            }
         }
 
         darkTheme -> DarkColorScheme

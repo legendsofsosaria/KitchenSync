@@ -1,7 +1,15 @@
 package ca.gbc.comp3074.group88.kitchensync.navigation
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CollectionsBookmark
@@ -26,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -45,6 +54,8 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodels.IngredientViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
+import ca.gbc.comp3074.group88.kitchensync.models.MealEntry
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
 enum class Destination(
@@ -68,6 +79,8 @@ fun AppNavHost(
     modifier: Modifier = Modifier
 ) {
     var selectedRecipe by remember { mutableStateOf<Recipe?>(null) }
+    var selectedMeal by remember { mutableStateOf<MealEntry?>(null) }
+    var pendingMealEdit by remember { mutableStateOf<MealEntry?>(null) }
 
     val context = LocalContext.current
     val database = remember(context) {
@@ -77,6 +90,7 @@ fun AppNavHost(
     val recipeViewModel: RecipeViewModel = viewModel(
         factory = RecipeViewModelFactory(database)
     )
+    val recipes by recipeViewModel.recipes.collectAsStateWithLifecycle(initialValue = emptyList())
     val ingredientViewModel: IngredientViewModel = viewModel(
         factory = IngredientViewModelFactory(database.ingredientDao(), database.recipeIngredientDao())
     )
@@ -130,7 +144,18 @@ fun AppNavHost(
                     Destination.MEAL_PLANNER -> MealPlannerScreen(
                         modifier = Modifier,
                         mealEntryViewModel = mealEntryViewModel,
-                        recipeViewModel = recipeViewModel)
+                        recipeViewModel = recipeViewModel,
+                        onViewRecipe = { recipeID ->
+                            recipes.find { it.recipeID == recipeID }?.let { recipe ->
+                                selectedRecipe = recipe
+                                navController.navigate("recipeview")
+                            }
+                        },
+                        mealToEditOnOpen = pendingMealEdit,
+                        onEditRequestHandled = {
+                            pendingMealEdit = null
+                        }
+                    )
                     Destination.SETTINGS -> SettingsScreen(modifier)
                 }
             }
@@ -292,6 +317,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         // Nav bar for bottom of screen for other screens
         bottomBar = {
             if (currentRoute != Destination.DASHBOARD.route) {
@@ -321,34 +347,73 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             }
         }
-    ) { contentPadding ->
+    ) { innerPadding ->
         Row(
-            modifier = Modifier.padding(contentPadding)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             // For the dashboard, the nav bar goes on the left side
             if (currentRoute == Destination.DASHBOARD.route) {
                 NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    modifier = Modifier.width(88.dp),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
                 ) {
-                    Destination.entries.forEach { destination ->
-                        NavigationRailItem(
-                            selected = currentRoute == destination.route,
-                            onClick = {
-                                navController.navigate(destination.route) {
-                                    launchSingleTop = true
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    destination.icon,
-                                    contentDescription = destination.contentDescription
-                                )
-                            },
-                            label = { Text(destination.label) },
-                        )
+                    Spacer(modifier = Modifier.height(104.dp))
+                    Destination.entries
+                        .filter { it != Destination.SETTINGS }
+                        .forEach { destination ->
+                            NavigationRailItem(
+                                selected = currentRoute == destination.route,
+                                onClick = {
+                                    navController.navigate(destination.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        destination.icon,
+                                        contentDescription = destination.contentDescription,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                },
+                                label = { Text(destination.label) },
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
                     }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    // Settings stays at the bottom of the sidebar
+                    NavigationRailItem(
+                        selected = currentRoute == Destination.SETTINGS.route,
+                        onClick = {
+                            navController.navigate(Destination.SETTINGS.route) {
+                                launchSingleTop = true
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                Destination.SETTINGS.icon,
+                                contentDescription = Destination.SETTINGS.contentDescription,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        },
+                        label = { Text(Destination.SETTINGS.label) }
+                    )
+
+                    // Keep Settings above Android's navigation bar
+                    Spacer(
+                        modifier = Modifier.windowInsetsBottomHeight(
+                            WindowInsets.navigationBars
+                        )
+                    )
+
                 }
             }
+
             AppNavHost(
                 navController = navController,
                 startDestination = Destination.DASHBOARD,
