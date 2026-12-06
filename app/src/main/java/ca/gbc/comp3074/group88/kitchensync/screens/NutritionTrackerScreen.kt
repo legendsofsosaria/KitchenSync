@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -38,15 +39,6 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import java.time.LocalDate
 
-// Temporary Nutrition Data
-val caloriesCurrent = 1750
-val caloriesGoal = 2100
-val proteinCurrent = 120
-val proteinGoal = 230
-val carbsCurrent = 100
-val carbsGoal = 190
-val fatsCurrent = 44
-val fatsGoal = 70
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NutritionTrackerScreen(
@@ -68,10 +60,10 @@ fun NutritionTrackerScreen(
         factory = NutritionalGoalViewModelFactory(database.nutritionalGoalDao())
     )
     val goal by goalViewModel.goals.collectAsState(initial = null)
-    val caloriesGoal = goal?.calories ?: 2100
-    val proteinGoal = goal?.protein ?: 230
-    val carbsGoal = goal?.carbs ?: 190
-    val fatsGoal = goal?.fat ?: 70
+    val caloriesGoal = goal?.calories
+    val proteinGoal = goal?.protein
+    val carbsGoal = goal?.carbs
+    val fatsGoal = goal?.fat
 
     Column(
         modifier = modifier.fillMaxSize()
@@ -99,6 +91,8 @@ fun NutritionTrackerScreen(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
+
+            // calories
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -119,27 +113,36 @@ fun NutritionTrackerScreen(
                         modifier = Modifier.height(8.dp)
                     )
 
+
                     Text(
-                        text = "$caloriesCurrent / $caloriesGoal kcal",
+                        text = if (caloriesGoal != null && caloriesGoal > 0) {"$caloriesCurrent / $caloriesGoal kcal"}
+                                else { "$caloriesCurrent kcal"},
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(
                         modifier = Modifier.height(8.dp)
                     )
-                    LinearProgressIndicator(
-                        progress = {
-                            caloriesCurrent.toFloat() / caloriesGoal
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.tertiary,
-                        strokeCap = StrokeCap.Butt,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {}
-                    )
+                    if (caloriesGoal != null && caloriesGoal > 0) {
+                        LinearProgressIndicator(
+                            progress = {
+                                caloriesCurrent.toFloat() / caloriesGoal
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp)),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.tertiary,
+                            strokeCap = StrokeCap.Butt,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
+                        )
+                    } else {
+                        Text(
+                            text = "No goal set",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
 
@@ -147,6 +150,7 @@ fun NutritionTrackerScreen(
                 modifier = Modifier.height(12.dp)
             )
 
+            // protein
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -169,26 +173,34 @@ fun NutritionTrackerScreen(
                     )
 
                     Text(
-                        text = "$proteinCurrent / $proteinGoal grams",
+                        text = if (proteinGoal != null && proteinGoal > 0) {"$proteinCurrent / $proteinGoal grams"}
+                        else { "$proteinCurrent grams"},
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(
                         modifier = Modifier.height(8.dp)
                     )
-                    LinearProgressIndicator(
-                        progress = {
-                            proteinCurrent.toFloat() / proteinGoal
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.tertiary,
-                        strokeCap = StrokeCap.Butt,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {}
-                    )
+                    if (proteinGoal != null && proteinGoal > 0) {
+                        LinearProgressIndicator(
+                            progress = {
+                                proteinCurrent.toFloat() / proteinGoal
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp)),
+                            color = Color(0xFFA0DEA3),
+                            trackColor = Color(0xFFD6F1D7),
+                            strokeCap = StrokeCap.Butt,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
+                        )
+                    } else {
+                        Text(
+                            text = "No goal set",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
 
@@ -196,6 +208,7 @@ fun NutritionTrackerScreen(
                 modifier = Modifier.height(12.dp)
             )
 
+            // carbs
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -218,26 +231,34 @@ fun NutritionTrackerScreen(
                     )
 
                     Text(
-                        text = "$carbsCurrent / $carbsGoal grams",
+                        text = if (carbsGoal != null && carbsGoal > 0) {"$carbsCurrent / $carbsGoal grams"}
+                        else { "$carbsCurrent grams"},
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(
                         modifier = Modifier.height(8.dp)
                     )
-                    LinearProgressIndicator(
-                        progress = {
-                            carbsCurrent.toFloat() / carbsGoal
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.tertiary,
-                        strokeCap = StrokeCap.Butt,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {}
-                    )
+                    if (carbsGoal != null && carbsGoal > 0) {
+                        LinearProgressIndicator(
+                            progress = {
+                                carbsCurrent.toFloat() / carbsGoal
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp)),
+                            color = Color(0xFFFFD488),
+                            trackColor = Color(0xFFFFECCC),
+                            strokeCap = StrokeCap.Butt,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
+                        )
+                    } else {
+                        Text(
+                            text = "No goal set",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
 
@@ -245,6 +266,7 @@ fun NutritionTrackerScreen(
                 modifier = Modifier.height(12.dp)
             )
 
+            // fats
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -267,26 +289,34 @@ fun NutritionTrackerScreen(
                     )
 
                     Text(
-                        text = "$fatsCurrent / $fatsGoal grams",
+                        text = if (fatsGoal != null && fatsGoal > 0) {"$fatsCurrent / $fatsGoal grams"}
+                        else { "$fatsCurrent grams"},
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(
                         modifier = Modifier.height(8.dp)
                     )
-                    LinearProgressIndicator(
-                        progress = {
-                            fatsCurrent.toFloat() / fatsGoal
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(10.dp)
-                            .clip(RoundedCornerShape(5.dp)),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.tertiary,
-                        strokeCap = StrokeCap.Butt,
-                        gapSize = 0.dp,
-                        drawStopIndicator = {}
-                    )
+                    if (fatsGoal != null && fatsGoal > 0) {
+                        LinearProgressIndicator(
+                            progress = {
+                                fatsCurrent.toFloat() / fatsGoal
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(5.dp)),
+                            color = Color(0xFFBD8BD8),
+                            trackColor = Color(0xFFE3CDEE),
+                            strokeCap = StrokeCap.Butt,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
+                        )
+                    } else {
+                        Text(
+                            text = "No goal set",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
         }

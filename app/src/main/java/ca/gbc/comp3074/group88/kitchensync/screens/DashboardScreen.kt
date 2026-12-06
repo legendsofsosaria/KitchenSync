@@ -76,11 +76,11 @@ fun DashboardScreen(
     val fatsCurrent = totals.fat
 
 
-    // Same fallback values as NutritionTrackerScreen
-    val caloriesGoal = goal?.calories ?: 2100
-    val proteinGoal = goal?.protein ?: 230
-    val carbsGoal = goal?.carbs ?: 190
-    val fatsGoal = goal?.fat ?: 70
+    // Goals now optional, null means no goal was set
+    val caloriesGoal = goal?.calories
+    val proteinGoal = goal?.protein
+    val carbsGoal = goal?.carbs
+    val fatsGoal = goal?.fat
 
     val nutritionTotals by remember(mealEntryViewModel, today) {
         mealEntryViewModel.getLoggedTotalsForDate(today)
@@ -204,30 +204,37 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            Text(
-                                "/ $caloriesGoal kcal",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Gray
-                            )
+                            if (caloriesGoal != null && caloriesGoal > 0) {
+                                Text(
+                                    "/ $caloriesGoal kcal",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
 
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (caloriesGoal > 0)
-                                        (caloriesCurrent.toFloat() / caloriesGoal).coerceIn(0f, 1f)
-                                    else
-                                        0f
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(5.dp)),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.tertiary,
-                                gapSize = 0.dp,
-                                strokeCap = StrokeCap.Butt,
-                                drawStopIndicator = {}
-                            )
-
+                                LinearProgressIndicator(
+                                    progress = {
+                                        if (caloriesGoal > 0)
+                                            (caloriesCurrent.toFloat() / caloriesGoal).coerceIn(0f, 1f)
+                                        else
+                                            0f
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(5.dp)),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.tertiary,
+                                    gapSize = 0.dp,
+                                    strokeCap = StrokeCap.Butt,
+                                    drawStopIndicator = {}
+                                )
+                            } else {
+                                Text(
+                                    "No goal set",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
+                            }
                         }
                     }
                 }
@@ -266,30 +273,37 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            Text(
-                                "/ $proteinGoal g",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Gray
-                            )
+                            if (proteinGoal != null && proteinGoal > 0) {
+                                Text(
+                                    "/ $proteinGoal g",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
 
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (proteinGoal > 0)
+                                LinearProgressIndicator(
+                                    progress = {
+                                        if (proteinGoal > 0)
                                             (proteinCurrent.toFloat() / proteinGoal).coerceIn(0f, 1f)
-                                    else
-                                        0f
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(5.dp)),
-                                color = Color(0xFFA0DEA3),
-                                trackColor = Color(0xFFD6F1D7),
-                                gapSize = 0.dp,
-                                strokeCap = StrokeCap.Butt,
-                                drawStopIndicator = {}
-
-                            )
+                                        else
+                                            0f
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(5.dp)),
+                                    color = Color(0xFFA0DEA3),
+                                    trackColor = Color(0xFFD6F1D7),
+                                    gapSize = 0.dp,
+                                    strokeCap = StrokeCap.Butt,
+                                    drawStopIndicator = {}
+                                )
+                            } else {
+                                Text(
+                                    "No goal set",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
+                            }
 
                         }
                     }
@@ -336,29 +350,37 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            Text(
-                                "/ $carbsGoal g",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Gray
-                            )
+                            if (carbsGoal != null && carbsGoal > 0) {
+                                Text(
+                                    "/ $carbsGoal g",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
 
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (carbsGoal > 0)
-                                        (carbsCurrent.toFloat() / carbsGoal).coerceIn(0f, 1f)
-                                    else
-                                        0f
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(5.dp)),
-                                color = Color(0xFFFFD488),
-                                trackColor = Color(0xFFFFECCC),
-                                gapSize = 0.dp,
-                                strokeCap = StrokeCap.Butt,
-                                drawStopIndicator = {}
-                            )
+                                LinearProgressIndicator(
+                                    progress = {
+                                        if (carbsGoal > 0)
+                                            (carbsCurrent.toFloat() / carbsGoal).coerceIn(0f, 1f)
+                                        else
+                                            0f
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(5.dp)),
+                                    color = Color(0xFFFFD488),
+                                    trackColor = Color(0xFFFFECCC),
+                                    gapSize = 0.dp,
+                                    strokeCap = StrokeCap.Butt,
+                                    drawStopIndicator = {}
+                                )
+                            } else {
+                                Text(
+                                    "No goal set",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
+                            }
 
                         }
                     }
@@ -399,29 +421,37 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
-                            Text(
-                                "/ $fatsGoal g",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Gray
-                            )
+                            if (fatsGoal != null && fatsGoal > 0) {
+                                Text(
+                                    "/ $fatsGoal g",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
 
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (fatsGoal > 0)
-                                        (fatsCurrent.toFloat() / fatsGoal).coerceIn(0f, 1f)
-                                    else
-                                        0f
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(5.dp)),
-                                color = Color(0xFFBD8BD8),
-                                trackColor = Color(0xFFE3CDEE),
-                                gapSize = 0.dp,
-                                strokeCap = StrokeCap.Butt,
-                                drawStopIndicator = {}
-                            )
+                                LinearProgressIndicator(
+                                    progress = {
+                                        if (fatsGoal > 0)
+                                            (fatsCurrent.toFloat() / fatsGoal).coerceIn(0f, 1f)
+                                        else
+                                            0f
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(5.dp)),
+                                    color = Color(0xFFBD8BD8),
+                                    trackColor = Color(0xFFE3CDEE),
+                                    gapSize = 0.dp,
+                                    strokeCap = StrokeCap.Butt,
+                                    drawStopIndicator = {}
+                                )
+                            } else {
+                                Text(
+                                    "No goal set",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
+                            }
 
                         }
                     }
@@ -598,9 +628,5 @@ fun DashboardScreen(
             }
         }
     }
-
-
-
-
-
 }
+

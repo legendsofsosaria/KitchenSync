@@ -1,5 +1,6 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import android.R.attr.text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -220,6 +221,14 @@ fun SettingsScreen(
 
         SettingsSection(title = "Nutrition Goals")
         {
+            Text(
+                text = "Set only the goals you want to track. Leave any field blank to skip that goal.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             goal?.let { savedGoal ->
                 NutritionGoalsEditor(
                     goal = savedGoal,
@@ -317,10 +326,10 @@ private fun SettingsToggleRow(label: String, startsOn: Boolean) {
 
 @Composable
 private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal) -> Unit) {
-    var calories by remember(goal) { mutableStateOf(goal.calories.toString()) }
-    var protein by remember(goal) { mutableStateOf(goal.protein.toString()) }
-    var carbs by remember(goal) { mutableStateOf(goal.carbs.toString()) }
-    var fat by remember(goal) { mutableStateOf(goal.fat.toString()) }
+    var calories by remember(goal) { mutableStateOf(goal.calories?.toString().orEmpty()) }
+    var protein by remember(goal) { mutableStateOf(goal.protein?.toString().orEmpty()) }
+    var carbs by remember(goal) { mutableStateOf(goal.carbs?.toString().orEmpty()) }
+    var fat by remember(goal) { mutableStateOf(goal.fat?.toString().orEmpty()) }
     var error by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf(false) }
     NutritionGoalField(
@@ -383,10 +392,15 @@ private fun NutritionGoalsEditor(goal: NutritionalGoal, onSave: (NutritionalGoal
                 val newProtein = protein.toIntOrNull()
                 val newCarbs = carbs.toIntOrNull()
                 val newFat = fat.toIntOrNull()
-                if (newCalories == null || newProtein == null || newCarbs == null || newFat == null
-                    || newCalories <= 0 || newProtein <= 0 || newCarbs <= 0 || newFat <= 0
-                ) {
-                    error = "Enter whole numbers above 0"
+
+                val invalid =
+                    (calories.isNotBlank() && (newCalories == null || newCalories <= 0)) ||
+                            (protein.isNotBlank() && (newProtein == null || newProtein <= 0)) ||
+                            (carbs.isNotBlank() && (newCarbs == null || newCarbs <= 0)) ||
+                            (fat.isNotBlank() && (newFat == null || newFat <= 0))
+
+                if (invalid) {
+                    error = "Enter a positive whole number or leave the field blank"
                     saved = false
                 } else {
                     error = ""

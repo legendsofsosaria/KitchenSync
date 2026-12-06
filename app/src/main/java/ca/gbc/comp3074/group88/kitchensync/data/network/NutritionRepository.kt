@@ -13,6 +13,8 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 data class NutritionInfo(
     val calories: Int,
@@ -109,7 +111,7 @@ class NutritionRepository(
 
             // Try the Health Canada API first.
             val apiValues = try {
-                withTimeout(5000L) {
+                withTimeout(3.seconds) {
                     val nutrients = api.getNutrients(foodCode)
 
                     if (nutrients.isEmpty()) {
