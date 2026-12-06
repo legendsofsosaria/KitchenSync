@@ -1712,7 +1712,7 @@ fun MealPlannerScreen(
                         text = if (mealToEdit == null) "Add Meal" else "Edit Meal",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF3F2B34)
+                        color = MaterialTheme.colorScheme.onBackground
                     )
 
                     IconButton(
@@ -1829,7 +1829,7 @@ fun MealPlannerScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(8.dp),
                                     color = if (isSelected)
-                                        MaterialTheme.colorScheme.primaryContainer
+                                        Color(0xFFF8DFEA)
                                     else
                                         Color.White
                                 ) {
@@ -1852,7 +1852,8 @@ fun MealPlannerScreen(
                                                 fontWeight = if (isSelected)
                                                     FontWeight.SemiBold
                                                 else
-                                                    FontWeight.Normal
+                                                    FontWeight.Normal,
+                                                color = Color(0xFF383238)
                                             )
 
                                             Text(
@@ -1910,7 +1911,12 @@ fun MealPlannerScreen(
                                                         },
                                                     modifier = Modifier.fillMaxWidth(),
                                                     textAlign = TextAlign.Center,
-                                                    style = MaterialTheme.typography.labelSmall
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (selectedMealType == type) {
+                                                        Color.White
+                                                    } else {
+                                                        Color(0xFF383238)
+                                                    }
                                                 )
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
@@ -1943,7 +1949,9 @@ fun MealPlannerScreen(
                         value = servingsInput,
                         onValueChange = { servingsInput = it },
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = Color(0xFF383238)
+                        ),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal
                         ),
@@ -1964,7 +1972,7 @@ fun MealPlannerScreen(
                             text = "Nutrition Preview",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF3F2B34)
+                            color = MaterialTheme.colorScheme.onBackground
                         )
 
                         Column(
@@ -2038,7 +2046,12 @@ fun MealPlannerScreen(
                                         text = status.name.lowercase()
                                             .replaceFirstChar { it.uppercase() },
                                         modifier = Modifier.fillMaxWidth(),
-                                        textAlign = TextAlign.Center
+                                        textAlign = TextAlign.Center,
+                                        color = if (isSelected) {
+                                            Color.White
+                                        } else {
+                                            Color(0xFF383238)
+                                        }
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(

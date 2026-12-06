@@ -1,6 +1,7 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,9 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -34,9 +41,31 @@ import ca.gbc.comp3074.group88.kitchensync.models.NutritionalGoal
 import ca.gbc.comp3074.group88.kitchensync.viewmodelfactories.NutritionalGoalViewModelFactory
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(modifier: Modifier) {
+fun SettingsScreen(
+    modifier: Modifier,
+    firstName: String,
+    lastName: String,
+    email: String,
+    dietaryPreference: String,
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
+    onSaveProfile: (String, String, String, String) -> Unit
+) {
+    var firstNameInput by remember(firstName) { mutableStateOf(firstName) }
+    var lastNameInput by remember(lastName) { mutableStateOf(lastName) }
+    var emailInput by remember(email) { mutableStateOf(email) }
+    var dietaryInput by remember(dietaryPreference) { mutableStateOf(dietaryPreference) }
+    var profileSaved by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
+    val settingsPrefs = remember(context) {
+        context.getSharedPreferences(
+            "kitchensync_settings",
+            android.content.Context.MODE_PRIVATE
+        )
+    }
     val database = AppDatabase.getDatabase(context)
     val goalViewModel: NutritionalGoalViewModel = viewModel(
         factory = NutritionalGoalViewModelFactory(database.nutritionalGoalDao())
@@ -57,10 +86,138 @@ fun SettingsScreen(modifier: Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
         SettingsSection(title = "Profile")
         {
-            SettingsRow(label = "Name", value = "Carrie A")
-            SettingsRow(label = "Email", value = "carrie.arevalo@georgebrown.ca")
-            SettingsRow(label = "Dietary preference", value = "Low Sugar")
+            OutlinedTextField(
+                value = firstNameInput,
+                onValueChange = {
+                    firstNameInput = it
+                    profileSaved = false
+                },
+                label = { Text("First name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = lastNameInput,
+                onValueChange = {
+                    lastNameInput = it
+                    profileSaved = false
+                },
+                label = { Text("Last name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = emailInput,
+                onValueChange = {
+                    emailInput = it
+                    profileSaved = false
+                },
+                label = { Text("Email") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+
+            val dietaryOptions = listOf(
+                "N/A",
+                "Keto",
+                "Low Sugar",
+                "Low Carb",
+                "High Protein",
+                "Pescatarian",
+                "Vegetarian",
+                "Vegan",
+                "Gluten-Free",
+                "Dairy-Free"
+            )
+
+            var dietaryExpanded by remember {
+                mutableStateOf(false)
+            }
+
+            ExposedDropdownMenuBox(
+                expanded = dietaryExpanded,
+                onExpandedChange = {
+                    dietaryExpanded = !dietaryExpanded
+                }
+            ) {
+                OutlinedTextField(
+                    value = dietaryInput,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Dietary preference") },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(
+                            expanded = dietaryExpanded
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(),
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+
+                ExposedDropdownMenu(
+                    expanded = dietaryExpanded,
+                    onDismissRequest = {
+                        dietaryExpanded = false
+                    }
+                ) {
+                    dietaryOptions.forEach { option ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(option)
+                            },
+                            onClick = {
+                                dietaryInput = option
+                                profileSaved = false
+                                dietaryExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    onSaveProfile(
+                        firstNameInput.trim(),
+                        lastNameInput.trim(),
+                        emailInput.trim(),
+                        dietaryInput.trim()
+                    )
+                    profileSaved = true
+                },
+                enabled = firstNameInput.isNotBlank() &&
+                        emailInput.isNotBlank()
+            ) {
+                Text("Save Profile")
+            }
+
+            if (profileSaved) {
+                Spacer(Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile saved!",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
+
         SettingsSection(title = "Nutrition Goals")
         {
             goal?.let { savedGoal ->
@@ -70,15 +227,27 @@ fun SettingsScreen(modifier: Modifier) {
                 )
             }
         }
-        SettingsSection(title = "Notifications")
-        {
-            SettingsToggleRow(label = "Meal reminders", startsOn = true)
-            SettingsToggleRow(label = "Weekly summary", startsOn = false)
-        }
+//        SettingsSection(title = "Notifications")
+//        {
+//            SettingsToggleRow(label = "Meal reminders", startsOn = true)
+//            SettingsToggleRow(label = "Weekly summary", startsOn = false)
+//        }
         SettingsSection(title = "App Settings")
         {
-            SettingsToggleRow(label = "Dark mode", startsOn = false)
-            SettingsRow(label = "Units", value = "Metric")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Dark mode")
+
+                Switch(
+                    checked = darkMode,
+                    onCheckedChange = onDarkModeChange
+                )
+            }
         }
     }
 }
@@ -89,7 +258,15 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 16.dp)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(
+                MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline,
+                shape = RoundedCornerShape(16.dp)
+            )
             .padding(16.dp)
     )
     {

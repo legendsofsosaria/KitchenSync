@@ -44,7 +44,8 @@ fun DashboardScreen(
     onMealPlanClick: () -> Unit,
     mealEntryViewModel: MealEntryViewModel,
     nutritionalGoalViewModel: NutritionalGoalViewModel,
-    recipeViewModel: RecipeViewModel
+    recipeViewModel: RecipeViewModel,
+    firstName: String = ""
 )
 
 {
@@ -102,7 +103,7 @@ fun DashboardScreen(
             modifier = modifier
                 .fillMaxSize()
                 .padding(16.dp)
-                .padding(top = 24.dp),
+                .padding(top = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row {
@@ -119,10 +120,15 @@ fun DashboardScreen(
                 )
             }
 
-            Text("Welcome back!",
-                modifier = Modifier.padding(top=16.dp),
-                fontWeight= FontWeight.Bold,
-                style=MaterialTheme.typography.titleLarge
+            Text(
+                text = if (firstName.isBlank()) {
+                    "Welcome back!"
+                } else {
+                    "Welcome back, ${firstName.trim()}!"
+                },
+                modifier = Modifier.padding(top = 8.dp),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge
             )
 
             Row(

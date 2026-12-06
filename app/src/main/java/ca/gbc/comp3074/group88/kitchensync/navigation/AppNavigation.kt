@@ -76,15 +76,46 @@ enum class Destination(
 fun AppNavHost(
     navController: NavHostController,
     startDestination: Destination,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit
 ) {
     var selectedRecipe by remember { mutableStateOf<Recipe?>(null) }
-    var selectedMeal by remember { mutableStateOf<MealEntry?>(null) }
     var pendingMealEdit by remember { mutableStateOf<MealEntry?>(null) }
 
     val context = LocalContext.current
     val database = remember(context) {
         AppDatabase.getDatabase(context)
+    }
+
+    val profilePrefs = remember(context) {
+        context.getSharedPreferences(
+            "kitchensync_profile",
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+
+    var profileFirstName by remember {
+        mutableStateOf(profilePrefs.getString("first_name", "Carrie") ?: "Carrie")
+    }
+
+    var profileLastName by remember {
+        mutableStateOf(profilePrefs.getString("last_name", "A") ?: "A")
+    }
+
+    var profileEmail by remember {
+        mutableStateOf(
+            profilePrefs.getString(
+                "email",
+                "carrie.arevalo@georgebrown.ca"
+            ) ?: ""
+        )
+    }
+
+    var profileDietaryPreference by remember {
+        mutableStateOf(
+            profilePrefs.getString("dietary_preference", "Low Sugar") ?: "None"
+        )
     }
 
     val recipeViewModel: RecipeViewModel = viewModel(
@@ -115,7 +146,8 @@ fun AppNavHost(
                         onMealPlanClick = {navController.navigate("mealplanner")},
                         mealEntryViewModel = mealEntryViewModel,
                         nutritionalGoalViewModel = nutritionalGoalViewModel,
-                        recipeViewModel = recipeViewModel
+                        recipeViewModel = recipeViewModel,
+                        firstName = profileFirstName,
                     )
                     Destination.RECIPE_LIST -> RecipeListScreen(
                         modifier,
@@ -156,7 +188,29 @@ fun AppNavHost(
                             pendingMealEdit = null
                         }
                     )
-                    Destination.SETTINGS -> SettingsScreen(modifier)
+                    Destination.SETTINGS -> SettingsScreen(
+                        modifier = modifier,
+                        firstName = profileFirstName,
+                        lastName = profileLastName,
+                        email = profileEmail,
+                        dietaryPreference = profileDietaryPreference,
+                        darkMode = darkMode,
+                        onDarkModeChange = onDarkModeChange,
+                        onSaveProfile = { first, last, newEmail, diet ->
+                            profileFirstName = first
+                            profileLastName = last
+                            profileEmail = newEmail
+                            profileDietaryPreference = diet
+
+                            profilePrefs.edit()
+                                .putString("first_name", first)
+                                .putString("last_name", last)
+                                .putString("email", newEmail)
+                                .putString("dietary_preference", diet)
+                                .apply()
+                        }
+                    )
+
                 }
             }
         }
@@ -310,7 +364,11 @@ fun AppNavHost(
 }
 
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier) {
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    darkMode: Boolean = false,
+    onDarkModeChange: (Boolean) -> Unit = {}
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -417,7 +475,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             AppNavHost(
                 navController = navController,
                 startDestination = Destination.DASHBOARD,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                darkMode = darkMode,
+                onDarkModeChange = onDarkModeChange
             )
         }
     }
