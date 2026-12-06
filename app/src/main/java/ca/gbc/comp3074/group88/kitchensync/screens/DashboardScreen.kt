@@ -17,7 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -187,16 +192,20 @@ fun DashboardScreen(
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        Column(
-                            Modifier.padding(12.dp)
+                        Column(modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
                         ){
-                            Text(
-                                "Calories",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight= FontWeight.Bold,
-                                )
+                            NutritionCardHeading(
+                                title = "Calories",
+                                icon = Icons.Default.LocalFireDepartment,
+                                backgroundColor = Color(0xFFFCE4EE),
+                                iconColor = Color(0xFFD9789C)
+                            )
 
                             Text(
                                 "$caloriesCurrent",
@@ -207,9 +216,11 @@ fun DashboardScreen(
                             if (caloriesGoal != null && caloriesGoal > 0) {
                                 Text(
                                     "/ $caloriesGoal kcal",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
+
+                                Spacer (modifier = Modifier.height(8.dp))
 
                                 LinearProgressIndicator(
                                     progress = {
@@ -231,7 +242,7 @@ fun DashboardScreen(
                             } else {
                                 Text(
                                     "No goal set",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
                             }
@@ -256,15 +267,19 @@ fun DashboardScreen(
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        Column(
-                            Modifier.padding(12.dp)
+                        Column(modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
                         ){
-                            Text(
-                                "Protein",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight= FontWeight.Bold,
+                            NutritionCardHeading(
+                                title = "Protein",
+                                icon = Icons.Default.FitnessCenter,
+                                backgroundColor = Color(0xFFE1F4E4),
+                                iconColor = Color(0xFF5EAD79)
                             )
 
                             Text(
@@ -276,9 +291,11 @@ fun DashboardScreen(
                             if (proteinGoal != null && proteinGoal > 0) {
                                 Text(
                                     "/ $proteinGoal g",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
+
+                                Spacer (modifier = Modifier.height(8.dp))
 
                                 LinearProgressIndicator(
                                     progress = {
@@ -300,7 +317,7 @@ fun DashboardScreen(
                             } else {
                                 Text(
                                     "No goal set",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
                             }
@@ -333,15 +350,19 @@ fun DashboardScreen(
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        Column(
-                            Modifier.padding(12.dp)
+                        Column(modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
                         ){
-                            Text(
-                                "Carbs",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight= FontWeight.Bold,
+                            NutritionCardHeading(
+                                title = "Carbs",
+                                icon = Icons.Default.Grass,
+                                backgroundColor = Color(0xFFFFF0D7),
+                                iconColor = Color(0xFFCE9A43)
                             )
 
                             Text(
@@ -353,9 +374,11 @@ fun DashboardScreen(
                             if (carbsGoal != null && carbsGoal > 0) {
                                 Text(
                                     "/ $carbsGoal g",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
+
+                                Spacer (modifier = Modifier.height(8.dp))
 
                                 LinearProgressIndicator(
                                     progress = {
@@ -377,7 +400,7 @@ fun DashboardScreen(
                             } else {
                                 Text(
                                     "No goal set",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
                             }
@@ -404,15 +427,19 @@ fun DashboardScreen(
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        Column(
-                            Modifier.padding(12.dp)
+                        Column(modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
                         ) {
-                            Text(
-                                "Fats",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                            NutritionCardHeading(
+                                title = "Fats",
+                                icon = Icons.Default.WaterDrop,
+                                backgroundColor = Color(0xFFF0E2F9),
+                                iconColor = Color(0xFFA277C7)
                             )
 
                             Text(
@@ -421,12 +448,15 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold
                             )
 
+
                             if (fatsGoal != null && fatsGoal > 0) {
                                 Text(
                                     "/ $fatsGoal g",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
+
+                                Spacer (modifier = Modifier.height(8.dp))
 
                                 LinearProgressIndicator(
                                     progress = {
@@ -448,7 +478,7 @@ fun DashboardScreen(
                             } else {
                                 Text(
                                     "No goal set",
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
                             }
@@ -627,6 +657,44 @@ fun DashboardScreen(
                 }
             }
         }
+    }
+}
+
+
+
+@Composable
+private fun NutritionCardHeading(
+    title: String,
+    icon: ImageVector,
+    backgroundColor: Color,
+    iconColor: Color
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .background(
+                    color = backgroundColor,
+                    shape = RoundedCornerShape(50)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
