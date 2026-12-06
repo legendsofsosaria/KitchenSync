@@ -1,13 +1,18 @@
 package ca.gbc.comp3074.group88.kitchensync.data.network
 
 import android.content.Context
+import android.util.Log
+import android.util.Log.e
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.CnfFoodDto
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import java.io.IOException
 
 data class NutritionInfo(
     val calories: Int,
@@ -21,6 +26,44 @@ class NutritionRepository(
 ) {
     private val appContext = context.applicationContext
     private var foods: List<CnfFoodDto>? = null
+    private var nutritionValues: Map<String, List<Double>>? = null
+
+    private suspend fun loadNutritionValues(): Map<String, List<Double>> =
+        withContext(Dispatchers.IO) {
+            nutritionValues?.let { return@withContext it }
+
+            val json = appContext.assets
+                .open("cnf_nutrition.json")
+                .bufferedReader()
+                .use { it.readText() }
+
+            val type = object :
+                TypeToken<Map<String, List<Double>>>() {}.type
+
+            val values: Map<String, List<Double>> =
+                Gson().fromJson(json, type)
+
+            nutritionValues = values
+            values
+        }
+
+    private var volumeDensities: Map<String, Double>? = null
+
+    private suspend fun loadVolumeDensities(): Map<String, Double> =
+        withContext(Dispatchers.IO) {
+            volumeDensities?.let { return@withContext it }
+
+            val json = appContext.assets
+                .open("cnf_volume_conversions.json")
+                .bufferedReader()
+                .use { it.readText() }
+
+            val type = object : TypeToken<Map<String, Double>>() {}.type
+
+            val values: Map<String, Double> = Gson().fromJson(json, type)
+            volumeDensities = values
+            values
+        }
 
     private val skipWords = setOf(
         "chopped", "sliced", "diced", "minced", "finely",
@@ -35,11 +78,13 @@ class NutritionRepository(
         foods = list
         return list
     }
+
     private fun singular(word: String): String {
         if (word.length > 4 && word.endsWith("oes")) return word.dropLast(2)
         if (word.length > 3 && word.endsWith("s")) return word.dropLast(1)
         return word
     }
+
     suspend fun searchFoods(query: String): List<CnfFoodDto> = withContext(Dispatchers.Default) {
         val words = query.lowercase()
             .split(" ", ",")
@@ -60,48 +105,107 @@ class NutritionRepository(
     suspend fun getNutrition(foodCode: Int, quantity: Double, unit: String): NutritionInfo? {
         return try {
             val grams = toGrams(foodCode, quantity, unit) ?: return null
-            val nutrients = api.getNutrients(foodCode)
             val scale = grams / 100.0
-            fun per100(id: Int): Double = nutrients.firstOrNull { it.nutrientId == id }?.value ?: 0.0
+
+            // Try the Health Canada API first.
+            val apiValues = try {
+                withTimeout(5000L) {
+                    val nutrients = api.getNutrients(foodCode)
+
+                    if (nutrients.isEmpty()) {
+                        null
+                    } else {
+                        fun per100(id: Int): Double? =
+                            nutrients.firstOrNull {
+                                it.nutrientId == id
+                            }?.value
+
+                        val calories = per100(208)
+                        val protein = per100(203)
+                        val carbs = per100(205)
+                        val fat = per100(204)
+
+                        if (
+                            calories != null &&
+                            protein != null &&
+                            carbs != null &&
+                            fat != null
+                        ) {
+                            listOf(calories, protein, carbs, fat)
+                        } else {
+                            null
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
+                if (e !is TimeoutCancellationException) throw e
+                null
+            } catch (e: Exception) {
+                android.util.Log.w(
+                    "NutritionAPI",
+                    "API failed for food $foodCode; using local data",
+                    e
+                )
+                null
+            }
+
+            // Fall back to JSON if API fails
+            val values = apiValues
+                ?: loadNutritionValues()[foodCode.toString()]
+                ?: return null
+
+            if (values.size < 4) return null
+
             NutritionInfo(
-                calories = (per100(208) * scale).roundToInt(),
-                protein = (per100(203) * scale).roundToInt(),
-                carbs = (per100(205) * scale).roundToInt(),
-                fat = (per100(204) * scale).roundToInt()
+                calories = (values[0] * scale).roundToInt(),
+                protein = (values[1] * scale).roundToInt(),
+                carbs = (values[2] * scale).roundToInt(),
+                fat = (values[3] * scale).roundToInt()
             )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            android.util.Log.e(
+                "NutritionAPI",
+                "Nutrition lookup failed",
+                e
+            )
             null
         }
     }
 
-    private suspend fun toGrams(foodCode: Int, quantity: Double, unit: String): Double? {
+    private suspend fun toGrams(
+        foodCode: Int,
+        quantity: Double,
+        unit: String
+    ): Double? {
+        if (!quantity.isFinite() || quantity <= 0.0) return null
+
         val u = unit.lowercase().trim()
+
+        // Weight units need no food-specific conversion
         when (u) {
             "g", "gram", "grams" -> return quantity
             "kg" -> return quantity * 1000
             "oz" -> return quantity * 28.35
             "lb", "lbs" -> return quantity * 453.6
         }
+
+        // Convert volume units to ml
         val ml = when (u) {
             "ml" -> quantity
             "l" -> quantity * 1000
-            "tsp", "teaspoon" -> quantity * 5
-            "tbsp", "tablespoon" -> quantity * 15
+            "tsp", "teaspoon", "teaspoons" -> quantity * 5
+            "tbsp", "tablespoon", "tablespoons" -> quantity * 15
             "cup", "cups" -> quantity * 250
             else -> return null
         }
-        val mlRegex = Regex("^(\\d+(\\.\\d+)?)\\s*ml$", RegexOption.IGNORE_CASE)
-        var gramsPerMl = 1.0
-        for (serving in api.getServings(foodCode)) {
-            val match = mlRegex.find(serving.measureName.trim()) ?: continue
-            val measureMl = match.groupValues[1].toDouble()
-            if (serving.factor > 0 && measureMl > 0) {
-                gramsPerMl = serving.factor * 100 / measureMl
-                break
-            }
-        }
+
+        // Look up food's weight per ml locally
+        val gramsPerMl = loadVolumeDensities()[foodCode.toString()]
+            ?: return null
+
         return ml * gramsPerMl
     }
+
 }
