@@ -1,13 +1,20 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import android.R.attr.onClick
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -15,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,11 +52,23 @@ import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 
 @OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
 @Composable
@@ -76,18 +94,71 @@ fun RecipeListScreen(
     val onlineSearchError by recipeViewModel.onlineSearchError
         .collectAsStateWithLifecycle()
 
-    var hasSearchedOnline by rememberSaveable { mutableStateOf(false) }
-
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("All") }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var selectedDifficulty by rememberSaveable { mutableStateOf("All") }
+    var selectedSort by rememberSaveable { mutableStateOf("Default") }
+
+    var difficultyExpanded by rememberSaveable { mutableStateOf(false) }
+    var sortExpanded by rememberSaveable { mutableStateOf(false) }
+    var showAddOptions by rememberSaveable { mutableStateOf(false) }
+    var showOnlineSearchModal by rememberSaveable { mutableStateOf(false) }
+    var onlineModalQuery by rememberSaveable { mutableStateOf("") }
+    var hasSearchedInModal by rememberSaveable { mutableStateOf(false) }
+
 
 
     val filteredRecipes = recipes.filter { recipe ->
         val matchesSearch = recipe.name.contains(searchQuery, ignoreCase = true)
+
         val matchesCategory = selectedCategory == "All" ||
                 recipe.mealType.name.equals(selectedCategory, ignoreCase = true)
 
-        matchesSearch && matchesCategory
+        val matchesDifficulty = selectedDifficulty == "All" ||
+                recipe.difficulty?.equals(selectedDifficulty, ignoreCase = true) == true
+
+        matchesSearch && matchesCategory && matchesDifficulty
+    }.let { filtered ->
+        when (selectedSort) {
+            "Rating: High to Low" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.rating == null }
+                        .thenByDescending { it.rating }
+                )
+
+            "Rating: Low to High" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.rating == null }
+                        .thenBy { it.rating }
+                )
+
+            "Calories: Low to High" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.calories == null }
+                        .thenBy { it.calories }
+                )
+
+            "Calories: High to Low" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.calories == null }
+                        .thenByDescending { it.calories }
+                )
+
+            "Time: Shortest First" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.cookTime == null }
+                        .thenBy { it.cookTime }
+                )
+
+            "Time: Longest First" ->
+                filtered.sortedWith(
+                    compareBy<Recipe> { it.cookTime == null }
+                        .thenByDescending { it.cookTime }
+                )
+
+            else -> filtered
+        }
     }
 
 
@@ -99,21 +170,17 @@ fun RecipeListScreen(
                     maxLines = 1
                 )
             },
-            navigationIcon = {
-                IconButton(onClick = {}) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Menu",
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            },
             actions = {
-                IconButton(onClick = {}) {
+                IconButton(
+                    onClick = { showFilters = !showFilters }
+                ) {
                     Icon(
                         imageVector = Icons.Default.FilterList,
-                        contentDescription = "Menu",
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        contentDescription = if (showFilters)
+                            "Hide filters"
+                        else
+                            "Show filters",
+                        tint = Color.White
                     )
                 }
             },
@@ -135,87 +202,207 @@ fun RecipeListScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // ALL BUTTON
-                    Button(
-                        onClick = { selectedCategory = "All" },
-                        contentPadding = PaddingValues(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selectedCategory == "All") MaterialTheme.colorScheme.primary else Color.White,
-                            contentColor = if (selectedCategory == "All") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                        )
+                if (showFilters) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            "All",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        // ALL BUTTON
+                        Button(
+                            onClick = { selectedCategory = "All" },
+                            contentPadding = PaddingValues(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selectedCategory == "All") MaterialTheme.colorScheme.primary else Color.White,
+                                contentColor = if (selectedCategory == "All") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Text(
+                                "All",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        // BREAKFAST BUTTON
+                        Button(
+                            onClick = { selectedCategory = "Breakfast" },
+                            contentPadding = PaddingValues(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.primary else Color.White,
+                                contentColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Text(
+                                "Breakfast",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+
+                        // LUNCH BUTTON
+                        Button(
+                            onClick = { selectedCategory = "Lunch" },
+                            contentPadding = PaddingValues(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.primary else Color.White,
+                                contentColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Text(
+                                "Lunch",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        // DINNER BUTTON
+                        Button(
+                            onClick = { selectedCategory = "Dinner" },
+                            contentPadding = PaddingValues(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.primary else Color.White,
+                                contentColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Text(
+                                "Dinner",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+
+                        // SNACKS BUTTON
+                        Button(
+                            onClick = { selectedCategory = "Snacks" },
+                            contentPadding = PaddingValues(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.primary else Color.White,
+                                contentColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
+                            )
+                        ) {
+                            Text(
+                                "Snacks",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
 
-                    // BREAKFAST BUTTON
-                    Button(
-                        onClick = { selectedCategory = "Breakfast" },
-                        contentPadding = PaddingValues(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.primary else Color.White,
-                            contentColor = if (selectedCategory == "Breakfast") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            "Breakfast",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        // Difficulty dropdown
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Difficulty",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFFB85F83)
+                            )
+
+                            Box {
+                                OutlinedButton(
+                                    onClick = { difficultyExpanded = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outline
+                                    ),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = Color.White,
+                                        contentColor = MaterialTheme.colorScheme.onSurface
+                                    )
+                                ) {
+                                    Text(
+                                        text = selectedDifficulty,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+
+                                DropdownMenu(
+                                    expanded = difficultyExpanded,
+                                    onDismissRequest = { difficultyExpanded = false }
+                                ) {
+                                    listOf("All", "Easy", "Medium", "Hard").forEach { option ->
+                                        DropdownMenuItem(
+                                            text = { Text(option) },
+                                            onClick = {
+                                                selectedDifficulty = option
+                                                difficultyExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Sort dropdown
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Sort By",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFFB85F83)
+                            )
+
+                            Box {
+                                OutlinedButton(
+                                    onClick = { sortExpanded = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outline
+                                    ),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        containerColor = Color.White,
+                                        contentColor = MaterialTheme.colorScheme.onSurface
+                                    )
+                                ) {
+                                    Text(
+                                        text = selectedSort,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                    Icon(Icons.Default.ArrowDropDown, null)
+                                }
+
+                                DropdownMenu(
+                                    expanded = sortExpanded,
+                                    onDismissRequest = { sortExpanded = false }
+                                ) {
+                                    listOf(
+                                        "Default",
+                                        "Rating: High to Low",
+                                        "Rating: Low to High",
+                                        "Calories: Low to High",
+                                        "Calories: High to Low",
+                                        "Time: Shortest First",
+                                        "Time: Longest First"
+                                    ).forEach { option ->
+                                        DropdownMenuItem(
+                                            text = { Text(option) },
+                                            onClick = {
+                                                selectedSort = option
+                                                sortExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
 
-                    // LUNCH BUTTON
-                    Button(
-                        onClick = { selectedCategory = "Lunch" },
-                        contentPadding = PaddingValues(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.primary else Color.White,
-                            contentColor = if (selectedCategory == "Lunch") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text(
-                            "Lunch",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-
-                    // DINNER BUTTON
-                    Button(
-                        onClick = { selectedCategory = "Dinner" },
-                        contentPadding = PaddingValues(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.primary else Color.White,
-                            contentColor = if (selectedCategory == "Dinner") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text(
-                            "Dinner",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-
-                    // SNACKS BUTTON
-                    Button(
-                        onClick = { selectedCategory = "Snacks" },
-                        contentPadding = PaddingValues(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.primary else Color.White,
-                            contentColor = if (selectedCategory == "Snacks") MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary
-                        )
-                    ) {
-                        Text(
-                            "Snacks",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-
-                    // TODO: Add more buttons for other categories? Maybe just dessert
+                    // Reset all filters
+                    Text(
+                        text = "Reset Filters",
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .clickable {
+                                selectedCategory = "All"
+                                selectedDifficulty = "All"
+                                selectedSort = "Default"
+                            },
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
 
                 OutlinedTextField(
@@ -223,130 +410,53 @@ fun RecipeListScreen(
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text("Search") },
-                )
-                // Added for API search
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            hasSearchedOnline = true
-                            recipeViewModel.searchRecipesOnline(searchQuery)
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Search Online")
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            hasSearchedOnline = false
-                            recipeViewModel.clearOnlineSearch()
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Clear")
-                    }
-                }
-                if (hasSearchedOnline) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            "Online Recipe Results",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-
-                        if (isOnlineSearchLoading) {
-                            CircularProgressIndicator()
-                        }
-
-                        onlineSearchError?.let { error ->
-                            Text(
-                                text = error,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        if (!isOnlineSearchLoading && onlineSearchError == null) {
-                            if (onlineRecipes.isEmpty()) {
-                                Text("No recipes found.")
-                            } else {
-
-                                onlineRecipes.forEach { meal ->
-                                    Card(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        onClick = { onOnlineRecipeClick(meal.id) }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(12.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            AsyncImage(
-                                                model = meal.imageURI,
-                                                contentDescription = meal.name,
-                                                modifier = Modifier
-                                                    .size(96.dp)
-                                                    .clip(RoundedCornerShape(8.dp)),
-                                                contentScale = ContentScale.Crop
-                                            )
-
-                                            Column(
-                                                modifier = Modifier.weight(1f),
-                                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = meal.name,
-                                                    style = MaterialTheme.typography.titleSmall
-                                                )
-
-                                                meal.category?.let {
-                                                    Text(
-                                                        text = it,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.secondary
-                                                    )
-                                                }
-
-                                                meal.cuisine?.let {
-                                                    Text(
-                                                        text = it,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.secondary
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                    placeholder = { Text("Search saved recipes...") },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { searchQuery = "" }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Clear search",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
-                    }
-                }
-                // End API search addition
+                    },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor = MaterialTheme.colorScheme.outline,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    )
+                )
+
 
 
                 // ---------- Recipe list section ----------
+                Text(
+                    text = "Your Saved Recipes",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFB85F83)
+                )
 
-                // Recipe list test
                 filteredRecipes.forEach { recipe ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
                         ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         onClick = { onRecipeClick(recipe) }
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(12.dp),
+                                .padding(16.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -356,14 +466,14 @@ fun RecipeListScreen(
                                     model = recipe.imageURI,
                                     contentDescription = "${recipe.name} image",
                                     modifier = Modifier
-                                        .size(100.dp)
+                                        .size(88.dp)
                                         .clip(RoundedCornerShape(12.dp)),
                                     contentScale = ContentScale.Crop
                                 )
                             } else {
                                 Box(
                                     modifier = Modifier
-                                        .size(100.dp)
+                                        .size(88.dp)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(Color(0xFFFFE0E8)),
                                     contentAlignment = Alignment.Center
@@ -380,13 +490,13 @@ fun RecipeListScreen(
                             // Recipe details
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 // Row 1 - Title
                                 Text(
                                     recipe.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.SemiBold
                                 )
 
                                 // Row 2 - Time and meal type
@@ -419,63 +529,452 @@ fun RecipeListScreen(
                                 }
 
                                 // Row 4 - Recipe tags
+
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    // Calories - pink
                                     recipe.calories?.let {
                                         Text(
-                                            "$it kcal",
+                                            text = "$it kcal",
                                             modifier = Modifier
                                                 .background(
-                                                    MaterialTheme.colorScheme.tertiaryContainer,
-                                                    RoundedCornerShape(6.dp)
+                                                    Color(0xFFF8DFEA),
+                                                    RoundedCornerShape(8.dp)
                                                 )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF383238)
                                         )
                                     }
 
-                                    recipe.difficulty?.let {
-                                        Text(
-                                            it,
+                                    // Difficulty - green / orange / red
+                                    recipe.difficulty?.let { difficulty ->
+                                        val level = when (difficulty.trim().lowercase()) {
+                                            "easy" -> 1
+                                            "medium" -> 2
+                                            "hard" -> 3
+                                            else -> 0
+                                        }
+
+                                        val badgeColor = when (level) {
+                                            1 -> Color(0xFFE2F3E6)
+                                            2 -> Color(0xFFFFF0D9)
+                                            3 -> Color(0xFFFBE2E4)
+                                            else -> Color(0xFFF0EDF0)
+                                        }
+
+                                        val accentColor = when (level) {
+                                            1 -> Color(0xFF39875B)
+                                            2 -> Color(0xFFA97632)
+                                            3 -> Color(0xFFB64E5D)
+                                            else -> Color(0xFF716A70)
+                                        }
+
+                                        Row(
                                             modifier = Modifier
                                                 .background(
-                                                    MaterialTheme.colorScheme.tertiaryContainer,
-                                                    RoundedCornerShape(6.dp)
+                                                    badgeColor,
+                                                    RoundedCornerShape(8.dp)
                                                 )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
+                                                .padding(horizontal = 8.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            if (level > 0) {
+                                                Row(
+                                                    verticalAlignment = Alignment.Bottom,
+                                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                                ) {
+                                                    listOf(5.dp, 9.dp, 13.dp).forEachIndexed { index, barHeight ->
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .width(3.dp)
+                                                                .height(barHeight)
+                                                                .background(
+                                                                    accentColor.copy(
+                                                                        alpha = if (index < level) 1f else 0.25f
+                                                                    ),
+                                                                    RoundedCornerShape(1.dp)
+                                                                )
+                                                        )
+                                                    }
+                                                }
+                                            }
+
+                                            Text(
+                                                text = difficulty,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = accentColor
+                                            )
+                                        }
                                     }
 
+                                    // Servings - purple
                                     Text(
-                                        "Serves ${recipe.servings}",
+                                        text = "Serves ${recipe.servings}",
                                         modifier = Modifier
                                             .background(
-                                                MaterialTheme.colorScheme.tertiaryContainer,
-                                                RoundedCornerShape(6.dp)
+                                                Color(0xFFEEE7F8),
+                                                RoundedCornerShape(8.dp)
                                             )
-                                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall
+                                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF65517E)
                                     )
+                                }
+
+                            }
+                        }
+                    }
+                }
+            }
+
+
+            // ---------- ONLINE RECIPE SEARCH MODAL ----------
+            if (showOnlineSearchModal) {
+                ModalBottomSheet(
+                    onDismissRequest = {
+                        showOnlineSearchModal = false
+                        recipeViewModel.clearOnlineSearch()
+                        hasSearchedInModal = false
+                    },
+                    containerColor = MaterialTheme.colorScheme.background
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Search Online Recipes",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+
+                            IconButton(
+                                onClick = {
+                                    showOnlineSearchModal = false
+                                    hasSearchedInModal = false
+                                    recipeViewModel.clearOnlineSearch()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Close online search"
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = "Find recipes from the online database.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        OutlinedTextField(
+                            value = onlineModalQuery,
+                            onValueChange = { onlineModalQuery = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = {
+                                Text("Search for pasta, breakfast...")
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(20.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedBorderColor = MaterialTheme.colorScheme.outline,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                            )
+                        )
+
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    hasSearchedInModal = true
+                                    recipeViewModel.searchRecipesOnline(
+                                        onlineModalQuery.trim()
+                                    )
+                                },
+                                enabled = onlineModalQuery.isNotBlank() &&
+                                        !isOnlineSearchLoading,
+                                modifier = Modifier.weight(0.7f),
+                                shape = RoundedCornerShape(18.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text("Search Online")
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    onlineModalQuery = ""
+                                    hasSearchedInModal = false
+                                    recipeViewModel.clearOnlineSearch()
+                                },
+                                modifier = Modifier.weight(0.3f),
+                                shape = RoundedCornerShape(18.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline
+                                ),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                )
+                            ) {
+                                Text("Clear")
+                            }
+                        }
+
+                        if (isOnlineSearchLoading) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 24.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        // API error
+                        onlineSearchError?.let { error ->
+                            Text(
+                                text = error,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
+                        // Results
+                        if (hasSearchedInModal &&
+                            !isOnlineSearchLoading &&
+                            onlineSearchError == null
+                        ) {
+                            Text(
+                                text = "Search Results",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+
+                            if (onlineRecipes.isEmpty()) {
+                                Text(
+                                    text = "No online recipes found. Try another search!",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 20.dp),
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 420.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    items(onlineRecipes.size) { index ->
+                                        val meal = onlineRecipes[index]
+
+                                        Card(
+                                            onClick = {
+                                                showOnlineSearchModal = false
+                                                onOnlineRecipeClick(meal.id)
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(20.dp),
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = MaterialTheme.colorScheme.surface
+                                            ),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.outline
+                                            )
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(12.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                AsyncImage(
+                                                    model = meal.imageURI,
+                                                    contentDescription = meal.name,
+                                                    modifier = Modifier
+                                                        .size(80.dp)
+                                                        .clip(RoundedCornerShape(14.dp)),
+                                                    contentScale = ContentScale.Crop
+                                                )
+
+                                                Column(
+                                                    modifier = Modifier.weight(1f),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Text(
+                                                        text = meal.name,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.SemiBold
+                                                    )
+
+                                                    meal.category?.let {
+                                                        Text(
+                                                            text = it,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+
+                                                    meal.cuisine?.let {
+                                                        Text(
+                                                            text = it,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            // Add button
-            FloatingActionButton(
-                onClick = onAddRecipeClick,
+
+            // Expandable Add Recipe button
+            Column(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp),
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(Icons.Filled.Add, "Add recipe")
+
+                if (showAddOptions) {
+
+                    // Search Online Database
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Search Online Database",
+                            modifier = Modifier
+                                .background(
+                                    color = MaterialTheme.colorScheme.surface,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+
+                        FloatingActionButton(
+                            onClick = {
+                                showAddOptions = false
+                                showOnlineSearchModal = true
+                            },
+                            modifier = Modifier.size(48.dp),
+                            shape = CircleShape,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Public,
+                                contentDescription = "Search Online Database"
+                            )
+                        }
+                    }
+
+                    // Add Recipe Manually
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Add Recipe Manually",
+                            modifier = Modifier
+                                .background(
+                                    color = MaterialTheme.colorScheme.surface,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+
+                        FloatingActionButton(
+                            onClick = {
+                                showAddOptions = false
+                                onAddRecipeClick()
+                            },
+                            modifier = Modifier.size(48.dp),
+                            shape = CircleShape,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Add Recipe Manually"
+                            )
+                        }
+                    }
+                }
+
+                // Main + button
+                FloatingActionButton(
+                    onClick = { showAddOptions = !showAddOptions },
+                    shape = CircleShape,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White
+                ) {
+                    Icon(
+                        imageVector = if (showAddOptions)
+                            Icons.Default.Close
+                        else
+                            Icons.Default.Add,
+                        contentDescription = if (showAddOptions)
+                            "Close add options"
+                        else
+                            "Add recipe"
+                    )
+                }
             }
         }
 

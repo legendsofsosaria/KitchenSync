@@ -77,7 +77,6 @@ fun OnlineRecipeViewScreen(
                     )
                 }
             },
-            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary
