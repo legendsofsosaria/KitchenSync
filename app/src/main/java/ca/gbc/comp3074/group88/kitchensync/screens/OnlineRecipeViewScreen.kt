@@ -161,11 +161,17 @@ fun OnlineRecipeViewScreen(
                                         .joinToString(" | "),
                                     style = MaterialTheme.typography.bodySmall
                                 )
-                                // Rating system placeholder
+
                                 Text(
-                                    "★★★★★",
-                                    color = MaterialTheme.colorScheme.primary
+                                    "Imported from MealDB",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.secondary
                                 )
+//                                // Rating system placeholder
+//                                Text(
+//                                    "★★★★★",
+//                                    color = MaterialTheme.colorScheme.primary
+//                                )
                             }
                             AsyncImage(
                                 model = meal.imageURI,

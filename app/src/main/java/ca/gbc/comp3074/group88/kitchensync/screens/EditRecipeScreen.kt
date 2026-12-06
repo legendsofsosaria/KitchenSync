@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -164,8 +163,6 @@ fun EditRecipeScreen(
 
     var nutritionMode by remember { mutableStateOf("Manual") }
 
-    val nutritionCount = ingredients.count { it.nutrition != null }
-
     val totalCalories = ingredients.sumOf {
         if (it.isManual) it.manualCalories.toIntOrNull() ?: 0
         else it.nutrition?.calories ?: 0
@@ -186,7 +183,7 @@ fun EditRecipeScreen(
         else it.nutrition?.fat ?: 0
     }
 
-// Track which nutrients actually have data.
+    // Track which nutrients actually have data
     val hasCalories = ingredients.any {
         if (it.isManual) it.manualCalories.isNotBlank()
         else it.nutrition != null
@@ -206,9 +203,6 @@ fun EditRecipeScreen(
         if (it.isManual) it.manualFat.isNotBlank()
         else it.nutrition != null
     }
-
-    val hasAnyNutrition =
-        hasCalories || hasProtein || hasCarbs || hasFat
 
     val missingNutritionCount = ingredients.count {
         if (it.isManual) {
@@ -241,12 +235,10 @@ fun EditRecipeScreen(
     }
     var isLoadingImage by remember { mutableStateOf(false) }
     var recipeSaved by remember { mutableStateOf(false) }
-    // Always use the latest image URI and save status during cleanup.
+
     val latestImageURI by rememberUpdatedState(imageURI)
     val latestRecipeSaved by rememberUpdatedState(recipeSaved)
 
-    // Opens android's photo picker and copies the selected image into the apps storage
-    // keep the resulting local URI in imageURI
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -940,9 +932,6 @@ fun EditRecipeScreen(
                     val proteinValue = protein.toIntOrNull()
                     val carbsValue = carbs.toIntOrNull()
                     val fatValue = fat.toIntOrNull()
-
-                    val autoNutritionValid =
-                        hasAnyNutrition && servingCount != null
 
                     val savedCalories = if (nutritionMode == "Automatic") {
                         if (hasCalories && servingCount != null)

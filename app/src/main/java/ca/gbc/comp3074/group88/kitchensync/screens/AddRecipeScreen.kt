@@ -90,9 +90,7 @@ fun AddRecipeScreen(
     var carbs by remember { mutableStateOf("") }
     var fat by remember { mutableStateOf("") }
 
-    var nutritionMode by remember { mutableStateOf("Manual") }
-
-    val nutritionCount = ingredients.count { it.nutrition != null }
+    var nutritionMode by remember { mutableStateOf("Automatic") }
 
     val totalCalories = ingredients.sumOf {
         if (it.isManual) it.manualCalories.toIntOrNull() ?: 0
@@ -161,12 +159,10 @@ fun AddRecipeScreen(
     var imageURI by remember { mutableStateOf<String?>(null) }
     var isLoadingImage by remember { mutableStateOf(false) }
     var recipeSaved by remember { mutableStateOf(false) }
-    // Always use the latest image URI and save status during cleanup.
+
     val latestImageURI by rememberUpdatedState(imageURI)
     val latestRecipeSaved by rememberUpdatedState(recipeSaved)
 
-    // Opens android's photo picker and copies the selected image into the apps storage
-    // keep the resulting local URI in imageURI
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
