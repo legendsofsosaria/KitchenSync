@@ -144,6 +144,10 @@ fun AppNavHost(
                         modifier,
                         onNutritionClick = {navController.navigate("nutritiontracker")},
                         onMealPlanClick = {navController.navigate("mealplanner")},
+                        onRecipeClick = { recipe ->
+                            selectedRecipe = recipe
+                            navController.navigate("recipeview")
+                        },
                         mealEntryViewModel = mealEntryViewModel,
                         nutritionalGoalViewModel = nutritionalGoalViewModel,
                         recipeViewModel = recipeViewModel,

@@ -1,5 +1,7 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,11 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,14 +33,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.gbc.comp3074.group88.kitchensync.models.Recipe
 import ca.gbc.comp3074.group88.kitchensync.models.StatusType
 import ca.gbc.comp3074.group88.kitchensync.nutrition.NutritionTotals
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.MealEntryViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.NutritionalGoalViewModel
 import ca.gbc.comp3074.group88.kitchensync.viewmodels.RecipeViewModel
+import coil.compose.AsyncImage
 import java.time.LocalDate
 
 @Composable
@@ -42,6 +51,7 @@ fun DashboardScreen(
     modifier: Modifier,
     onNutritionClick: () -> Unit,
     onMealPlanClick: () -> Unit,
+    onRecipeClick: (Recipe) -> Unit,
     mealEntryViewModel: MealEntryViewModel,
     nutritionalGoalViewModel: NutritionalGoalViewModel,
     recipeViewModel: RecipeViewModel,
@@ -85,12 +95,12 @@ fun DashboardScreen(
     val recipes by recipeViewModel.recipes
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    // Show only meals logged today
+    // Show today's planned and logged meals
     val todaysMeals = mealEntries
-        .filter {
-            it.date == today && it.status == StatusType.LOGGED
-        }
+        .filter { it.date == today }
         .sortedBy { it.mealType.ordinal }
+
+    val mealsByType = todaysMeals.groupBy { it.mealType }
 
     Surface(
         modifier = Modifier
@@ -160,10 +170,19 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Card(
-                    modifier = Modifier.weight(1f).height(150.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(150.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
-
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp
                     )
                 ) {
                     Box(
@@ -213,10 +232,19 @@ fun DashboardScreen(
                     }
                 }
                 Card(
-                    modifier = Modifier.weight(1f).height(150.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(150.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
-
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp
                     )
                 ) {
                     Box(
@@ -274,10 +302,19 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Card(
-                    modifier = Modifier.weight(1f).height(150.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(150.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
-
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp
                     )
                 ) {
                     Box(
@@ -328,10 +365,19 @@ fun DashboardScreen(
 
                 }
                 Card(
-                    modifier = Modifier.weight(1f).height(150.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(150.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
-
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp
                     )
                 ) {
                     Box(
@@ -410,60 +456,141 @@ fun DashboardScreen(
 
             // ---------- Today's logged meals ----------
 
+
+            // ---------- Today's Meals ----------
             if (todaysMeals.isEmpty()) {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(150.dp),
+                    shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp
                     )
                 ) {
                     Text(
-                        text = "No meals logged today.",
+                        text = "No meals planned or logged today.",
                         modifier = Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.secondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
-                todaysMeals.forEach { entry ->
-                    val recipe = recipes.find {
-                        it.recipeID == entry.recipeID
-                    }
-
+                mealsByType.forEach { (mealType, entries) ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outline
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 0.dp
                         )
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = entry.mealType.name.lowercase()
+                                text = mealType.name.lowercase()
                                     .replaceFirstChar { it.uppercase() },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFB85F83)
                             )
 
-                            Text(
-                                text = recipe?.name ?: "Unknown Recipe",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            if (recipe != null) {
-                                val servingsText = if (entry.servings % 1f == 0f) {
-                                    entry.servings.toInt().toString()
-                                } else {
-                                    entry.servings.toString()
+                            entries.forEach { entry ->
+                                val recipe = recipes.find {
+                                    it.recipeID == entry.recipeID
                                 }
 
-                                Text(
-                                    text = "$servingsText ${if (entry.servings == 1f) "serving" else "servings"}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary
-                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = recipe != null) {
+                                            recipe?.let { onRecipeClick(it) }
+                                        },
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    // Recipe image or placeholder
+                                    if (!recipe?.imageURI.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = recipe?.imageURI,
+                                            contentDescription = recipe?.name,
+                                            modifier = Modifier
+                                                .size(64.dp)
+                                                .clip(RoundedCornerShape(12.dp)),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(64.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(Color(0xFFFFE0E8)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Restaurant,
+                                                contentDescription = null,
+                                                tint = Color(0xFFE68AA5),
+                                                modifier = Modifier.size(28.dp)
+                                            )
+                                        }
+                                    }
+
+                                    // Meal information
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = recipe?.name ?: "Unknown Recipe",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium
+                                        )
+
+                                        val servingsText = if (entry.servings % 1f == 0f) {
+                                            entry.servings.toInt().toString()
+                                        } else {
+                                            entry.servings.toString()
+                                        }
+
+                                        val caloriesText = recipe?.calories?.let { calories ->
+                                            "${(calories * entry.servings).toInt()} kcal · "
+                                        } ?: ""
+
+                                        Text(
+                                            text = "$caloriesText$servingsText ${if (entry.servings == 1f) "serving" else "servings"}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+
+                                    // Planned / Logged status
+                                    Text(
+                                        text = if (entry.status == StatusType.LOGGED)
+                                            "Logged"
+                                        else
+                                            "Planned",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (entry.status == StatusType.LOGGED)
+                                            Color(0xFF39875B)
+                                        else
+                                            Color(0xFFB85F83)
+                                    )
+                                }
                             }
                         }
                     }
