@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -122,6 +121,7 @@ fun EditRecipeScreen(
 
     // Image handling for edit screen (preserving original image until replacement is saved successfully)
     var imageURI by remember(recipe.recipeID) { mutableStateOf(recipe.imageURI) }
+    var imageLoadFailed by remember(imageURI) { mutableStateOf(false) }
     val initialImageURI = remember(recipe.recipeID) {
         recipe.imageURI
     }
@@ -223,7 +223,6 @@ fun EditRecipeScreen(
                     )
                 }
             },
-            windowInsets = WindowInsets(0,0,0,0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -255,12 +254,13 @@ fun EditRecipeScreen(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
-                if (imageURI != null) {
+                if (!imageURI.isNullOrBlank() && !imageLoadFailed) {
                     AsyncImage(
                         model = imageURI,
-                        contentDescription = "Recipe Image",
+                        contentDescription = "Recipe Photo",
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
+                        onError = { imageLoadFailed = true }
                     )
                 } else {
                     Column(
