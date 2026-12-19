@@ -6,5 +6,6 @@ enum class MealType {
     LUNCH,
     DINNER,
     DESSERT,
-    SNACK
+    SNACK,
+    OTHER
 }

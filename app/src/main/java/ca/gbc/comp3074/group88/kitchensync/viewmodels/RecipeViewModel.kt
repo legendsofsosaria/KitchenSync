@@ -65,19 +65,8 @@ class RecipeViewModel(
                     val recipeID = recipeDao.insertRecipe(recipe).toInt()
                     savedRecipe = recipe.copy(recipeID = recipeID)
 
-                    // Save each ingredient and link it to the recipe
-                    ingredients.forEach { ingredient ->
-                        val ingredientID = getOrCreateIngredientID(ingredient.name)
-
-                        database.recipeIngredientDao().addRecipeIngredient(
-                            RecipeIngredient(
-                                recipeID = recipeID,
-                                ingredientID = ingredientID,
-                                quantity = ingredient.quantity,
-                                unit = ingredient.unit
-                            )
-                        )
-                    }
+                    // Save ingredients and link them to the recipe
+                    saveRecipeIngredients(recipeID, ingredients)
                 }
 
                 onSuccess(savedRecipe)
@@ -105,18 +94,7 @@ class RecipeViewModel(
                         .removeAllRecipeIngredients(recipe.recipeID)
 
                     // Save updated ingredients
-                    ingredients.forEach { ingredient ->
-                        val ingredientID = getOrCreateIngredientID(ingredient.name)
-
-                        database.recipeIngredientDao().addRecipeIngredient(
-                            RecipeIngredient(
-                                recipeID = recipe.recipeID,
-                                ingredientID = ingredientID,
-                                quantity = ingredient.quantity,
-                                unit = ingredient.unit
-                            )
-                        )
-                    }
+                    saveRecipeIngredients(recipe.recipeID, ingredients)
                 }
                 onSuccess()
             } catch (e: Exception) {
@@ -187,6 +165,31 @@ class RecipeViewModel(
             } finally {
                 _onlineRecipeLoading.value = false
             }
+        }
+    }
+
+    // Save all ingredient relationships for a recipe
+    private suspend fun saveRecipeIngredients(
+        recipeID: Int,
+        ingredients: List<RecipeIngredientInput>
+    ) {
+        ingredients.forEachIndexed { index, ingredient ->
+
+            // Reuse an existing ingredient or create a new one
+            val ingredientID = getOrCreateIngredientID(ingredient.name)
+
+            // Create the relationship between recipe and ingredient
+            database.recipeIngredientDao().addRecipeIngredient(
+                RecipeIngredient(
+                    recipeID = recipeID,
+                    ingredientID = ingredientID,
+                    quantity = ingredient.quantity,
+                    unit = ingredient.unit,
+                    maxQuantity = ingredient.maxQuantity,
+                    sectionName = ingredient.sectionName,
+                    sortOrder = index
+                )
+            )
         }
     }
 

@@ -1,9 +1,9 @@
-package ca.gbc.comp3074.group88.kitchensync.data
+package ca.gbc.comp3074.group88.kitchensync.data.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-object Migration4_5 : Migration(4, 5) {
+object Migration3_4 : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
 
         // 1. Back up the three tables that reference recipes.
@@ -29,10 +29,10 @@ object Migration4_5 : Migration(4, 5) {
                 recipeID INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                 mealDbID TEXT,
                 name TEXT NOT NULL,
-                imageURI TEXT,
-                cookTime INTEGER,
+                imageURI TEXT NOT NULL,
+                cookTime INTEGER NOT NULL,
                 mealType TEXT NOT NULL,
-                difficulty TEXT,
+                difficulty TEXT NOT NULL,
                 servings INTEGER NOT NULL,
                 calories INTEGER,
                 protein INTEGER,

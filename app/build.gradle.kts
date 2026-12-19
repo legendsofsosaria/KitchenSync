@@ -78,4 +78,7 @@ dependencies {
 
     // Coil for displaying images
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Jsoup for importing recipes from HTML files
+    implementation("org.jsoup:jsoup:1.18.3")
 }

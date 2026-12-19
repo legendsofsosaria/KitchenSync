@@ -1,5 +1,4 @@
-
-package ca.gbc.comp3074.group88.kitchensync.data
+package ca.gbc.comp3074.group88.kitchensync.data.migrations
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase

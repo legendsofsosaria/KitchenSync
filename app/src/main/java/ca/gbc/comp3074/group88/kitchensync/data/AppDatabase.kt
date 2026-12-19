@@ -8,6 +8,7 @@ import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ca.gbc.comp3074.group88.kitchensync.models.*
 import ca.gbc.comp3074.group88.kitchensync.data.dao.*
+import ca.gbc.comp3074.group88.kitchensync.data.migrations.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,9 +24,11 @@ import kotlinx.coroutines.launch
         MealEntry::class,
         NutritionalGoal::class,
         User::class,
-        RecipeIngredient::class
+        RecipeIngredient::class,
+        Tag::class,
+        RecipeTag::class
     ],
-    version = 6, // V6: Added imageURI to collections and added ratings to recipes
+    version = 9, // V9: Recipe metadata and custom tags
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -53,7 +56,16 @@ abstract class AppDatabase : RoomDatabase() {
                     "kitchensync_database"
                 )
                     // Migrations go here
-                    .addMigrations(Migration1_2, Migration2_3, Migration3_4, Migration4_5, Migration5_6)
+                    .addMigrations(
+                        Migration1_2,
+                        Migration2_3,
+                        Migration3_4,
+                        Migration4_5,
+                        Migration5_6,
+                        Migration6_7,
+                        Migration7_8,
+                        Migration8_9
+                    )
                     .addCallback(object : Callback() {
                         // Only runs the first time the database is created.
                         override fun onCreate(db: SupportSQLiteDatabase) {
