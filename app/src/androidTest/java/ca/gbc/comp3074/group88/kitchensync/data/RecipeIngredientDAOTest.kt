@@ -15,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,24 +76,31 @@ class RecipeIngredientDAOTest {
 
     @Test
     fun updateRecipeIngredient() = runTest {
-        val recipeID = createTestRecipe("Chicken and Waffles", MealType.BREAKFAST, 4)
+        val recipeID = createTestRecipe(
+            "Chicken and Waffles", MealType.BREAKFAST, 4
+        )
+
         val chickenID = createTestIngredient("Chicken")
 
-        recipeIngredientDao.addRecipeIngredient(
-            RecipeIngredient(recipeID, chickenID, 500.0, "g")
+        val ingredient = RecipeIngredient(
+            recipeID, chickenID, 500.0, "g"
         )
+
+        val insertedID = recipeIngredientDao.addRecipeIngredient(ingredient)
 
         recipeIngredientDao.updateRecipeIngredient(
-            recipeID = recipeID,
-            ingredientID = chickenID,
-            quantity = 750.0,
-            unit = "g"
+            ingredient.copy(
+                recipeIngredientID = insertedID.toInt(),
+                quantity = 750.0
+            )
         )
 
-        val ingredients = recipeIngredientDao.getRecipeIngredients(recipeID).first()
+        val ingredients = recipeIngredientDao
+            .getRecipeIngredients(recipeID)
+            .first()
 
         assertEquals(1, ingredients.size)
-        assertEquals(750.0, ingredients.first().quantity)
+        assertEquals(750.0, ingredients.first().quantity, 0.001)
         assertEquals("g", ingredients.first().unit)
     }
 
@@ -103,7 +111,7 @@ class RecipeIngredientDAOTest {
         val chickenID = createTestIngredient("Chicken")
         val sauceID = createTestIngredient("Soy Sauce")
 
-        recipeIngredientDao.addRecipeIngredient(
+        val chickenEntryID = recipeIngredientDao.addRecipeIngredient(
             RecipeIngredient(recipeID, chickenID, 500.0, "g")
         )
 
@@ -112,7 +120,7 @@ class RecipeIngredientDAOTest {
         )
 
         // Remove chicken from the recipe
-        recipeIngredientDao.removeRecipeIngredient(recipeID, chickenID)
+        recipeIngredientDao.removeRecipeIngredient(chickenEntryID.toInt())
 
         val ingredients = recipeIngredientDao.getRecipeIngredients(recipeID).first()
 
@@ -160,7 +168,7 @@ class RecipeIngredientDAOTest {
         val chickenID = createTestIngredient("Chicken")
 
         // Add chicken to both recipes
-        recipeIngredientDao.addRecipeIngredient(
+        val stirFryEntryID = recipeIngredientDao.addRecipeIngredient(
             RecipeIngredient(chickenStirFryID, chickenID, 500.0, "g")
         )
 
@@ -169,7 +177,7 @@ class RecipeIngredientDAOTest {
         )
 
         // Remove chicken from the stir fry
-        recipeIngredientDao.removeRecipeIngredient(chickenStirFryID, chickenID)
+        recipeIngredientDao.removeRecipeIngredient(stirFryEntryID.toInt())
 
         // Verify the stir fry no longer has chicken
         val stirFryIngredients =
@@ -225,25 +233,56 @@ class RecipeIngredientDAOTest {
     }
 
     @Test
-    fun addingDuplicateRecipeIngredientDoesNotCreateDuplicate() = runTest {
+    fun sameIngredient_canAppearInMultipleSections() = runTest {
         val recipeID = createTestRecipe(
-            "Chicken Stir Fry", MealType.DINNER, 2
+            "Hostess Cupcakes", MealType.DESSERT, 12
         )
-        val chickenID = createTestIngredient("Chicken")
+
+        val vanillaID = createTestIngredient("Vanilla Extract")
 
         recipeIngredientDao.addRecipeIngredient(
-            RecipeIngredient(recipeID, chickenID, 500.0, "g")
+            RecipeIngredient(
+                recipeID = recipeID,
+                ingredientID = vanillaID,
+                quantity = 2.0,
+                unit = "tsp",
+                sectionName = "Cupcakes",
+                sortOrder = 0
+            )
         )
+
         recipeIngredientDao.addRecipeIngredient(
-            RecipeIngredient(recipeID, chickenID, 750.0, "g")
+            RecipeIngredient(
+                recipeID = recipeID,
+                ingredientID = vanillaID,
+                quantity = 1.0,
+                unit = "tsp",
+                sectionName = "Buttercream",
+                sortOrder = 1
+            )
         )
 
         val ingredients = recipeIngredientDao
             .getRecipeIngredients(recipeID)
             .first()
 
-        assertEquals(1, ingredients.size)
-        assertEquals(500.0, ingredients.first().quantity)
+        assertEquals(2, ingredients.size)
+
+        assertEquals("Cupcakes", ingredients[0].sectionName)
+        assertEquals(2.0, ingredients[0].quantity, 0.001)
+
+        assertEquals("Buttercream", ingredients[1].sectionName)
+        assertEquals(1.0, ingredients[1].quantity, 0.001)
+
+        assertEquals(
+            ingredients[0].ingredient.ingredientID,
+            ingredients[1].ingredient.ingredientID
+        )
+
+        assertNotEquals(
+            ingredients[0].recipeIngredientID,
+            ingredients[1].recipeIngredientID
+        )
     }
 
     @Test

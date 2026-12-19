@@ -1,6 +1,9 @@
 package ca.gbc.comp3074.group88.kitchensync.screens
 
-import android.R.attr.onClick
+import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,9 +11,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,17 +64,26 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import ca.gbc.comp3074.group88.kitchensync.utils.HtmlRecipeParser
+import ca.gbc.comp3074.group88.kitchensync.utils.RecipeFileReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeImportState
 
-@OptIn(ExperimentalMaterial3Api::class) // To allow use of CenterAlignedTopAppBar
+@OptIn(ExperimentalMaterial3Api::class,  ExperimentalLayoutApi::class) // To allow use of CenterAlignedTopAppBar
 @Composable
 fun RecipeListScreen(
     modifier: Modifier,
@@ -107,7 +120,56 @@ fun RecipeListScreen(
     var onlineModalQuery by rememberSaveable { mutableStateOf("") }
     var hasSearchedInModal by rememberSaveable { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
+    val importState by recipeViewModel.importState
+        .collectAsStateWithLifecycle()
+
+// Launch Android's document picker
+    val htmlFilePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+
+        if (uri != null) {
+            coroutineScope.launch {
+                try {
+                    // Read the selected HTML file
+                    val html = RecipeFileReader.readHtmlFile(
+                        context,
+                        uri
+                    )
+
+                    // Parse recipes off the main thread
+                    val importedRecipes = withContext(Dispatchers.Default) {
+                        HtmlRecipeParser.parseRecipes(html)
+                    }
+
+                    if (importedRecipes.isEmpty()) {
+                        Toast.makeText(
+                            context,
+                            "No recipes found in the selected file.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+                        recipeViewModel.previewImport(importedRecipes)
+                    }
+
+                } catch (e: CancellationException) {
+                    throw e
+
+                } catch (e: Exception) {
+                    Log.e("RecipeImport", "Import failed", e)
+
+                    Toast.makeText(
+                        context,
+                        "Unable to read recipe file.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
 
     val filteredRecipes = recipes.filter { recipe ->
         val matchesSearch = recipe.name.contains(searchQuery, ignoreCase = true)
@@ -161,6 +223,43 @@ fun RecipeListScreen(
         }
     }
 
+    // Handle recipe import dialogs
+    when (val state = importState) {
+
+        RecipeImportState.Idle -> {
+            // No dialog displayed
+        }
+
+        is RecipeImportState.Preview -> {
+            RecipeImportPreviewDialog(
+                recipes = state.recipes,
+
+                onDismiss = {
+                    recipeViewModel.dismissImport()
+                },
+
+                onImport = { selectedRecipes ->
+                    recipeViewModel.confirmImport(selectedRecipes)
+                }
+            )
+        }
+
+        is RecipeImportState.Importing -> {
+            RecipeImportProgressDialog(
+                total = state.total
+            )
+        }
+
+        is RecipeImportState.Completed -> {
+            RecipeImportResultDialog(
+                result = state.result,
+
+                onDismiss = {
+                    recipeViewModel.dismissImport()
+                }
+            )
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         CenterAlignedTopAppBar(
@@ -500,15 +599,31 @@ fun RecipeListScreen(
                                 )
 
                                 // Row 2 - Time and meal type
+                                val totalTime = (recipe.prepTime ?: 0) +
+                                        (recipe.cookTime ?: 0)
+
                                 Text(
-                                    text = buildString {
-                                        recipe.cookTime?.let { append("$it mins") }
-                                        if (recipe.cookTime != null) append(" · ")
-                                        append(
-                                            recipe.mealType.name.lowercase()
-                                                .replaceFirstChar { it.uppercase() }
-                                        )
-                                    },
+                                    text = listOfNotNull(
+                                        totalTime.takeIf { it > 0 }?.let {
+                                            if (it >= 60) {
+                                                val hours = it / 60
+                                                val minutes = it % 60
+
+                                                if (minutes == 0) {
+                                                    "${hours}h"
+                                                } else {
+                                                    "${hours}h ${minutes}m"
+                                                }
+                                            } else {
+                                                "$it mins"
+                                            }
+                                        },
+
+                                        recipe.mealType.name.lowercase()
+                                            .replaceFirstChar { it.uppercase() }
+
+                                    ).joinToString(" · "),
+
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -528,12 +643,12 @@ fun RecipeListScreen(
                                     }
                                 }
 
-                                // Row 4 - Recipe tags
+                                // Row 4 - Recipe metadata badges
 
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     // Calories - pink
                                     recipe.calories?.let {
@@ -613,17 +728,42 @@ fun RecipeListScreen(
                                     }
 
                                     // Servings - purple
-                                    Text(
-                                        text = "Serves ${recipe.servings}",
-                                        modifier = Modifier
-                                            .background(
-                                                Color(0xFFEEE7F8),
-                                                RoundedCornerShape(8.dp)
-                                            )
-                                            .padding(horizontal = 8.dp, vertical = 5.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF65517E)
-                                    )
+                                    // Yield or servings - purple
+                                    val servingLabel = when {
+                                        !recipe.recipeYield.isNullOrBlank() -> {
+                                            recipe.recipeYield.trim()
+                                                .replace(
+                                                    Regex("^Makes\\s+", RegexOption.IGNORE_CASE),
+                                                    ""
+                                                )
+                                        }
+
+                                        recipe.servings > 1 ||
+                                                recipe.importSourceId == null -> {
+                                            "Serves ${recipe.servings}"
+                                        }
+
+                                        else -> null
+                                    }
+
+                                    servingLabel?.let { label ->
+                                        Text(
+                                            text = label,
+                                            modifier = Modifier
+                                                .background(
+                                                    Color(0xFFEEE7F8),
+                                                    RoundedCornerShape(8.dp)
+                                                )
+                                                .padding(
+                                                    horizontal = 8.dp,
+                                                    vertical = 5.dp
+                                                ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFF65517E),
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
 
                             }
@@ -873,6 +1013,58 @@ fun RecipeListScreen(
             ) {
 
                 if (showAddOptions) {
+
+                    // Import from HTML
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = "Import from HTML",
+                            modifier = Modifier
+                                .background(
+                                    color = MaterialTheme.colorScheme.surface,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .padding(
+                                    horizontal = 12.dp,
+                                    vertical = 8.dp
+                                ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+
+                        FloatingActionButton(
+                            onClick = {
+                                showAddOptions = false
+
+                                htmlFilePicker.launch(
+                                    arrayOf(
+                                        "text/html",
+                                        "application/xhtml+xml",
+                                        "text/plain",
+                                        "application/octet-stream"
+                                    )
+                                )
+                            },
+                            modifier = Modifier.size(48.dp),
+                            shape = CircleShape,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.UploadFile,
+                                contentDescription = "Import from HTML"
+                            )
+                        }
+                    }
 
                     // Search Online Database
                     Row(

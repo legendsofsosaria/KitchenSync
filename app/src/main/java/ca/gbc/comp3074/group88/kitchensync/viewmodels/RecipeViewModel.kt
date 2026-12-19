@@ -8,18 +8,26 @@ import ca.gbc.comp3074.group88.kitchensync.data.dao.IngredientDAO
 import ca.gbc.comp3074.group88.kitchensync.data.dao.RecipeDAO
 import ca.gbc.comp3074.group88.kitchensync.data.network.RecipeApiRepository
 import ca.gbc.comp3074.group88.kitchensync.data.network.dto.MealDto
+import ca.gbc.comp3074.group88.kitchensync.models.ImportedRecipe
 import ca.gbc.comp3074.group88.kitchensync.models.Ingredient
 import ca.gbc.comp3074.group88.kitchensync.models.Recipe
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeImportResult
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredient
 import ca.gbc.comp3074.group88.kitchensync.models.RecipeIngredientInput
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeImportState
+import kotlinx.coroutines.flow.asStateFlow
+import ca.gbc.comp3074.group88.kitchensync.models.Tag
+import ca.gbc.comp3074.group88.kitchensync.models.RecipeTag
+import ca.gbc.comp3074.group88.kitchensync.utils.toRecipe
+import ca.gbc.comp3074.group88.kitchensync.utils.toRecipeIngredients
+import ca.gbc.comp3074.group88.kitchensync.utils.toTagNames
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.cancellation.CancellationException
 
 class RecipeViewModel(
     private val recipeDao: RecipeDAO,
@@ -27,6 +35,8 @@ class RecipeViewModel(
     private val database: AppDatabase,
     private val recipeApiRepository: RecipeApiRepository
 ) : ViewModel() {
+    private val tagDao = database.tagDao()
+    private val recipeTagDao = database.recipeTagDao()
     val recipes: Flow<List<Recipe>> = recipeDao.getAllRecipes()
     private val _onlineSearchResults = MutableStateFlow<List<MealDto>>(emptyList())
     val onlineSearchResults: StateFlow<List<MealDto>> = _onlineSearchResults
@@ -45,6 +55,11 @@ class RecipeViewModel(
 
     private val _onlineRecipeError = MutableStateFlow<String?>(null)
     val onlineRecipeError: StateFlow<String?> = _onlineRecipeError
+
+    private val _importState =
+        MutableStateFlow<RecipeImportState>(RecipeImportState.Idle)
+
+    val importState = _importState.asStateFlow()
 
     fun addRecipeWithIngredients(
         recipe: Recipe,
@@ -216,15 +231,191 @@ class RecipeViewModel(
         ).toInt()
     }
 
+    // Reuse an existing tag or create a new one
+    private suspend fun getOrCreateTagID(name: String): Int {
+        val tagName = name.trim()
+
+        require(tagName.isNotBlank())
+
+        // Check whether the tag already exists
+        val existingTag = tagDao.getTagByName(tagName)
+
+        if (existingTag != null) {
+            return existingTag.tagID
+        }
+
+        // Create a new tag
+        val insertedID = tagDao.insertTag(
+            Tag(tagName = tagName)
+        )
+
+        if (insertedID != -1L) {
+            return insertedID.toInt()
+        }
+
+        // Handle a duplicate insertion conflict
+        return tagDao.getTagByName(tagName)?.tagID
+            ?: throw IllegalStateException(
+                "Unable to create tag: $tagName"
+            )
+    }
+
+    // Create tag relationships for a recipe
+    private suspend fun saveRecipeTags(
+        recipeID: Int,
+        tagNames: List<String>
+    ) {
+        val recipeTags = tagNames
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }
+            .map { tagName ->
+
+                val tagID = getOrCreateTagID(tagName)
+
+                RecipeTag(
+                    recipeID = recipeID,
+                    tagID = tagID
+                )
+            }
+
+        if (recipeTags.isNotEmpty()) {
+            recipeTagDao.addRecipeTags(recipeTags)
+        }
+    }
+
     fun updateRecipeRating(recipeID: Int, rating: Int?) {
         viewModelScope.launch {
             recipeDao.updateRecipeRating(recipeID, rating)
         }
     }
 
-    fun updateRecipeImage(recipeID: Int, imageURI: String?) {
+    fun importRecipes(
+        importedRecipes: List<ImportedRecipe>,
+        onComplete: (RecipeImportResult) -> Unit
+    ) {
         viewModelScope.launch {
-            recipeDao.updateRecipeImage(recipeID, imageURI)
+
+            val result = withContext(Dispatchers.IO) {
+
+                var imported = 0
+                var skipped = 0
+                var failed = 0
+
+                val errors = mutableListOf<String>()
+
+                for (importedRecipe in importedRecipes) {
+                    try {
+                        val recipe = importedRecipe.toRecipe()
+
+                        val sourceID = requireNotNull(recipe.importSourceId) {
+                            "Missing import source ID"
+                        }
+
+                        val ingredients = importedRecipe.toRecipeIngredients()
+                        val tags = importedRecipe.toTagNames()
+
+                        require(recipe.name.isNotBlank()) {
+                            "Missing recipe name"
+                        }
+
+                        require(ingredients.isNotEmpty()) {
+                            "No ingredients found"
+                        }
+
+                        val wasImported = database.withTransaction {
+
+                            // Skip previously imported recipes
+                            if (recipeDao.recipeExistsByImportSourceId(sourceID)) {
+                                return@withTransaction false
+                            }
+
+                            // Save the recipe
+                            val recipeID = recipeDao
+                                .insertRecipe(recipe)
+                                .toInt()
+
+                            // Save ingredients and their relationships
+                            saveRecipeIngredients(recipeID, ingredients)
+
+                            // Save tags and their relationships
+                            saveRecipeTags(recipeID, tags)
+
+                            true
+                        }
+
+                        if (wasImported) {
+                            imported++
+                        } else {
+                            skipped++
+                        }
+
+                    } catch (e: CancellationException) {
+                        throw e
+
+                    } catch (e: Exception) {
+                        failed++
+
+                        errors.add(
+                            "${importedRecipe.name}: " +
+                                    (e.message ?: "Unknown error")
+                        )
+                    }
+                }
+
+                RecipeImportResult(
+                    total = importedRecipes.size,
+                    imported = imported,
+                    skipped = skipped,
+                    failed = failed,
+                    errors = errors
+                )
+            }
+
+            onComplete(result)
         }
+    }
+    // Display the imported recipes for selection
+    fun previewImport(recipes: List<ImportedRecipe>) {
+        if (recipes.isNotEmpty()) {
+            _importState.compareAndSet(
+                RecipeImportState.Idle,
+                RecipeImportState.Preview(recipes)
+            )
+        }
+    }
+
+    // Close the preview or results dialog
+    fun dismissImport() {
+        val currentState = _importState.value
+
+        if (currentState !is RecipeImportState.Importing) {
+            _importState.value = RecipeImportState.Idle
+        }
+    }
+
+    // Start importing the selected recipes
+    fun confirmImport(recipes: List<ImportedRecipe>) {
+        if (recipes.isEmpty()) return
+
+        val currentState = _importState.value
+
+        if (currentState !is RecipeImportState.Preview) return
+
+        val started = _importState.compareAndSet(
+            currentState,
+            RecipeImportState.Importing(recipes.size)
+        )
+
+        if (!started) return
+
+        importRecipes(recipes) { result ->
+            _importState.value = RecipeImportState.Completed(result)
+        }
+    }
+
+    // Retrieve all tags associated with a recipe
+    fun getTagsForRecipe(recipeID: Int): Flow<List<Tag>> {
+        return recipeTagDao.getTagsForRecipe(recipeID)
     }
 }

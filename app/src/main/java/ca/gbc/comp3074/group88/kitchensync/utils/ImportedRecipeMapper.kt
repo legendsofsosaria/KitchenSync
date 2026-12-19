@@ -61,7 +61,13 @@ fun ImportedRecipe.toRecipe(): Recipe {
         carbs = null,
         fat = null,
         notes = notes,
-        instructions = instructions
+        instructions = instructions,
+        prepTime = parseTime(prepTime),
+        source = source?.trim()?.takeIf { it.isNotBlank() },
+        importSourceId = sourceId
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { "html:$it" }
     )
 }
 
@@ -122,4 +128,11 @@ fun ImportedRecipe.toRecipeIngredients(): List<RecipeIngredientInput> {
     }
 
     return result
+}
+
+fun ImportedRecipe.toTagNames(): List<String> {
+    return (courses + categories)
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinctBy { it.lowercase() }
 }

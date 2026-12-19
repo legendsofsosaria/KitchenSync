@@ -6,6 +6,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,7 +72,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun RecipeViewScreen(
     modifier: Modifier,
@@ -83,6 +86,15 @@ fun RecipeViewScreen(
     val ingredients by ingredientViewModel
         .getIngredientsForRecipe(recipe.recipeID)
         .collectAsStateWithLifecycle(initialValue = emptyList())
+
+    // Get tags for the selected recipe
+    val tagFlow = remember(recipe.recipeID, recipeViewModel) {
+        recipeViewModel.getTagsForRecipe(recipe.recipeID)
+    }
+
+    val tags by tagFlow.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
 
     var selectedTab by remember { mutableStateOf("Ingredients") }
     val context = LocalContext.current
@@ -167,16 +179,53 @@ fun RecipeViewScreen(
                             fontWeight = FontWeight.Bold
                         )
 
+                        // Meal type, difficulty and servings
                         Text(
                             text = listOfNotNull(
-                                recipe.cookTime?.let { "$it mins" },
                                 recipe.mealType.name.lowercase()
                                     .replaceFirstChar { it.uppercase() },
-                                recipe.difficulty,
-                                "Serves ${recipe.servings}"
+
+                                recipe.difficulty?.takeIf { it.isNotBlank() },
+
+                                if (recipe.servings > 1 || recipe.importSourceId == null) {
+                                    "Serves ${recipe.servings}"
+                                } else {
+                                    null
+                                }
                             ).joinToString(" | "),
-                            style = MaterialTheme.typography.bodySmall
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        // Recipe yield
+                        recipe.recipeYield
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { yieldText ->
+
+                                Text(
+                                    text = if (yieldText.startsWith("Makes", ignoreCase = true)) {
+                                        yieldText
+                                    } else {
+                                        "Makes $yieldText"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                        // Preparation and cooking times
+                        val recipeTimes = listOfNotNull(
+                            recipe.prepTime?.let { "Prep $it min" },
+                            recipe.cookTime?.let { "Cook $it min" }
+                        )
+
+                        if (recipeTimes.isNotEmpty()) {
+                            Text(
+                                text = recipeTimes.joinToString(" | "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
 
                         // Recipe rating
                         Row(
@@ -239,65 +288,79 @@ fun RecipeViewScreen(
                         }
                     }
                 }
+                // Recipe tags
+                if (tags.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 12.dp,
+                                end = 12.dp,
+                                bottom = 16.dp
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        tags.forEach { tag ->
+
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = tag.tagName,
+                                    modifier = Modifier.padding(
+                                        horizontal = 12.dp,
+                                        vertical = 5.dp
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
-            //  Nutrition summary
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+            // Nutrition summary
+            val nutritionValues = listOfNotNull(
+                recipe.calories?.let { "kcal" to "$it" },
+                recipe.protein?.let { "Protein" to "${it}g" },
+                recipe.carbs?.let { "Carbs" to "${it}g" },
+                recipe.fat?.let { "Fat" to "${it}g" }
+            )
+
+            if (nutritionValues.isNotEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            MaterialTheme.colorScheme.tertiaryContainer
+                    )
                 ) {
-                    Column {
-                        recipe.calories?.let {
-                            Text("${recipe.calories}", fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        nutritionValues.forEach { (label, value) ->
+
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = value,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
                         }
-                        Text(
-                            "kcal",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-
-                    }
-
-                    Column {
-                        recipe.protein?.let {
-                            Text("${recipe.protein}g", fontWeight = FontWeight.Bold)
-                        }
-                        Text(
-                            "Protein",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-
-                    }
-
-                    Column {
-                        recipe.carbs?.let {
-                            Text("${recipe.carbs}g", fontWeight = FontWeight.Bold)
-                        }
-                        Text(
-                            "Carbs",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                    }
-
-                    Column {
-                        recipe.fat?.let {
-                            Text("${recipe.fat}g", fontWeight = FontWeight.Bold)
-                        }
-                        Text(
-                            "Fat",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
                     }
                 }
             }
@@ -336,12 +399,45 @@ fun RecipeViewScreen(
                         fontWeight = FontWeight.Bold
                     )
 
-                    ingredients.forEach { ingredient ->
-                        val amount = if (ingredient.quantity == 0.0) {
-                            ingredient.unit
-                        } else {
-                            "${formatQuantity(ingredient.quantity)} ${ingredient.unit}"
+                    ingredients.forEachIndexed { index, ingredient ->
+
+                        // Check whether we're entering a new ingredient section
+                        val previousSection = ingredients
+                            .getOrNull(index - 1)
+                            ?.sectionName
+
+                        val currentSection = ingredient.sectionName
+
+                        // Display the section heading once
+                        if (!currentSection.isNullOrBlank() &&
+                            currentSection != previousSection
+                        ) {
+                            Text(
+                                text = currentSection,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
                         }
+
+                        // Format individual quantities and ranges
+                        val quantity = ingredient.quantity
+                        val maxQuantity = ingredient.maxQuantity
+                        val unit = ingredient.unit.orEmpty()
+
+                        val amount = when {
+                            quantity == 0.0 -> unit
+
+                            maxQuantity != null -> {
+                                "${formatQuantity(quantity)}–" +
+                                        "${formatQuantity(maxQuantity)} $unit"
+                            }
+
+                            else -> {
+                                "${formatQuantity(quantity)} $unit"
+                            }
+                        }.trim()
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -355,8 +451,8 @@ fun RecipeViewScreen(
                             )
 
                             Text(
-                                text = amount.orEmpty(),
-                                modifier = Modifier.width(72.dp),
+                                text = amount,
+                                modifier = Modifier.width(88.dp),
                                 textAlign = TextAlign.End,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodyMedium

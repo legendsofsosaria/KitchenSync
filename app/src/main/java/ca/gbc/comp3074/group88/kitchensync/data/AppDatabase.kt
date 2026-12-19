@@ -42,6 +42,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun nutritionalGoalDao(): NutritionalGoalDAO
     abstract fun userDao(): UserDAO
     abstract fun recipeIngredientDao(): RecipeIngredientDAO
+    abstract fun tagDao(): TagDAO
+    abstract fun recipeTagDao(): RecipeTagDAO
 
     companion object {
         @Volatile

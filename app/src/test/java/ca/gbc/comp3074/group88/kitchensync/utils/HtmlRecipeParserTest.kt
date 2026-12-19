@@ -347,4 +347,137 @@ class HtmlRecipeParserTest {
             )
         }
     }
+
+    @Test
+    fun importedRecipes_haveUniqueImportIds() {
+        val html = requireNotNull(
+            javaClass.getResource("/recipes.html")
+        ).readText()
+
+        val recipes = HtmlRecipeParser.parseRecipes(html)
+            .map { it.toRecipe() }
+
+        val importIds = recipes.mapNotNull { it.importSourceId }
+
+        assertEquals(108, importIds.size)
+        assertEquals(108, importIds.distinct().size)
+
+        assertTrue(
+            importIds.all { it.startsWith("html:") }
+        )
+    }
+
+    @Test
+    fun importedRecipe_mapsAdditionalMetadata() {
+        val html = requireNotNull(
+            javaClass.getResource("/recipes.html")
+        ).readText()
+
+        val importedRecipe = HtmlRecipeParser
+            .parseRecipes(html)
+            .first()
+            .copy(
+                prepTime = "PT15M",
+                cookTime = "PT45M",
+                source = "Meme"
+            )
+
+        val recipe = importedRecipe.toRecipe()
+
+        assertEquals(15, recipe.prepTime)
+        assertEquals(45, recipe.cookTime)
+        assertEquals("Meme", recipe.source)
+    }
+
+    @Test
+    fun importedRecipe_generatesTags() {
+        val html = requireNotNull(
+            javaClass.getResource("/recipes.html")
+        ).readText()
+
+        val recipe = HtmlRecipeParser.parseRecipes(html).first()
+
+        val tags = recipe.toTagNames()
+
+        assertEquals(
+            listOf("Dessert", "Cake"),
+            tags
+        )
+    }
+
+    @Test
+    fun importedRecipe_removesDuplicateTags() {
+        val html = requireNotNull(
+            javaClass.getResource("/recipes.html")
+        ).readText()
+
+        val recipe = HtmlRecipeParser
+            .parseRecipes(html)
+            .first()
+            .copy(
+                courses = listOf("Dessert", "Breakfast"),
+                categories = listOf(
+                    "Cake",
+                    "dessert",
+                    " Chocolate ",
+                    "",
+                    "CAKE"
+                )
+            )
+
+        val tags = recipe.toTagNames()
+
+        assertEquals(
+            listOf("Dessert", "Breakfast", "Cake", "Chocolate"),
+            tags
+        )
+    }
+
+    @Test
+    fun analyzeImportedTags() {
+        val html = requireNotNull(
+            javaClass.getResource("/recipes.html")
+        ).readText()
+
+        val recipes = HtmlRecipeParser.parseRecipes(html)
+
+        val allTags = recipes.flatMap { it.toTagNames() }
+
+        val uniqueTags = allTags
+            .distinctBy { it.lowercase() }
+            .sortedBy { it.lowercase() }
+
+        val recipesWithoutTags = recipes.filter {
+            it.toTagNames().isEmpty()
+        }
+
+        val tagCounts = allTags
+            .groupingBy { it.lowercase() }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+
+        println("\n========== TAG SUMMARY ==========")
+        println("Total recipes: ${recipes.size}")
+        println("Total tag assignments: ${allTags.size}")
+        println("Unique tags: ${uniqueTags.size}")
+        println("Recipes without tags: ${recipesWithoutTags.size}")
+
+        println("\n========== UNIQUE TAGS ==========")
+        uniqueTags.forEach { println(it) }
+
+        println("\n========== TAG FREQUENCY ==========")
+        tagCounts.forEach { (tag, count) ->
+            println("$tag: $count")
+        }
+
+        println("\n========== RECIPES WITHOUT TAGS ==========")
+        recipesWithoutTags.forEach {
+            println(it.name)
+        }
+
+        assertEquals(108, recipes.size)
+        assertTrue(uniqueTags.isNotEmpty())
+        assertTrue(uniqueTags.none { it.isBlank() })
+    }
 }

@@ -144,7 +144,12 @@ class RecipeCollectionDAOTest {
             tag = "Favorites"
         )
 
-        recipeCollectionDao.updateRecipeCollection(updatedCollection)
+        recipeCollectionDao.updateRecipeCollection(
+            collectionID = updatedCollection.collectionID,
+            name = updatedCollection.name,
+            tag = updatedCollection.tag,
+            imageURI = updatedCollection.imageURI
+        )
 
         val result = recipeCollectionDao
             .getRecipeCollectionByID(insertedID.toInt())

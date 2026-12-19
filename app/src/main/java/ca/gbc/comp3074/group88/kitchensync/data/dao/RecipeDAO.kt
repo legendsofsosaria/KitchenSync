@@ -36,6 +36,17 @@ interface RecipeDAO {
     @Query("SELECT * FROM recipes WHERE mealDbID = :mealDbID LIMIT 1")
     suspend fun getRecipeByMealDbID(mealDbID: String): Recipe?
 
+    // Check whether a recipe has already been imported
+    @Query("""
+    SELECT EXISTS(
+        SELECT 1 FROM recipes
+        WHERE importSourceId = :importSourceId
+    )
+""")
+    suspend fun recipeExistsByImportSourceId(
+        importSourceId: String
+    ): Boolean
+
     @Query("UPDATE recipes SET rating = :rating WHERE recipeID = :recipeID")
     suspend fun updateRecipeRating(recipeID: Int, rating: Int?)
 
